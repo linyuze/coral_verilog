@@ -1,0 +1,683 @@
+// 标量侧和 RVV 侧的端口适配。关注发射、CSR、访存、写回和冲刷。
+// 原始实现  hdl/chisel/src/coralnpu/rvv/RvvCore.scala
+// 直接子实例  RvvCoreWrapper ×1
+// CoralNPU M4 | RvvCoreShim | Chisel
+module RvvCoreShim(
+  input          clock,
+                 reset,
+  output         io_inst_0_ready,
+  input          io_inst_0_valid,
+  input  [31:0]  io_inst_0_bits_pc,
+  input  [1:0]   io_inst_0_bits_opcode,
+  input  [24:0]  io_inst_0_bits_bits,
+  input  [3:0]   io_inst_0_bits_rob_tag,
+  output         io_inst_1_ready,
+  input          io_inst_1_valid,
+  input  [31:0]  io_inst_1_bits_pc,
+  input  [1:0]   io_inst_1_bits_opcode,
+  input  [24:0]  io_inst_1_bits_bits,
+  input  [3:0]   io_inst_1_bits_rob_tag,
+  output         io_inst_2_ready,
+  input          io_inst_2_valid,
+  input  [31:0]  io_inst_2_bits_pc,
+  input  [1:0]   io_inst_2_bits_opcode,
+  input  [24:0]  io_inst_2_bits_bits,
+  input  [3:0]   io_inst_2_bits_rob_tag,
+  output         io_inst_3_ready,
+  input          io_inst_3_valid,
+  input  [31:0]  io_inst_3_bits_pc,
+  input  [1:0]   io_inst_3_bits_opcode,
+  input  [24:0]  io_inst_3_bits_bits,
+  input  [3:0]   io_inst_3_bits_rob_tag,
+  input          io_rs_0_valid,
+  input  [31:0]  io_rs_0_data,
+  input          io_rs_1_valid,
+  input  [31:0]  io_rs_1_data,
+  input          io_rs_2_valid,
+  input  [31:0]  io_rs_2_data,
+  input          io_rs_3_valid,
+  input  [31:0]  io_rs_3_data,
+  input          io_rs_4_valid,
+  input  [31:0]  io_rs_4_data,
+  input          io_rs_5_valid,
+  input  [31:0]  io_rs_5_data,
+  input          io_rs_6_valid,
+  input  [31:0]  io_rs_6_data,
+  input          io_rs_7_valid,
+  input  [31:0]  io_rs_7_data,
+  output         io_rd_0_valid,
+  output [4:0]   io_rd_0_bits_addr,
+  output [31:0]  io_rd_0_bits_data,
+  output         io_rd_1_valid,
+  output [4:0]   io_rd_1_bits_addr,
+  output [31:0]  io_rd_1_bits_data,
+  output         io_rd_2_valid,
+  output [4:0]   io_rd_2_bits_addr,
+  output [31:0]  io_rd_2_bits_data,
+  output         io_rd_3_valid,
+  output [4:0]   io_rd_3_bits_addr,
+  output [31:0]  io_rd_3_bits_data,
+  input  [31:0]  io_frs_0,
+                 io_frs_1,
+                 io_frs_2,
+                 io_frs_3,
+  input          io_rvv2lsu_0_ready,
+  output         io_rvv2lsu_0_valid,
+                 io_rvv2lsu_0_bits_idx_valid,
+  output [127:0] io_rvv2lsu_0_bits_idx_bits_data,
+  output         io_rvv2lsu_0_bits_vregfile_valid,
+  output [127:0] io_rvv2lsu_0_bits_vregfile_bits_data,
+  output         io_rvv2lsu_0_bits_mask_valid,
+  output [15:0]  io_rvv2lsu_0_bits_mask_bits,
+  output         io_lsu2rvv_0_ready,
+  input          io_lsu2rvv_0_valid,
+  input  [4:0]   io_lsu2rvv_0_bits_addr,
+  input  [127:0] io_lsu2rvv_0_bits_data,
+  input          io_lsu2rvv_0_bits_last,
+  input  [4:0]   io_lsu2rvv_0_bits_ff_tail_index,
+  input          io_vme2lsu_ready,
+  output         io_vme2lsu_valid,
+  output [127:0] io_vme2lsu_bits_data,
+  output         io_lsu2vme_ready,
+  input          io_lsu2vme_valid,
+  input  [127:0] io_lsu2vme_bits_data,
+  output         io_configState_valid,
+  output [7:0]   io_configState_bits_vl,
+  output [6:0]   io_configState_bits_vstart,
+  output         io_configState_bits_ma,
+                 io_configState_bits_ta,
+  output [2:0]   io_configState_bits_sew,
+                 io_configState_bits_lmul,
+                 io_configState_bits_lmul_orig,
+  output         io_configState_bits_vill,
+                 io_configState_bits_altfmt,
+  output [31:0]  io_configState_bits_mtype,
+  output [1:0]   io_configState_bits_mtwiden,
+  input          io_async_rd_ready,
+  output         io_async_rd_valid,
+  output [4:0]   io_async_rd_bits_addr,
+  output [31:0]  io_async_rd_bits_data,
+  input          io_async_frd_ready,
+  output         io_async_frd_valid,
+  output [4:0]   io_async_frd_bits_addr,
+  output [31:0]  io_async_frd_bits_data,
+  output         io_trap_valid,
+  output [31:0]  io_trap_bits_pc,
+  output [1:0]   io_trap_bits_opcode,
+  output [24:0]  io_trap_bits_bits,
+  output [3:0]   io_trap_bits_rob_tag,
+  output [6:0]   io_csr_vstart,
+  output [1:0]   io_csr_vxrm,
+  output         io_csr_vxsat,
+  input  [2:0]   io_csr_frm,
+  input          io_csr_vstart_write_valid,
+  input  [6:0]   io_csr_vstart_write_bits,
+  input          io_csr_vxrm_write_valid,
+  input  [1:0]   io_csr_vxrm_write_bits,
+  input          io_csr_vxsat_write_valid,
+                 io_csr_vxsat_write_bits,
+  output         io_csr_fflags_valid,
+  output [4:0]   io_csr_fflags_bits,
+  output         io_rvv_idle,
+  output [3:0]   io_queue_capacity,
+  input          io_flush,
+                 io_clear_vstart,
+                 io_vl_update_valid,
+  input  [7:0]   io_vl_update_bits,
+  output         io_rd_rob2rt_o_0_valid,
+                 io_rd_rob2rt_o_0_w_valid,
+  output [4:0]   io_rd_rob2rt_o_0_w_index,
+  output [127:0] io_rd_rob2rt_o_0_w_data,
+  output         io_rd_rob2rt_o_0_last_uop_valid,
+  output [3:0]   io_rd_rob2rt_o_0_rob_tag,
+  output         io_rd_rob2rt_o_1_valid,
+                 io_rd_rob2rt_o_1_w_valid,
+  output [4:0]   io_rd_rob2rt_o_1_w_index,
+  output [127:0] io_rd_rob2rt_o_1_w_data,
+  output         io_rd_rob2rt_o_1_last_uop_valid,
+  output [3:0]   io_rd_rob2rt_o_1_rob_tag,
+  output         io_rd_rob2rt_o_2_valid,
+                 io_rd_rob2rt_o_2_w_valid,
+  output [4:0]   io_rd_rob2rt_o_2_w_index,
+  output [127:0] io_rd_rob2rt_o_2_w_data,
+  output         io_rd_rob2rt_o_2_last_uop_valid,
+  output [3:0]   io_rd_rob2rt_o_2_rob_tag,
+  output         io_rd_rob2rt_o_3_valid,
+                 io_rd_rob2rt_o_3_w_valid,
+  output [4:0]   io_rd_rob2rt_o_3_w_index,
+  output [127:0] io_rd_rob2rt_o_3_w_data,
+  output         io_rd_rob2rt_o_3_last_uop_valid,
+  output [3:0]   io_rd_rob2rt_o_3_rob_tag,
+  output         io_rd_rob2rt_o_4_valid,
+                 io_rd_rob2rt_o_4_w_valid,
+  output [4:0]   io_rd_rob2rt_o_4_w_index,
+  output [127:0] io_rd_rob2rt_o_4_w_data,
+  output         io_rd_rob2rt_o_4_last_uop_valid,
+  output [3:0]   io_rd_rob2rt_o_4_rob_tag,
+  output         io_rd_rob2rt_o_5_valid,
+                 io_rd_rob2rt_o_5_w_valid,
+  output [4:0]   io_rd_rob2rt_o_5_w_index,
+  output [127:0] io_rd_rob2rt_o_5_w_data,
+  output         io_rd_rob2rt_o_5_last_uop_valid,
+  output [3:0]   io_rd_rob2rt_o_5_rob_tag,
+  output         io_vmeRt_valid,
+  output [3:0]   io_vmeRt_bits_rob_tag,
+  output         io_vmeRt_bits_is_store,
+  output [3:0]   io_vmeRt_bits_mask,
+                 io_vmeRt_bits_idx,
+  output [127:0] io_vmeRt_bits_data_0_0,
+                 io_vmeRt_bits_data_0_1,
+                 io_vmeRt_bits_data_0_2,
+                 io_vmeRt_bits_data_0_3,
+                 io_vmeRt_bits_data_0_4,
+                 io_vmeRt_bits_data_0_5,
+                 io_vmeRt_bits_data_0_6,
+                 io_vmeRt_bits_data_0_7,
+                 io_vmeRt_bits_data_0_8,
+                 io_vmeRt_bits_data_0_9,
+                 io_vmeRt_bits_data_0_10,
+                 io_vmeRt_bits_data_0_11,
+                 io_vmeRt_bits_data_0_12,
+                 io_vmeRt_bits_data_0_13,
+                 io_vmeRt_bits_data_0_14,
+                 io_vmeRt_bits_data_0_15,
+                 io_vmeRt_bits_data_1_0,
+                 io_vmeRt_bits_data_1_1,
+                 io_vmeRt_bits_data_1_2,
+                 io_vmeRt_bits_data_1_3,
+                 io_vmeRt_bits_data_1_4,
+                 io_vmeRt_bits_data_1_5,
+                 io_vmeRt_bits_data_1_6,
+                 io_vmeRt_bits_data_1_7,
+                 io_vmeRt_bits_data_1_8,
+                 io_vmeRt_bits_data_1_9,
+                 io_vmeRt_bits_data_1_10,
+                 io_vmeRt_bits_data_1_11,
+                 io_vmeRt_bits_data_1_12,
+                 io_vmeRt_bits_data_1_13,
+                 io_vmeRt_bits_data_1_14,
+                 io_vmeRt_bits_data_1_15,
+                 io_vmeRt_bits_data_2_0,
+                 io_vmeRt_bits_data_2_1,
+                 io_vmeRt_bits_data_2_2,
+                 io_vmeRt_bits_data_2_3,
+                 io_vmeRt_bits_data_2_4,
+                 io_vmeRt_bits_data_2_5,
+                 io_vmeRt_bits_data_2_6,
+                 io_vmeRt_bits_data_2_7,
+                 io_vmeRt_bits_data_2_8,
+                 io_vmeRt_bits_data_2_9,
+                 io_vmeRt_bits_data_2_10,
+                 io_vmeRt_bits_data_2_11,
+                 io_vmeRt_bits_data_2_12,
+                 io_vmeRt_bits_data_2_13,
+                 io_vmeRt_bits_data_2_14,
+                 io_vmeRt_bits_data_2_15,
+                 io_vmeRt_bits_data_3_0,
+                 io_vmeRt_bits_data_3_1,
+                 io_vmeRt_bits_data_3_2,
+                 io_vmeRt_bits_data_3_3,
+                 io_vmeRt_bits_data_3_4,
+                 io_vmeRt_bits_data_3_5,
+                 io_vmeRt_bits_data_3_6,
+                 io_vmeRt_bits_data_3_7,
+                 io_vmeRt_bits_data_3_8,
+                 io_vmeRt_bits_data_3_9,
+                 io_vmeRt_bits_data_3_10,
+                 io_vmeRt_bits_data_3_11,
+                 io_vmeRt_bits_data_3_12,
+                 io_vmeRt_bits_data_3_13,
+                 io_vmeRt_bits_data_3_14,
+                 io_vmeRt_bits_data_3_15,
+  output         io_vmeMtypeWb_0_valid,
+  output [3:0]   io_vmeMtypeWb_0_bits_rob_tag,
+  output [31:0]  io_vmeMtypeWb_0_bits_data,
+  output         io_vmeMtypeWb_1_valid,
+  output [3:0]   io_vmeMtypeWb_1_bits_rob_tag,
+  output [31:0]  io_vmeMtypeWb_1_bits_data,
+  output         io_vmeMtypeWb_2_valid,
+  output [3:0]   io_vmeMtypeWb_2_bits_rob_tag,
+  output [31:0]  io_vmeMtypeWb_2_bits_data,
+  output         io_vmeMtypeWb_3_valid,
+  output [3:0]   io_vmeMtypeWb_3_bits_rob_tag,
+  output [31:0]  io_vmeMtypeWb_3_bits_data
+);
+
+  wire          _rvvCoreWrapper_vcsr_valid;
+  wire [6:0]    _rvvCoreWrapper_vcsr_vstart;
+  wire [1:0]    _rvvCoreWrapper_vcsr_xrm;
+  wire          _rvvCoreWrapper_vcsr_vxsat;
+  wire          _rvvCoreWrapper_wr_vxsat_valid_o;
+  wire          _rvvCoreWrapper_wr_vxsat_o;
+  wire          _rvvCoreWrapper_configStateValid;
+  wire [31:0]   _rvvCoreWrapper_configMtype;
+  wire [2047:0] _rvvCoreWrapper_vmeRt_data_0;
+  wire [2047:0] _rvvCoreWrapper_vmeRt_data_1;
+  wire [2047:0] _rvvCoreWrapper_vmeRt_data_2;
+  wire [2047:0] _rvvCoreWrapper_vmeRt_data_3;
+  reg  [6:0]    vstart;
+  reg  [1:0]    vxrm;
+  reg           vxsat;
+  always @(posedge clock or posedge reset) begin
+    if (reset) begin
+      vstart <= 7'h0;
+      vxrm <= 2'h0;
+      vxsat <= 1'h0;
+    end
+    else begin
+      if (io_csr_vstart_write_valid)
+        vstart <= io_csr_vstart_write_bits;
+      else if (_rvvCoreWrapper_vcsr_valid)
+        vstart <= _rvvCoreWrapper_vcsr_vstart;
+      else if (io_clear_vstart)
+        vstart <= 7'h0;
+      if (io_csr_vxrm_write_valid)
+        vxrm <= io_csr_vxrm_write_bits;
+      else if (_rvvCoreWrapper_vcsr_valid)
+        vxrm <= _rvvCoreWrapper_vcsr_xrm;
+      if (io_csr_vxsat_write_valid)
+        vxsat <= io_csr_vxsat_write_bits;
+      else if (_rvvCoreWrapper_wr_vxsat_valid_o)
+        vxsat <= vxsat | _rvvCoreWrapper_wr_vxsat_o;
+      else if (_rvvCoreWrapper_vcsr_valid)
+        vxsat <= _rvvCoreWrapper_vcsr_vxsat;
+    end
+  end // always @(posedge, posedge)
+
+ // ENABLE_INITIAL_REG_
+
+  // rvvCoreWrapper  |  在独立信号与 RVV 内部打包结构之间转换
+  RvvCoreWrapper rvvCoreWrapper (
+    .clk                                (clock),
+    .rstn                               (~reset),
+    .vstart
+      (io_csr_vstart_write_valid
+         ? io_csr_vstart_write_bits
+         : _rvvCoreWrapper_vcsr_valid ? _rvvCoreWrapper_vcsr_vstart : vstart),
+    .vstart_valid
+      (io_csr_vstart_write_valid | _rvvCoreWrapper_vcsr_valid),
+    .vxrm
+      (io_csr_vxrm_write_valid ? io_csr_vxrm_write_bits : vxrm),
+    .vxsat
+      (io_csr_vxsat_write_valid ? io_csr_vxsat_write_bits : vxsat),
+    .frm                                (io_csr_frm),
+    .flush                              (io_flush),
+    .lsu_vl_update_valid                (io_vl_update_valid),
+    .lsu_vl_update_data                 (io_vl_update_bits),
+    .inst_0_ready                       (io_inst_0_ready),
+    .inst_0_valid                       (io_inst_0_valid),
+    .inst_0_bits_pc                     (io_inst_0_bits_pc),
+    .inst_0_bits_opcode                 (io_inst_0_bits_opcode),
+    .inst_0_bits_bits                   (io_inst_0_bits_bits),
+    .inst_0_bits_rob_tag                (io_inst_0_bits_rob_tag),
+    .inst_1_ready                       (io_inst_1_ready),
+    .inst_1_valid                       (io_inst_1_valid),
+    .inst_1_bits_pc                     (io_inst_1_bits_pc),
+    .inst_1_bits_opcode                 (io_inst_1_bits_opcode),
+    .inst_1_bits_bits                   (io_inst_1_bits_bits),
+    .inst_1_bits_rob_tag                (io_inst_1_bits_rob_tag),
+    .inst_2_ready                       (io_inst_2_ready),
+    .inst_2_valid                       (io_inst_2_valid),
+    .inst_2_bits_pc                     (io_inst_2_bits_pc),
+    .inst_2_bits_opcode                 (io_inst_2_bits_opcode),
+    .inst_2_bits_bits                   (io_inst_2_bits_bits),
+    .inst_2_bits_rob_tag                (io_inst_2_bits_rob_tag),
+    .inst_3_ready                       (io_inst_3_ready),
+    .inst_3_valid                       (io_inst_3_valid),
+    .inst_3_bits_pc                     (io_inst_3_bits_pc),
+    .inst_3_bits_opcode                 (io_inst_3_bits_opcode),
+    .inst_3_bits_bits                   (io_inst_3_bits_bits),
+    .inst_3_bits_rob_tag                (io_inst_3_bits_rob_tag),
+    .rs_0_valid                         (io_rs_0_valid),
+    .rs_0_data                          (io_rs_0_data),
+    .rs_1_valid                         (io_rs_1_valid),
+    .rs_1_data                          (io_rs_1_data),
+    .rs_2_valid                         (io_rs_2_valid),
+    .rs_2_data                          (io_rs_2_data),
+    .rs_3_valid                         (io_rs_3_valid),
+    .rs_3_data                          (io_rs_3_data),
+    .rs_4_valid                         (io_rs_4_valid),
+    .rs_4_data                          (io_rs_4_data),
+    .rs_5_valid                         (io_rs_5_valid),
+    .rs_5_data                          (io_rs_5_data),
+    .rs_6_valid                         (io_rs_6_valid),
+    .rs_6_data                          (io_rs_6_data),
+    .rs_7_valid                         (io_rs_7_valid),
+    .rs_7_data                          (io_rs_7_data),
+    .rd_0_valid                         (io_rd_0_valid),
+    .rd_0_bits_addr                     (io_rd_0_bits_addr),
+    .rd_0_bits_data                     (io_rd_0_bits_data),
+    .rd_1_valid                         (io_rd_1_valid),
+    .rd_1_bits_addr                     (io_rd_1_bits_addr),
+    .rd_1_bits_data                     (io_rd_1_bits_data),
+    .rd_2_valid                         (io_rd_2_valid),
+    .rd_2_bits_addr                     (io_rd_2_bits_addr),
+    .rd_2_bits_data                     (io_rd_2_bits_data),
+    .rd_3_valid                         (io_rd_3_valid),
+    .rd_3_bits_addr                     (io_rd_3_bits_addr),
+    .rd_3_bits_data                     (io_rd_3_bits_data),
+    .frs_0                              (io_frs_0),
+    .frs_1                              (io_frs_1),
+    .frs_2                              (io_frs_2),
+    .frs_3                              (io_frs_3),
+    .async_rd_ready                     (io_async_rd_ready),
+    .async_rd_valid                     (io_async_rd_valid),
+    .async_rd_bits_addr                 (io_async_rd_bits_addr),
+    .async_rd_bits_data                 (io_async_rd_bits_data),
+    .async_frd_ready                    (io_async_frd_ready),
+    .async_frd_valid                    (io_async_frd_valid),
+    .async_frd_bits_addr                (io_async_frd_bits_addr),
+    .async_frd_bits_data                (io_async_frd_bits_data),
+    .rd_rob2rt_o_0_valid                (io_rd_rob2rt_o_0_valid),
+    .rd_rob2rt_o_0_w_valid              (io_rd_rob2rt_o_0_w_valid),
+    .rd_rob2rt_o_0_w_index              (io_rd_rob2rt_o_0_w_index),
+    .rd_rob2rt_o_0_w_data               (io_rd_rob2rt_o_0_w_data),
+    .rd_rob2rt_o_0_w_type               (/* unused */),
+    .rd_rob2rt_o_0_vd_type              (/* unused */),
+    .rd_rob2rt_o_0_trap_flag            (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_vl        (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_vstart    (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_ma        (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_ta        (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_xrm       (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_sew       (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_lmul      (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_lmul_orig (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_vill      (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_altfmt    (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_mtype     (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_mtwiden   (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_tm        (/* unused */),
+    .rd_rob2rt_o_0_vector_csr_tk        (/* unused */),
+    .rd_rob2rt_o_0_vxsaturate           (/* unused */),
+    .rd_rob2rt_o_0_uop_pc               (/* unused */),
+    .rd_rob2rt_o_0_last_uop_valid       (io_rd_rob2rt_o_0_last_uop_valid),
+    .rd_rob2rt_o_0_rob_tag              (io_rd_rob2rt_o_0_rob_tag),
+    .rd_rob2rt_o_1_valid                (io_rd_rob2rt_o_1_valid),
+    .rd_rob2rt_o_1_w_valid              (io_rd_rob2rt_o_1_w_valid),
+    .rd_rob2rt_o_1_w_index              (io_rd_rob2rt_o_1_w_index),
+    .rd_rob2rt_o_1_w_data               (io_rd_rob2rt_o_1_w_data),
+    .rd_rob2rt_o_1_w_type               (/* unused */),
+    .rd_rob2rt_o_1_vd_type              (/* unused */),
+    .rd_rob2rt_o_1_trap_flag            (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_vl        (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_vstart    (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_ma        (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_ta        (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_xrm       (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_sew       (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_lmul      (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_lmul_orig (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_vill      (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_altfmt    (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_mtype     (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_mtwiden   (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_tm        (/* unused */),
+    .rd_rob2rt_o_1_vector_csr_tk        (/* unused */),
+    .rd_rob2rt_o_1_vxsaturate           (/* unused */),
+    .rd_rob2rt_o_1_uop_pc               (/* unused */),
+    .rd_rob2rt_o_1_last_uop_valid       (io_rd_rob2rt_o_1_last_uop_valid),
+    .rd_rob2rt_o_1_rob_tag              (io_rd_rob2rt_o_1_rob_tag),
+    .rd_rob2rt_o_2_valid                (io_rd_rob2rt_o_2_valid),
+    .rd_rob2rt_o_2_w_valid              (io_rd_rob2rt_o_2_w_valid),
+    .rd_rob2rt_o_2_w_index              (io_rd_rob2rt_o_2_w_index),
+    .rd_rob2rt_o_2_w_data               (io_rd_rob2rt_o_2_w_data),
+    .rd_rob2rt_o_2_w_type               (/* unused */),
+    .rd_rob2rt_o_2_vd_type              (/* unused */),
+    .rd_rob2rt_o_2_trap_flag            (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_vl        (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_vstart    (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_ma        (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_ta        (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_xrm       (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_sew       (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_lmul      (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_lmul_orig (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_vill      (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_altfmt    (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_mtype     (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_mtwiden   (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_tm        (/* unused */),
+    .rd_rob2rt_o_2_vector_csr_tk        (/* unused */),
+    .rd_rob2rt_o_2_vxsaturate           (/* unused */),
+    .rd_rob2rt_o_2_uop_pc               (/* unused */),
+    .rd_rob2rt_o_2_last_uop_valid       (io_rd_rob2rt_o_2_last_uop_valid),
+    .rd_rob2rt_o_2_rob_tag              (io_rd_rob2rt_o_2_rob_tag),
+    .rd_rob2rt_o_3_valid                (io_rd_rob2rt_o_3_valid),
+    .rd_rob2rt_o_3_w_valid              (io_rd_rob2rt_o_3_w_valid),
+    .rd_rob2rt_o_3_w_index              (io_rd_rob2rt_o_3_w_index),
+    .rd_rob2rt_o_3_w_data               (io_rd_rob2rt_o_3_w_data),
+    .rd_rob2rt_o_3_w_type               (/* unused */),
+    .rd_rob2rt_o_3_vd_type              (/* unused */),
+    .rd_rob2rt_o_3_trap_flag            (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_vl        (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_vstart    (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_ma        (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_ta        (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_xrm       (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_sew       (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_lmul      (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_lmul_orig (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_vill      (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_altfmt    (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_mtype     (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_mtwiden   (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_tm        (/* unused */),
+    .rd_rob2rt_o_3_vector_csr_tk        (/* unused */),
+    .rd_rob2rt_o_3_vxsaturate           (/* unused */),
+    .rd_rob2rt_o_3_uop_pc               (/* unused */),
+    .rd_rob2rt_o_3_last_uop_valid       (io_rd_rob2rt_o_3_last_uop_valid),
+    .rd_rob2rt_o_3_rob_tag              (io_rd_rob2rt_o_3_rob_tag),
+    .rd_rob2rt_o_4_valid                (io_rd_rob2rt_o_4_valid),
+    .rd_rob2rt_o_4_w_valid              (io_rd_rob2rt_o_4_w_valid),
+    .rd_rob2rt_o_4_w_index              (io_rd_rob2rt_o_4_w_index),
+    .rd_rob2rt_o_4_w_data               (io_rd_rob2rt_o_4_w_data),
+    .rd_rob2rt_o_4_w_type               (/* unused */),
+    .rd_rob2rt_o_4_vd_type              (/* unused */),
+    .rd_rob2rt_o_4_trap_flag            (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_vl        (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_vstart    (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_ma        (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_ta        (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_xrm       (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_sew       (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_lmul      (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_lmul_orig (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_vill      (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_altfmt    (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_mtype     (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_mtwiden   (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_tm        (/* unused */),
+    .rd_rob2rt_o_4_vector_csr_tk        (/* unused */),
+    .rd_rob2rt_o_4_vxsaturate           (/* unused */),
+    .rd_rob2rt_o_4_uop_pc               (/* unused */),
+    .rd_rob2rt_o_4_last_uop_valid       (io_rd_rob2rt_o_4_last_uop_valid),
+    .rd_rob2rt_o_4_rob_tag              (io_rd_rob2rt_o_4_rob_tag),
+    .rd_rob2rt_o_5_valid                (io_rd_rob2rt_o_5_valid),
+    .rd_rob2rt_o_5_w_valid              (io_rd_rob2rt_o_5_w_valid),
+    .rd_rob2rt_o_5_w_index              (io_rd_rob2rt_o_5_w_index),
+    .rd_rob2rt_o_5_w_data               (io_rd_rob2rt_o_5_w_data),
+    .rd_rob2rt_o_5_w_type               (/* unused */),
+    .rd_rob2rt_o_5_vd_type              (/* unused */),
+    .rd_rob2rt_o_5_trap_flag            (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_vl        (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_vstart    (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_ma        (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_ta        (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_xrm       (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_sew       (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_lmul      (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_lmul_orig (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_vill      (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_altfmt    (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_mtype     (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_mtwiden   (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_tm        (/* unused */),
+    .rd_rob2rt_o_5_vector_csr_tk        (/* unused */),
+    .rd_rob2rt_o_5_vxsaturate           (/* unused */),
+    .rd_rob2rt_o_5_uop_pc               (/* unused */),
+    .rd_rob2rt_o_5_last_uop_valid       (io_rd_rob2rt_o_5_last_uop_valid),
+    .rd_rob2rt_o_5_rob_tag              (io_rd_rob2rt_o_5_rob_tag),
+    .trap_valid                         (io_trap_valid),
+    .trap_bits_pc                       (io_trap_bits_pc),
+    .trap_bits_opcode                   (io_trap_bits_opcode),
+    .trap_bits_bits                     (io_trap_bits_bits),
+    .trap_bits_rob_tag                  (io_trap_bits_rob_tag),
+    .vcsr_valid                         (_rvvCoreWrapper_vcsr_valid),
+    .vcsr_vstart                        (_rvvCoreWrapper_vcsr_vstart),
+    .vcsr_xrm                           (_rvvCoreWrapper_vcsr_xrm),
+    .vcsr_vxsat                         (_rvvCoreWrapper_vcsr_vxsat),
+    .vcsr_ready                         (1'h1),
+    .wr_vxsat_valid_o                   (_rvvCoreWrapper_wr_vxsat_valid_o),
+    .wr_vxsat_o                         (_rvvCoreWrapper_wr_vxsat_o),
+    .wr_fflags_valid_o                  (io_csr_fflags_valid),
+    .wr_fflags_o                        (io_csr_fflags_bits),
+    .rvv2lsu_0_ready                    (io_rvv2lsu_0_ready),
+    .rvv2lsu_0_valid                    (io_rvv2lsu_0_valid),
+    .rvv2lsu_0_bits_idx_valid           (io_rvv2lsu_0_bits_idx_valid),
+    .rvv2lsu_0_bits_idx_bits_addr       (/* unused */),
+    .rvv2lsu_0_bits_idx_bits_data       (io_rvv2lsu_0_bits_idx_bits_data),
+    .rvv2lsu_0_bits_vregfile_valid      (io_rvv2lsu_0_bits_vregfile_valid),
+    .rvv2lsu_0_bits_vregfile_bits_addr  (/* unused */),
+    .rvv2lsu_0_bits_vregfile_bits_data  (io_rvv2lsu_0_bits_vregfile_bits_data),
+    .rvv2lsu_0_bits_mask_valid          (io_rvv2lsu_0_bits_mask_valid),
+    .rvv2lsu_0_bits_mask_bits           (io_rvv2lsu_0_bits_mask_bits),
+    .rvv2lsu_1_ready                    (1'h0),
+    .rvv2lsu_1_valid                    (/* unused */),
+    .rvv2lsu_1_bits_idx_valid           (/* unused */),
+    .rvv2lsu_1_bits_idx_bits_addr       (/* unused */),
+    .rvv2lsu_1_bits_idx_bits_data       (/* unused */),
+    .rvv2lsu_1_bits_vregfile_valid      (/* unused */),
+    .rvv2lsu_1_bits_vregfile_bits_addr  (/* unused */),
+    .rvv2lsu_1_bits_vregfile_bits_data  (/* unused */),
+    .rvv2lsu_1_bits_mask_valid          (/* unused */),
+    .rvv2lsu_1_bits_mask_bits           (/* unused */),
+    .lsu2rvv_0_ready                    (io_lsu2rvv_0_ready),
+    .lsu2rvv_0_valid                    (io_lsu2rvv_0_valid),
+    .lsu2rvv_0_bits_addr                (io_lsu2rvv_0_bits_addr),
+    .lsu2rvv_0_bits_data                (io_lsu2rvv_0_bits_data),
+    .lsu2rvv_0_bits_last                (io_lsu2rvv_0_bits_last),
+    .lsu2rvv_0_bits_ff_tail_index       (io_lsu2rvv_0_bits_ff_tail_index),
+    .lsu2rvv_1_ready                    (/* unused */),
+    .lsu2rvv_1_valid                    (1'h0),
+    .lsu2rvv_1_bits_addr                (5'h0),
+    .lsu2rvv_1_bits_data                (128'h0),
+    .lsu2rvv_1_bits_last                (1'h0),
+    .lsu2rvv_1_bits_ff_tail_index       (5'h0),
+    .vme2lsu_ready                      (io_vme2lsu_ready),
+    .vme2lsu_valid                      (io_vme2lsu_valid),
+    .vme2lsu_bits_data                  (io_vme2lsu_bits_data),
+    .lsu2vme_ready                      (io_lsu2vme_ready),
+    .lsu2vme_valid                      (io_lsu2vme_valid),
+    .lsu2vme_bits_data                  (io_lsu2vme_bits_data),
+    .configStateValid                   (_rvvCoreWrapper_configStateValid),
+    .configVl                           (io_configState_bits_vl),
+    .configVstart                       (io_configState_bits_vstart),
+    .configMa                           (io_configState_bits_ma),
+    .configTa                           (io_configState_bits_ta),
+    .configXrm                          (/* unused */),
+    .configSew                          (io_configState_bits_sew),
+    .configLmul                         (io_configState_bits_lmul),
+    .configLmulOrig                     (io_configState_bits_lmul_orig),
+    .configVill                         (io_configState_bits_vill),
+    .configAltfmt                       (io_configState_bits_altfmt),
+    .configMtype                        (_rvvCoreWrapper_configMtype),
+    .rvv_idle                           (io_rvv_idle),
+    .queue_capacity                     (io_queue_capacity),
+    .vmeMtypeWb_0_valid                 (io_vmeMtypeWb_0_valid),
+    .vmeMtypeWb_0_bits_rob_tag          (io_vmeMtypeWb_0_bits_rob_tag),
+    .vmeMtypeWb_0_bits_data             (io_vmeMtypeWb_0_bits_data),
+    .vmeMtypeWb_1_valid                 (io_vmeMtypeWb_1_valid),
+    .vmeMtypeWb_1_bits_rob_tag          (io_vmeMtypeWb_1_bits_rob_tag),
+    .vmeMtypeWb_1_bits_data             (io_vmeMtypeWb_1_bits_data),
+    .vmeMtypeWb_2_valid                 (io_vmeMtypeWb_2_valid),
+    .vmeMtypeWb_2_bits_rob_tag          (io_vmeMtypeWb_2_bits_rob_tag),
+    .vmeMtypeWb_2_bits_data             (io_vmeMtypeWb_2_bits_data),
+    .vmeMtypeWb_3_valid                 (io_vmeMtypeWb_3_valid),
+    .vmeMtypeWb_3_bits_rob_tag          (io_vmeMtypeWb_3_bits_rob_tag),
+    .vmeMtypeWb_3_bits_data             (io_vmeMtypeWb_3_bits_data),
+    .vmeRt_valid                        (io_vmeRt_valid),
+    .vmeRt_rob_tag                      (io_vmeRt_bits_rob_tag),
+    .vmeRt_is_store                     (io_vmeRt_bits_is_store),
+    .vmeRt_mask                         (io_vmeRt_bits_mask),
+    .vmeRt_idx                          (io_vmeRt_bits_idx),
+    .vmeRt_data_0                       (_rvvCoreWrapper_vmeRt_data_0),
+    .vmeRt_data_1                       (_rvvCoreWrapper_vmeRt_data_1),
+    .vmeRt_data_2                       (_rvvCoreWrapper_vmeRt_data_2),
+    .vmeRt_data_3                       (_rvvCoreWrapper_vmeRt_data_3),
+    .vmeRt_pc                           (/* unused */)
+  );
+  assign io_configState_valid =
+    _rvvCoreWrapper_configStateValid & ~_rvvCoreWrapper_vcsr_valid
+    & ~io_csr_vstart_write_valid & ~io_csr_vxrm_write_valid & ~io_csr_vxsat_write_valid
+    & ~io_vl_update_valid;
+  assign io_configState_bits_mtype = _rvvCoreWrapper_configMtype;
+  assign io_configState_bits_mtwiden = _rvvCoreWrapper_configMtype[1:0];
+  assign io_csr_vstart = vstart;
+  assign io_csr_vxrm = vxrm;
+  assign io_csr_vxsat = vxsat;
+  assign io_vmeRt_bits_data_0_0 = _rvvCoreWrapper_vmeRt_data_0[127:0];
+  assign io_vmeRt_bits_data_0_1 = _rvvCoreWrapper_vmeRt_data_0[255:128];
+  assign io_vmeRt_bits_data_0_2 = _rvvCoreWrapper_vmeRt_data_0[383:256];
+  assign io_vmeRt_bits_data_0_3 = _rvvCoreWrapper_vmeRt_data_0[511:384];
+  assign io_vmeRt_bits_data_0_4 = _rvvCoreWrapper_vmeRt_data_0[639:512];
+  assign io_vmeRt_bits_data_0_5 = _rvvCoreWrapper_vmeRt_data_0[767:640];
+  assign io_vmeRt_bits_data_0_6 = _rvvCoreWrapper_vmeRt_data_0[895:768];
+  assign io_vmeRt_bits_data_0_7 = _rvvCoreWrapper_vmeRt_data_0[1023:896];
+  assign io_vmeRt_bits_data_0_8 = _rvvCoreWrapper_vmeRt_data_0[1151:1024];
+  assign io_vmeRt_bits_data_0_9 = _rvvCoreWrapper_vmeRt_data_0[1279:1152];
+  assign io_vmeRt_bits_data_0_10 = _rvvCoreWrapper_vmeRt_data_0[1407:1280];
+  assign io_vmeRt_bits_data_0_11 = _rvvCoreWrapper_vmeRt_data_0[1535:1408];
+  assign io_vmeRt_bits_data_0_12 = _rvvCoreWrapper_vmeRt_data_0[1663:1536];
+  assign io_vmeRt_bits_data_0_13 = _rvvCoreWrapper_vmeRt_data_0[1791:1664];
+  assign io_vmeRt_bits_data_0_14 = _rvvCoreWrapper_vmeRt_data_0[1919:1792];
+  assign io_vmeRt_bits_data_0_15 = _rvvCoreWrapper_vmeRt_data_0[2047:1920];
+  assign io_vmeRt_bits_data_1_0 = _rvvCoreWrapper_vmeRt_data_1[127:0];
+  assign io_vmeRt_bits_data_1_1 = _rvvCoreWrapper_vmeRt_data_1[255:128];
+  assign io_vmeRt_bits_data_1_2 = _rvvCoreWrapper_vmeRt_data_1[383:256];
+  assign io_vmeRt_bits_data_1_3 = _rvvCoreWrapper_vmeRt_data_1[511:384];
+  assign io_vmeRt_bits_data_1_4 = _rvvCoreWrapper_vmeRt_data_1[639:512];
+  assign io_vmeRt_bits_data_1_5 = _rvvCoreWrapper_vmeRt_data_1[767:640];
+  assign io_vmeRt_bits_data_1_6 = _rvvCoreWrapper_vmeRt_data_1[895:768];
+  assign io_vmeRt_bits_data_1_7 = _rvvCoreWrapper_vmeRt_data_1[1023:896];
+  assign io_vmeRt_bits_data_1_8 = _rvvCoreWrapper_vmeRt_data_1[1151:1024];
+  assign io_vmeRt_bits_data_1_9 = _rvvCoreWrapper_vmeRt_data_1[1279:1152];
+  assign io_vmeRt_bits_data_1_10 = _rvvCoreWrapper_vmeRt_data_1[1407:1280];
+  assign io_vmeRt_bits_data_1_11 = _rvvCoreWrapper_vmeRt_data_1[1535:1408];
+  assign io_vmeRt_bits_data_1_12 = _rvvCoreWrapper_vmeRt_data_1[1663:1536];
+  assign io_vmeRt_bits_data_1_13 = _rvvCoreWrapper_vmeRt_data_1[1791:1664];
+  assign io_vmeRt_bits_data_1_14 = _rvvCoreWrapper_vmeRt_data_1[1919:1792];
+  assign io_vmeRt_bits_data_1_15 = _rvvCoreWrapper_vmeRt_data_1[2047:1920];
+  assign io_vmeRt_bits_data_2_0 = _rvvCoreWrapper_vmeRt_data_2[127:0];
+  assign io_vmeRt_bits_data_2_1 = _rvvCoreWrapper_vmeRt_data_2[255:128];
+  assign io_vmeRt_bits_data_2_2 = _rvvCoreWrapper_vmeRt_data_2[383:256];
+  assign io_vmeRt_bits_data_2_3 = _rvvCoreWrapper_vmeRt_data_2[511:384];
+  assign io_vmeRt_bits_data_2_4 = _rvvCoreWrapper_vmeRt_data_2[639:512];
+  assign io_vmeRt_bits_data_2_5 = _rvvCoreWrapper_vmeRt_data_2[767:640];
+  assign io_vmeRt_bits_data_2_6 = _rvvCoreWrapper_vmeRt_data_2[895:768];
+  assign io_vmeRt_bits_data_2_7 = _rvvCoreWrapper_vmeRt_data_2[1023:896];
+  assign io_vmeRt_bits_data_2_8 = _rvvCoreWrapper_vmeRt_data_2[1151:1024];
+  assign io_vmeRt_bits_data_2_9 = _rvvCoreWrapper_vmeRt_data_2[1279:1152];
+  assign io_vmeRt_bits_data_2_10 = _rvvCoreWrapper_vmeRt_data_2[1407:1280];
+  assign io_vmeRt_bits_data_2_11 = _rvvCoreWrapper_vmeRt_data_2[1535:1408];
+  assign io_vmeRt_bits_data_2_12 = _rvvCoreWrapper_vmeRt_data_2[1663:1536];
+  assign io_vmeRt_bits_data_2_13 = _rvvCoreWrapper_vmeRt_data_2[1791:1664];
+  assign io_vmeRt_bits_data_2_14 = _rvvCoreWrapper_vmeRt_data_2[1919:1792];
+  assign io_vmeRt_bits_data_2_15 = _rvvCoreWrapper_vmeRt_data_2[2047:1920];
+  assign io_vmeRt_bits_data_3_0 = _rvvCoreWrapper_vmeRt_data_3[127:0];
+  assign io_vmeRt_bits_data_3_1 = _rvvCoreWrapper_vmeRt_data_3[255:128];
+  assign io_vmeRt_bits_data_3_2 = _rvvCoreWrapper_vmeRt_data_3[383:256];
+  assign io_vmeRt_bits_data_3_3 = _rvvCoreWrapper_vmeRt_data_3[511:384];
+  assign io_vmeRt_bits_data_3_4 = _rvvCoreWrapper_vmeRt_data_3[639:512];
+  assign io_vmeRt_bits_data_3_5 = _rvvCoreWrapper_vmeRt_data_3[767:640];
+  assign io_vmeRt_bits_data_3_6 = _rvvCoreWrapper_vmeRt_data_3[895:768];
+  assign io_vmeRt_bits_data_3_7 = _rvvCoreWrapper_vmeRt_data_3[1023:896];
+  assign io_vmeRt_bits_data_3_8 = _rvvCoreWrapper_vmeRt_data_3[1151:1024];
+  assign io_vmeRt_bits_data_3_9 = _rvvCoreWrapper_vmeRt_data_3[1279:1152];
+  assign io_vmeRt_bits_data_3_10 = _rvvCoreWrapper_vmeRt_data_3[1407:1280];
+  assign io_vmeRt_bits_data_3_11 = _rvvCoreWrapper_vmeRt_data_3[1535:1408];
+  assign io_vmeRt_bits_data_3_12 = _rvvCoreWrapper_vmeRt_data_3[1663:1536];
+  assign io_vmeRt_bits_data_3_13 = _rvvCoreWrapper_vmeRt_data_3[1791:1664];
+  assign io_vmeRt_bits_data_3_14 = _rvvCoreWrapper_vmeRt_data_3[1919:1792];
+  assign io_vmeRt_bits_data_3_15 = _rvvCoreWrapper_vmeRt_data_3[2047:1920];
+endmodule

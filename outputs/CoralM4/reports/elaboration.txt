@@ -1,0 +1,2 @@
+iverilog -g2005 -DSYNTHESIS -tnull -s CoralM4 -f chip.f
+rtl/core/matrix/zvt_pe_adder_int_lane.v:30: warning: Attributes are not supported on net declaration assignments and will be discarded.

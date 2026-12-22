@@ -1,0 +1,15 @@
+mkdir -p work
+python3 sim/arithmetic.py
+PASS 22264 arithmetic vectors including divide by zero and signed overflow
+iverilog -g2012 -s fetch_order_tb -o work/order rtl/core/scalar/FetchReorderBuffer.v sim/fetch_order_tb.sv
+vvp work/order
+PASS fetch ordering, backpressure, cancellation and late response
+iverilog -g2012 -s axi_burst_tb -y rtl/common -y rtl/system -o work/burst sim/axi_burst_tb.sv
+vvp work/burst
+PASS AXI WRAP, partial writes, ID isolation, response stalls and error accumulation
+iverilog -g2012 -s slot_tb -y rtl/common -y rtl/core/scalar -o work/slotcase sim/slot_tb.sv
+vvp work/slotcase
+PASS LSU split load/store, reversed replies, stalls and fault address
+iverilog -g2012 -s dispatch_tb -y rtl/core/scalar -o work/dispatchcase sim/dispatch_tb.sv
+vvp work/dispatchcase
+PASS dispatch prefix, RAW, WAW, ROB space, trap and LSU stalls

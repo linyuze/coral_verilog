@@ -1,0 +1,59 @@
+// Coral M4 · Router_14
+// 原始实现  hdl/chisel/src/common/Router.scala
+// 响应分发。source 低位记录发起人，未分配的编码不接收。
+module Router_14 (
+  input  wire            clock,
+  input  wire            reset,
+
+  // in
+  output wire            io_in_ready,
+  input  wire            io_in_valid,
+  input  wire [2:0]      io_in_bits_opcode,
+  input  wire [3:0]      io_in_bits_size,
+  input  wire [6:0]      io_in_bits_source,
+  input  wire [127:0]    io_in_bits_data,
+  input  wire            io_in_bits_error,
+
+  // out_0
+  input  wire            io_out_0_ready,
+  output wire            io_out_0_valid,
+  output wire [2:0]      io_out_0_bits_opcode,
+  output wire [3:0]      io_out_0_bits_size,
+  output wire [6:0]      io_out_0_bits_source,
+  output wire [127:0]    io_out_0_bits_data,
+  output wire            io_out_0_bits_error,
+
+  // out_1
+  input  wire            io_out_1_ready,
+  output wire            io_out_1_valid,
+  output wire [2:0]      io_out_1_bits_opcode,
+  output wire [3:0]      io_out_1_bits_size,
+  output wire [6:0]      io_out_1_bits_source,
+  output wire [127:0]    io_out_1_bits_data,
+  output wire            io_out_1_bits_error
+);
+
+  wire  origin = io_in_bits_source[0:0];
+  wire [1:0] route;
+  assign route[0] = origin == 1'd0;
+  assign route[1] = origin == 1'd1;
+
+  // 选中出口的 ready 决定入口是否可以前进。
+  assign io_in_ready = |(route & {io_out_1_ready, io_out_0_ready});
+
+  // 出口 0
+  assign io_out_0_valid = io_in_valid & route[0];
+  assign io_out_0_bits_opcode = io_in_bits_opcode;
+  assign io_out_0_bits_size = io_in_bits_size;
+  assign io_out_0_bits_source = io_in_bits_source;
+  assign io_out_0_bits_data = io_in_bits_data;
+  assign io_out_0_bits_error = io_in_bits_error;
+
+  // 出口 1
+  assign io_out_1_valid = io_in_valid & route[1];
+  assign io_out_1_bits_opcode = io_in_bits_opcode;
+  assign io_out_1_bits_size = io_in_bits_size;
+  assign io_out_1_bits_source = io_in_bits_source;
+  assign io_out_1_bits_data = io_in_bits_data;
+  assign io_out_1_bits_error = io_in_bits_error;
+endmodule

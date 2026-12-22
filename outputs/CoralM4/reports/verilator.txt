@@ -1,0 +1,155 @@
+%Warning-UNOPTFLAT: rtl/core/matrix/zvt_pe_mulbulk_fp_lane.v:399:1389: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.vme.zvtPeArray.peBlkID[3].peBlock.mul_bulk_row[0].mul_bulk_col[0].genblk1.peMulBulk.u_float_lane.fmt_add_tree_gen[4].enabled.multi_lane.fmt_tree_significand'
+                                                                     : ... note: In instance 'CoralM4.core'
+                    ... For warning description see https://verilator.org/warn/UNOPTFLAT?v=0.000
+                    ... Use "/* verilator lint_off UNOPTFLAT */" and lint_on around source to disable this message.
+                    rtl/core/matrix/zvt_pe_mulbulk_fp_lane.v:399:1389:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.vme.zvtPeArray.peBlkID[3].peBlock.mul_bulk_row[0].mul_bulk_col[0].genblk1.peMulBulk.u_float_lane.fmt_add_tree_gen[4].enabled.multi_lane.fmt_tree_significand
+                    rtl/core/matrix/zvt_pe_mulbulk_fp_lane.v:430:10:      Example path: ALWAYS
+                    rtl/core/matrix/zvt_pe_mulbulk_fp_lane.v:399:1389:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.vme.zvtPeArray.peBlkID[3].peBlock.mul_bulk_row[0].mul_bulk_col[0].genblk1.peMulBulk.u_float_lane.fmt_add_tree_gen[4].enabled.multi_lane.fmt_tree_significand
+%Warning-UNOPTFLAT: rtl/common/intdivider.v:37:29: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_div_unit.DIVIDER8[7].divider_8bit.clzb'
+                                                 : ... note: In instance 'CoralM4.core'
+   37 |  wire [$clog2(DIV_WIDTH):0] clzb;
+      |                             ^~~~
+                    rtl/common/intdivider.v:37:29:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_div_unit.DIVIDER8[7].divider_8bit.clzb
+                    rtl/common/intdivider.v:195:2:      Example path: ALWAYS
+                    rtl/common/intdivider.v:49:24:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_div_unit.DIVIDER8[7].divider_8bit.dividend_d
+                    rtl/common/clz.v:103:15:      Example path: ALWAYS
+                    rtl/common/intdivider.v:37:29:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_div_unit.DIVIDER8[7].divider_8bit.clzb
+%Warning-UNOPTFLAT: rtl/core/vector/rvv_backend.v:99:13: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.insts_ready'
+                                                       : ... note: In instance 'CoralM4.core'
+   99 |  wire [3:0] insts_ready;
+      |             ^~~~~~~~~~~
+                    rtl/core/vector/rvv_backend.v:99:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.insts_ready
+                    rtl/core/vector/rvv_backend.v:259:4:      Example path: ASSIGNW
+                    rtl/common/multi_fifo_89CA6.v:34:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.__Vcellinp__u_command_queue__push
+                    rtl/common/multi_fifo_89CA6.v:199:4:      Example path: ALWAYS
+                    rtl/core/vector/rvv_backend.v:99:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.insts_ready
+%Warning-UNOPTFLAT: rtl/core/float/fpnew_divsqrt_th_64_multi.v:142:13: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[0].fdiv.sv2v_tmp_CFC25'
+  142 |  wire [1:1] sv2v_tmp_CFC25;
+      |             ^~~~~~~~~~~~~~
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:142:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[0].fdiv.sv2v_tmp_CFC25
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:144:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:116:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[3].fdiv.inp_pipe_valid_q
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:117:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:117:24:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[3].fdiv.inp_pipe_ready[1]
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:143:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:142:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[0].fdiv.sv2v_tmp_CFC25
+%Warning-UNOPTFLAT: rtl/core/vector/rvv_backend_dispatch_ctrl.v:67:53: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2247'
+   67 |     assign uop_valid[i] = (((((((((uop_valid[i - 1] & uop_valid_uop2dp[i]) & ~raw_uop_rob[(i * 68) + 51]) & ~raw_uop_rob[(i * 68) + 34]) & ~raw_uop_rob[(i * 68) + 17]) & ~raw_uop_rob[i * 68]) & ~raw_uop_uop[(i * 4) + 3]) & ~raw_uop_uop[(i * 4) + 2]) & ~raw_uop_uop[(i * 4) + 1]) & ~raw_uop_uop[i * 4]) & ~arch_hazard[0];
+      |                                                     ^
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:67:53:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2247
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:53:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:53:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_4477
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:31:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend.v:151:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.uop_valid_dp2rob
+                    rtl/common/multi_fifo_9C7A4.v:199:4:      Example path: ALWAYS
+                    rtl/core/vector/rvv_backend.v:153:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.uop_ready_rob2dp
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:107:47:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:107:47:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2228
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:53:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:53:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_4478
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:31:      Example path: ASSIGNW
+%Warning-UNOPTFLAT: rtl/core/vector/rvv_backend_dispatch_ctrl.v:107:47: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2228'
+  107 |    assign uop_ready_dp2uop[i] = (uop_valid[i] & uop_ready_rob2dp[i]) & rs_ready[i];
+      |                                               ^
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:107:47:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2228
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:53:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:53:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_4478
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:108:31:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend.v:151:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.uop_valid_dp2rob
+                    rtl/common/multi_fifo_9C7A4.v:199:4:      Example path: ALWAYS
+                    rtl/core/vector/rvv_backend.v:153:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.uop_ready_rob2dp
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:107:47:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_dispatch_ctrl.v:107:47:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2228
+%Warning-UNOPTFLAT: rtl/core/float/fpnew_divsqrt_th_64_multi.v:280:7: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[0].fdiv.out_ready'
+  280 |  wire out_ready;
+      |       ^~~~~~~~~
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:280:7:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[0].fdiv.out_ready
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:323:2:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:323:2:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.vme.zvtPeArray.peBlkID[0].peBlock.mul_bulk_row[0].mul_bulk_col[1].genblk1.peMulBulk.__VdfgRegularize_h6e95ff9d_0_5436
+                    rtl/core/vector/rvv_backend_div.v:31:13:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_div.v:31:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.fp_result_vld
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:280:7:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi.v:280:7:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_div.DIV_UNIT[0].u_fdiv_unit.fdiv[0].fdiv.out_ready
+%Warning-UNOPTFLAT: rtl/core/float/fpnew_noncomp_4486B.v:96:24: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[0].falu_uop_unit.allcmp.inp_pipe_ready[2]'
+   96 |  wire [0:NUM_INP_REGS] inp_pipe_ready;
+      |                        ^~~~~~~~~~~~~~
+                    rtl/core/float/fpnew_noncomp_4486B.v:96:24:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[0].falu_uop_unit.allcmp.inp_pipe_ready[2]
+                    rtl/core/vector/rvv_backend_falu.v:29:13:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:29:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_type[3:0]
+                    rtl/core/vector/rvv_backend_falu.v:63:24:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:30:12:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.falu_uop_type
+                    rtl/core/float/fpnew_fma_multi.v:185:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi.v:184:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[1].falu_uop_unit.sub_unit[1].addmul.sv2v_tmp_CFC25
+                    rtl/core/float/fpnew_fma_multi.v:186:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_D4613.v:149:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[1].falu_uop_unit.addmul.inp_pipe_valid_q
+                    rtl/core/float/fpnew_fma_multi_D4613.v:150:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_D4613.v:150:24:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[1].falu_uop_unit.addmul.inp_pipe_ready[1]
+                    rtl/core/vector/rvv_backend_falu.v:97:6:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:97:6:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_22309
+                    rtl/core/vector/rvv_backend_falu.v:72:12:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:72:12:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_4813
+                    rtl/core/vector/rvv_backend_falu.v:62:20:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:31:12:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.falu_uop_vld
+                    rtl/core/float/fpnew_fma_multi.v:185:24:      Example path: ASSIGNW
+%Warning-UNOPTFLAT: rtl/core/vector/rvv_backend_freduction.v:46:7: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.sub_rdtadd_in_rdy'
+                                                                 : ... note: In instance 'CoralM4.core'
+   46 |  wire sub_rdtadd_in_rdy;
+      |       ^~~~~~~~~~~~~~~~~
+                    rtl/core/vector/rvv_backend_freduction.v:46:7:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.sub_rdtadd_in_rdy
+                    rtl/core/float/fpnew_fma_multi_463D9.v:185:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_463D9.v:184:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.rdtadd.sv2v_tmp_CFC25
+                    rtl/core/float/fpnew_fma_multi_463D9.v:186:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_463D9.v:149:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.rdtadd.inp_pipe_valid_q
+                    rtl/core/float/fpnew_fma_multi_463D9.v:625:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_463D9.v:570:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.rdtadd.mid_pipe_valid_q
+                    rtl/core/float/fpnew_fma_multi_463D9.v:1078:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_463D9.v:1059:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.rdtadd.out_pipe_valid_q
+                    rtl/core/vector/rvv_backend_freduction.v:35:6:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_freduction.v:35:6:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.sub_result_vld
+                    rtl/core/vector/rvv_backend_freduction.v:110:16:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_pmtrdt_unit.v:49:7:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.frdt_res_valid
+                    rtl/common/arb_round_robin_88DA4.v:28:25:      Example path: ASSIGNW
+                    rtl/common/arb_round_robin_88DA4.v:28:25:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_14170
+                    rtl/common/arb_round_robin_88DA4.v:28:19:      Example path: ASSIGNW
+                    rtl/common/arb_round_robin_88DA4.v:23:29:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.arb_pmtrdt.grant_tmp
+                    rtl/core/vector/rvv_backend_pmtrdt_unit.v:54:13:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_pmtrdt_unit.v:54:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.pmtrdt_grant
+                    rtl/core/float/fpnew_fma_multi_463D9.v:1119:38:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_463D9.v:1060:24:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.rdtadd.out_pipe_ready[0]
+                    rtl/core/vector/rvv_backend_freduction.v:146:29:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_freduction.v:146:29:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_2864
+                    rtl/core/vector/rvv_backend_freduction.v:46:7:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_freduction.v:46:7:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_pmtrdt.gen_pmtrdt_unit[0].u_pmtrdt_unit0.genblk2.u_frdt.sub_rdtadd_in_rdy
+%Warning-UNOPTFLAT: rtl/core/vector/rvv_backend_falu.v:97:6: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.__VdfgRegularize_h6e95ff9d_0_14181'
+   97 |     .falu_uop_addmul_rdy(falu_uop_rdy[i * 4]),
+      |      ^~~~~~~~~~~~~~~~~~~
+                    rtl/core/vector/rvv_backend_falu.v:97:6:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_14181
+                    rtl/core/vector/rvv_backend_falu.v:60:7:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:60:7:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_3696
+                    rtl/core/vector/rvv_backend_falu.v:62:20:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:31:12:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.falu_uop_vld
+                    rtl/core/float/fpnew_fma_multi.v:185:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi.v:184:13:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[1].falu_uop_unit.sub_unit[1].addmul.sv2v_tmp_CFC25
+                    rtl/core/float/fpnew_fma_multi.v:186:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_D4613.v:149:23:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[1].falu_uop_unit.addmul.inp_pipe_valid_q
+                    rtl/core/float/fpnew_fma_multi_D4613.v:150:24:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_fma_multi_D4613.v:150:24:      Example path: CoralM4.core.rvvCore.rvvCoreWrapper.core.backend.u_falu.uop_unit[1].falu_uop_unit.addmul.inp_pipe_ready[1]
+                    rtl/core/vector/rvv_backend_falu.v:97:6:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:97:6:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_22309
+                    rtl/core/vector/rvv_backend_falu.v:72:12:      Example path: ASSIGNW
+                    rtl/core/vector/rvv_backend_falu.v:72:12:      Example path: CoralM4.core.__VdfgRegularize_h6e95ff9d_0_4813
+                    rtl/core/vector/rvv_backend_falu.v:62:20:      Example path: ASSIGNW
+%Warning-UNOPTFLAT: rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:479:23: Signal unoptimizable: Circular combinational logic: 'CoralM4.core.score.floatCore.floatCoreWrapper.core.gen_operation_groups[1].i_opgroup_block.gen_merged_slice.i_multifmt_slice.gen_num_lanes[0].active_lane.lane_instance.gen_thmulti_c910_divsqrt.i_fpnew_divsqrt_th_64_c910.out_pipe_valid_q'
+                                                                                 : ... note: In instance 'CoralM4.core.score'
+  479 |  reg [0:NUM_OUT_REGS] out_pipe_valid_q;
+      |                       ^~~~~~~~~~~~~~~~
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:479:23:      Example path: CoralM4.core.score.floatCore.floatCoreWrapper.core.gen_operation_groups[1].i_opgroup_block.gen_merged_slice.i_multifmt_slice.gen_num_lanes[0].active_lane.lane_instance.gen_thmulti_c910_divsqrt.i_fpnew_divsqrt_th_64_c910.out_pipe_valid_q
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:285:7:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:285:7:      Example path: CoralM4.core.score.floatCore.floatCoreWrapper.core.gen_operation_groups[1].i_opgroup_block.gen_merged_slice.i_multifmt_slice.gen_num_lanes[0].active_lane.lane_instance.gen_thmulti_c910_divsqrt.i_fpnew_divsqrt_th_64_c910.out_ready
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:328:2:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:328:2:      Example path: CoralM4.core.score.__VdfgRegularize_h6e95ff9d_0_5445
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:498:34:      Example path: ASSIGNW
+                    rtl/core/float/fpnew_divsqrt_th_64_multi_6575A_19233.v:479:23:      Example path: CoralM4.core.score.floatCore.floatCoreWrapper.core.gen_operation_groups[1].i_opgroup_block.gen_merged_slice.i_multifmt_slice.gen_num_lanes[0].active_lane.lane_instance.gen_thmulti_c910_divsqrt.i_fpnew_divsqrt_th_64_c910.out_pipe_valid_q
+- V e r i l a t i o n   R e p o r t: Verilator v5.052 rev v5.052
+- Verilator: Built from 1340.172 MB sources in 336 modules, into 204.753 MB in 166 C++ files needing 0.127 MB
+- Verilator: Walltime 92.796 s (elab=9.929, cvt=77.334, bld=0.000); cpu 103.101 s on 1 threads; allocated 2262.414 MB

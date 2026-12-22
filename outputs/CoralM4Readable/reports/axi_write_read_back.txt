@@ -1,0 +1,30 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.11.9 interpreter at <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/rules_python++python+python_3_11_6_x86_64-unknown-linux-gnu/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.052
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 42
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.0 from <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/+coralnpu_deps_ext+coralnpu_pip_deps_cocotb/cocotb
+Cannot read termcap database;
+using dumb terminal settings.
+     0.00ns WARNING  py.warnings                        <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/+coralnpu_deps_ext+coralnpu_pip_deps_cocotb/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running axi_agent_test.axi_write_read_back (1/1)
+                                                            Two concurrent writes: read back, and seen exactly by the monitor.
+     0.00ns WARNING  py.warnings                        <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/_main/coralnpu_test_utils/core_mini_axi_interface.py:1108: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          task.kill()
+   117.50ns INFO     cocotb.axi.monitor                 saw WRITE addr=0x10068 len=32 data=8b4ae5f1a94106a0956a26afbccdafe562f90a945f5693c642276ad5ab2da739
+   118.75ns INFO     cocotb.axi.driver                  drove: WRITE addr=0x10068 len=32 data=8b4ae5f1a94106a0956a26afbccdafe562f90a945f5693c642276ad5ab2da739
+   123.75ns INFO     cocotb.axi.monitor                 saw WRITE addr=0x10048 len=32 data=4551370e99b2d74c3427fa48d732a1df70aca1e926115901dd06f27f8f063cd2
+   125.00ns INFO     cocotb.axi.driver                  drove: WRITE addr=0x10048 len=32 data=4551370e99b2d74c3427fa48d732a1df70aca1e926115901dd06f27f8f063cd2
+   131.25ns INFO     cocotb.axi.driver                  drove: READ addr=0x10068 len=32 data=8b4ae5f1a94106a0956a26afbccdafe562f90a945f5693c642276ad5ab2da739
+   137.50ns INFO     cocotb.axi.driver                  drove: READ addr=0x10048 len=32 data=4551370e99b2d74c3427fa48d732a1df70aca1e926115901dd06f27f8f063cd2
+   137.50ns INFO     cocotb.CoralM4                     PASS: 2 writes seen by the monitor, all read back
+   137.50ns INFO     cocotb.regression                  axi_agent_test.axi_write_read_back passed
+   137.50ns INFO     cocotb.regression                  ********************************************************************************************
+                                                        ** TEST                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************
+                                                        ** axi_agent_test.axi_write_read_back   PASS         137.50           0.05       2695.49  **
+                                                        ********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                      137.50           0.07       2031.03  **
+                                                        ********************************************************************************************
+- :0: Verilog $finish

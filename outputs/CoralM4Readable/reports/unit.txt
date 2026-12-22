@@ -1,0 +1,10 @@
+mkdir -p work
+iverilog -g2012 -s compare -o work/compare rtl/core/scalar/Mlu.v sim/reference.v sim/compare.sv
+vvp work/compare
+PASS 20000 cycles, 18687 writes
+iverilog -g2012 -s retire_tb -o work/retire rtl/core/matrix/M4TileRetire.v sim/retire_tb.v
+vvp work/retire
+PASS: 200 retirement packets, 8192 bits each
+iverilog -g2012 -s vrf_tb -o work/vrf rtl/core/vector/rvv_backend_vrf*.v rtl/common/edff_24E3B.v sim/vrf_tb.v
+vvp work/vrf
+PASS: 1000 VRF cycles, four commit ports and all read paths

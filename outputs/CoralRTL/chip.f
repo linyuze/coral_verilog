@@ -1,0 +1,9 @@
++incdir+rtl
++define+SYNTHESIS
++define+VLEN_128
++define+ZVE32F_ON
++define+ZVFBFWMA_ON
++define+TB_SUPPORT
+rtl/RvvCoreMiniAxi.v
+rtl/Mlu.v
+generated/children.sv

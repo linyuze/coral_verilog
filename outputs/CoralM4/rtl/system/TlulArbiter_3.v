@@ -1,0 +1,113 @@
+// 原始实现  hdl/chisel/src/bus/TlulArbiter.scala
+// 直接子实例  Arbiter2_TileLink_A_Channel ×1   Router_14 ×1
+// CoralNPU M4 | TlulArbiter_3 | Chisel
+module TlulArbiter_3(
+  input          clock,
+                 reset,
+  output         io_tl_h_0_a_ready,
+  input          io_tl_h_0_a_valid,
+  input  [2:0]   io_tl_h_0_a_bits_opcode,
+  input  [3:0]   io_tl_h_0_a_bits_size,
+  input  [5:0]   io_tl_h_0_a_bits_source,
+  input  [31:0]  io_tl_h_0_a_bits_address,
+  input  [15:0]  io_tl_h_0_a_bits_mask,
+  input  [127:0] io_tl_h_0_a_bits_data,
+  input          io_tl_h_0_d_ready,
+  output         io_tl_h_0_d_valid,
+  output [2:0]   io_tl_h_0_d_bits_opcode,
+  output [3:0]   io_tl_h_0_d_bits_size,
+  output [5:0]   io_tl_h_0_d_bits_source,
+  output [127:0] io_tl_h_0_d_bits_data,
+  output         io_tl_h_0_d_bits_error,
+                 io_tl_h_1_a_ready,
+  input          io_tl_h_1_a_valid,
+  input  [2:0]   io_tl_h_1_a_bits_opcode,
+  input  [3:0]   io_tl_h_1_a_bits_size,
+  input  [5:0]   io_tl_h_1_a_bits_source,
+  input  [31:0]  io_tl_h_1_a_bits_address,
+  input  [15:0]  io_tl_h_1_a_bits_mask,
+  input  [127:0] io_tl_h_1_a_bits_data,
+  input          io_tl_h_1_d_ready,
+  output         io_tl_h_1_d_valid,
+  output [2:0]   io_tl_h_1_d_bits_opcode,
+  output [3:0]   io_tl_h_1_d_bits_size,
+  output [5:0]   io_tl_h_1_d_bits_source,
+  output [127:0] io_tl_h_1_d_bits_data,
+  output         io_tl_h_1_d_bits_error,
+  input          io_tl_d_a_ready,
+  output         io_tl_d_a_valid,
+  output [2:0]   io_tl_d_a_bits_opcode,
+  output [3:0]   io_tl_d_a_bits_size,
+  output [6:0]   io_tl_d_a_bits_source,
+  output [31:0]  io_tl_d_a_bits_address,
+  output [15:0]  io_tl_d_a_bits_mask,
+  output [127:0] io_tl_d_a_bits_data,
+  output         io_tl_d_d_ready,
+  input          io_tl_d_d_valid,
+  input  [2:0]   io_tl_d_d_bits_opcode,
+  input  [3:0]   io_tl_d_d_bits_size,
+  input  [6:0]   io_tl_d_d_bits_source,
+  input  [127:0] io_tl_d_d_bits_data,
+  input          io_tl_d_d_bits_error
+);
+
+  wire [6:0] _d_router_io_out_0_bits_source;
+  wire [6:0] _d_router_io_out_1_bits_source;
+  wire [5:0] _a_arb_io_out_bits_source;
+  wire       _a_arb_io_chosen;
+  Arbiter2_TileLink_A_Channel a_arb (
+    .io_in_0_ready        (io_tl_h_0_a_ready),
+    .io_in_0_valid        (io_tl_h_0_a_valid),
+    .io_in_0_bits_opcode  (io_tl_h_0_a_bits_opcode),
+    .io_in_0_bits_size    (io_tl_h_0_a_bits_size),
+    .io_in_0_bits_source  (io_tl_h_0_a_bits_source),
+    .io_in_0_bits_address (io_tl_h_0_a_bits_address),
+    .io_in_0_bits_mask    (io_tl_h_0_a_bits_mask),
+    .io_in_0_bits_data    (io_tl_h_0_a_bits_data),
+    .io_in_1_ready        (io_tl_h_1_a_ready),
+    .io_in_1_valid        (io_tl_h_1_a_valid),
+    .io_in_1_bits_opcode  (io_tl_h_1_a_bits_opcode),
+    .io_in_1_bits_size    (io_tl_h_1_a_bits_size),
+    .io_in_1_bits_source  (io_tl_h_1_a_bits_source),
+    .io_in_1_bits_address (io_tl_h_1_a_bits_address),
+    .io_in_1_bits_mask    (io_tl_h_1_a_bits_mask),
+    .io_in_1_bits_data    (io_tl_h_1_a_bits_data),
+    .io_out_ready         (io_tl_d_a_ready),
+    .io_out_valid         (io_tl_d_a_valid),
+    .io_out_bits_opcode   (io_tl_d_a_bits_opcode),
+    .io_out_bits_size     (io_tl_d_a_bits_size),
+    .io_out_bits_source   (_a_arb_io_out_bits_source),
+    .io_out_bits_address  (io_tl_d_a_bits_address),
+    .io_out_bits_mask     (io_tl_d_a_bits_mask),
+    .io_out_bits_data     (io_tl_d_a_bits_data),
+    .io_chosen            (_a_arb_io_chosen)
+  );
+  Router_14 d_router (
+    .clock                (clock),
+    .reset                (reset),
+    .io_in_ready          (io_tl_d_d_ready),
+    .io_in_valid          (io_tl_d_d_valid),
+    .io_in_bits_opcode    (io_tl_d_d_bits_opcode),
+    .io_in_bits_size      (io_tl_d_d_bits_size),
+    .io_in_bits_source    (io_tl_d_d_bits_source),
+    .io_in_bits_data      (io_tl_d_d_bits_data),
+    .io_in_bits_error     (io_tl_d_d_bits_error),
+    .io_out_0_ready       (io_tl_h_0_d_ready),
+    .io_out_0_valid       (io_tl_h_0_d_valid),
+    .io_out_0_bits_opcode (io_tl_h_0_d_bits_opcode),
+    .io_out_0_bits_size   (io_tl_h_0_d_bits_size),
+    .io_out_0_bits_source (_d_router_io_out_0_bits_source),
+    .io_out_0_bits_data   (io_tl_h_0_d_bits_data),
+    .io_out_0_bits_error  (io_tl_h_0_d_bits_error),
+    .io_out_1_ready       (io_tl_h_1_d_ready),
+    .io_out_1_valid       (io_tl_h_1_d_valid),
+    .io_out_1_bits_opcode (io_tl_h_1_d_bits_opcode),
+    .io_out_1_bits_size   (io_tl_h_1_d_bits_size),
+    .io_out_1_bits_source (_d_router_io_out_1_bits_source),
+    .io_out_1_bits_data   (io_tl_h_1_d_bits_data),
+    .io_out_1_bits_error  (io_tl_h_1_d_bits_error)
+  );
+  assign io_tl_h_0_d_bits_source = _d_router_io_out_0_bits_source[6:1];
+  assign io_tl_h_1_d_bits_source = _d_router_io_out_1_bits_source[6:1];
+  assign io_tl_d_a_bits_source = {_a_arb_io_out_bits_source, _a_arb_io_chosen};
+endmodule

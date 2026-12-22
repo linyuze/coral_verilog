@@ -1,0 +1,44 @@
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.11.9 interpreter at <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/rules_python++python+python_3_11_6_x86_64-unknown-linux-gnu/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.052
+     0.00ns INFO     cocotb                             Seeding Python random module with supplied seed 42
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.0 from <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/+coralnpu_deps_ext+coralnpu_pip_deps_cocotb/cocotb
+Cannot read termcap database;
+using dumb terminal settings.
+     0.00ns WARNING  py.warnings                        <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/+coralnpu_deps_ext+coralnpu_pip_deps_cocotb/cocotb/_init.py:102: DeprecationWarning: COCOTB_TESTCASE is deprecated in favor of COCOTB_TEST_FILTER
+                                                          _setup_regression_manager()
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cosim_test.vwmul_cosim (1/1)
+                                                            vwmul.elf: golden model, lockstep against MPACT, and memory compare.
+     0.00ns WARNING  py.warnings                        <coral>/pytorch-mpact/bazel-root/1f8a9cb04726189ac56d629dda9b23d9/execroot/_main/bazel-out/k8-fastbuild/bin/tests/cocotb/coralnpu_dv/cosim_test_vwmul_cosim_cocotb_runner.sh.runfiles/_main/coralnpu_test_utils/core_mini_axi_interface.py:1108: DeprecationWarning: `task.kill()` is deprecated in favor of `task.cancel()`
+                                                          task.kill()
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797903378.263052 1840802 coralnpu_simulator.cc:245] Adding memory region for segment: 0x00000000:0x000002f0 (0x5)
+I0000 00:00:1797903378.263700 1840802 coralnpu_simulator.cc:245] Adding memory region for segment: 0x00010000:0x00008000 (0x3)
+W0000 00:00:1797903378.263747 1840802 coralnpu_simulator.cc:270] HTIF semihosting enabled but magic addresses not found
+   117.50ns INFO     cocotb.env.axi_slave.monitor       saw WRITE addr=0x10068 len=32 data=74e3b43802f434d3f91388bc5aac3e7c65fb90ad148817d1c6bf032452d75e49
+   118.75ns INFO     cocotb.env.axi_slave.driver        drove: WRITE addr=0x10068 len=32 data=74e3b43802f434d3f91388bc5aac3e7c65fb90ad148817d1c6bf032452d75e49
+   123.75ns INFO     cocotb.env.axi_slave.monitor       saw WRITE addr=0x10048 len=32 data=61d145232c09315ef689df8cc6a29ee432bd5a12448699f0a9b8fee35cf8ecdf
+   125.00ns INFO     cocotb.env.axi_slave.driver        drove: WRITE addr=0x10048 len=32 data=61d145232c09315ef689df8cc6a29ee432bd5a12448699f0a9b8fee35cf8ecdf
+   125.00ns INFO     cocotb.env.axi_slave.sequencer     locked by kickoff
+   127.50ns INFO     cocotb.env.axi_slave.monitor       saw WRITE addr=0x30004 len=4 data=00000000
+   128.75ns INFO     cocotb.env.axi_slave.driver        drove: WRITE addr=0x30004 len=4 data=00000000
+   131.25ns INFO     cocotb.env.axi_slave.monitor       saw WRITE addr=0x30000 len=4 data=01000000
+   132.50ns INFO     cocotb.env.axi_slave.driver        drove: WRITE addr=0x30000 len=4 data=01000000
+   135.00ns INFO     cocotb.env.axi_slave.monitor       saw WRITE addr=0x30000 len=4 data=00000000
+   136.25ns INFO     cocotb.env.axi_slave.driver        drove: WRITE addr=0x30000 len=4 data=00000000
+   136.25ns INFO     cocotb.env.axi_slave.sequencer     unlocked by kickoff
+   388.75ns INFO     cocotb.env.axi_slave.driver        drove: READ addr=0x10008 len=64 data=f42b530584eba807580094fff4097aef46002bf7780fd01e9cebd81e44e870f2ba134f01a0d82afa50053039bff6f002b6134812faffecfb781d4801a8f897f6
+   388.75ns INFO     cocotb.golden                      PASS: 32 products match, 3 ignored
+   388.75ns INFO     cocotb.env                         PASS: 175 instructions in lockstep, 106 register writes match, 4 counter reads skipped, 8 vector writes (checked via memory), 2 AXI writes mirrored
+   388.75ns INFO     cocotb.cosim_test                  cosim_test: all phases complete
+   388.75ns INFO     cocotb.regression                  cosim_test.vwmul_cosim passed
+   388.75ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** cosim_test.vwmul_cosim         PASS         388.75           0.35       1100.92  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                388.75           0.36       1088.75  **
+                                                        **************************************************************************************
+mpause instruction received.
+- :0: Verilog $finish

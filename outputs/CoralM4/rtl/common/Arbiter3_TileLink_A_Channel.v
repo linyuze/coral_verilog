@@ -1,0 +1,59 @@
+// CoralNPU M4 | Arbiter3_TileLink_A_Channel | Chisel
+module Arbiter3_TileLink_A_Channel(
+  output         io_in_0_ready,
+  input          io_in_0_valid,
+  input  [2:0]   io_in_0_bits_opcode,
+  input  [3:0]   io_in_0_bits_size,
+                 io_in_0_bits_source,
+  input  [31:0]  io_in_0_bits_address,
+  input  [15:0]  io_in_0_bits_mask,
+  input  [127:0] io_in_0_bits_data,
+  output         io_in_1_ready,
+  input          io_in_1_valid,
+  input  [2:0]   io_in_1_bits_opcode,
+                 io_in_1_bits_param,
+  input  [3:0]   io_in_1_bits_size,
+                 io_in_1_bits_source,
+  input  [31:0]  io_in_1_bits_address,
+  input  [15:0]  io_in_1_bits_mask,
+  input  [127:0] io_in_1_bits_data,
+  output         io_in_2_ready,
+  input          io_in_2_valid,
+  input  [3:0]   io_in_2_bits_source,
+  input  [31:0]  io_in_2_bits_address,
+  input          io_out_ready,
+  output         io_out_valid,
+  output [2:0]   io_out_bits_opcode,
+                 io_out_bits_param,
+  output [3:0]   io_out_bits_size,
+                 io_out_bits_source,
+  output [31:0]  io_out_bits_address,
+  output [15:0]  io_out_bits_mask,
+  output [127:0] io_out_bits_data,
+  output [1:0]   io_chosen
+);
+
+  wire _io_out_valid_T = io_in_0_valid | io_in_1_valid;
+  assign io_in_0_ready = io_out_ready;
+  assign io_in_1_ready = ~io_in_0_valid & io_out_ready;
+  assign io_in_2_ready = ~_io_out_valid_T & io_out_ready;
+  assign io_out_valid = _io_out_valid_T | io_in_2_valid;
+  assign io_out_bits_opcode =
+    io_in_0_valid ? io_in_0_bits_opcode : io_in_1_valid ? io_in_1_bits_opcode : 3'h4;
+  assign io_out_bits_param = io_in_0_valid | ~io_in_1_valid ? 3'h0 : io_in_1_bits_param;
+  assign io_out_bits_size =
+    io_in_0_valid ? io_in_0_bits_size : io_in_1_valid ? io_in_1_bits_size : 4'h4;
+  assign io_out_bits_source =
+    io_in_0_valid
+      ? io_in_0_bits_source
+      : io_in_1_valid ? io_in_1_bits_source : io_in_2_bits_source;
+  assign io_out_bits_address =
+    io_in_0_valid
+      ? io_in_0_bits_address
+      : io_in_1_valid ? io_in_1_bits_address : io_in_2_bits_address;
+  assign io_out_bits_mask =
+    io_in_0_valid ? io_in_0_bits_mask : io_in_1_valid ? io_in_1_bits_mask : 16'hffff;
+  assign io_out_bits_data =
+    io_in_0_valid ? io_in_0_bits_data : io_in_1_valid ? io_in_1_bits_data : 128'h0;
+  assign io_chosen = io_in_0_valid ? 2'h0 : io_in_1_valid ? 2'h1 : 2'h2;
+endmodule

@@ -1,0 +1,61 @@
+Pyosys 0.72 | CoralM4 | read_verilog -DSYNTHESIS -defer, hierarchy -check, proc, opt_clean, check -assert, stat
+Found and reported 0 problems.
+Warning: Latch inferred for signal `\ClockGate.\en_latch' from process `\ClockGate.$rtl/system/ClockGate.v:16$proc$956': $auto$proc_dlatch.cc:691:proc_dlatch$555329
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+
+        +----------Count including submodules.
+        | 
+   523120 wires
+ 1.24E+07 wire bits
+   163030 public wires
+  3578541 public wire bits
+    76530 ports
+  1214699 port bits
+       48 memories
+   413436 memory bits
+        - processes
+   503908 cells
+    17205   $add
+    13310   $adff
+    56696   $and
+      121   $dff
+       29   $div
+        2   $dlatch
+    98307   $eq
+     1471   $ge
+      782   $gt
+      222   $le
+    15124   $logic_and
+    20022   $logic_not
+     3193   $logic_or
+     1563   $lt
+       36   $meminit
+       12   $memrd
+       36   $memrd_v2
+       87   $memwr_v2
+     9211   $mul
+   147629   $mux
+      644   $ne
+      739   $neg
+    13552   $not
+    60043   $or
+     7378   $pmux
+     1262   $reduce_and
+      608   $reduce_bool
+    18107   $reduce_or
+      703   $shift
+     9038   $shiftx
+     1306   $shl
+      439   $shr
+        8   $sshr
+     3564   $sub
+     1459   $xor
+        7 submodules
+        1   M4Control
+        1   M4Core
+        1   M4Debug
+        1   M4External
+        1   M4Fabric
+        1   M4Host
+        1   M4Memory
+

@@ -1,0 +1,79 @@
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+rtl/common/multi_fifo_1BD41.v:259: Warning: Range select out of bounds on signal `\datain_seq': Setting result bit to undef.
+Warning: Latch inferred for signal `\ClockGate.\en_latch' from process `\ClockGate.$rtl/system/ClockGate.v:16$proc$926': $auto$proc_dlatch.cc:691:proc_dlatch$506143
+Found and reported 0 problems.
+       16         Queue1_TileLink_D_ChannelBase_2
+        1       SRAM_512x128
+      102         $paramod$3ba3f9d138a8af792be1e3c508a07b0c5b95a354\Sram
+       26         Arbiter5_TileLink_A_Channel
+       12         Router_11
+        6         Arbiter2_TileLink_D_Channel
+       14         RawTlulErrorResponder
+        6         Router_6
+
+        +----------Count including submodules.
+        | 
+   473139 wires
+  1.1E+07 wire bits
+   150939 public wires
+  3597988 public wire bits
+    76530 ports
+  1214699 port bits
+      177 memories
+   511868 memory bits
+        - processes
+   453000 cells
+    12056   $add
+    11518   $adff
+    44241   $and
+       97   $dff
+       29   $div
+        2   $dlatch
+   113023   $eq
+     1644   $ge
+      496   $gt
+      232   $le
+    19359   $logic_and
+    20948   $logic_not
+     4164   $logic_or
+     2211   $lt
+      165   $meminit
+       12   $memrd
+      165   $memrd_v2
+       87   $memwr_v2
+     4066   $mul
+   120516   $mux
+      575   $ne
+      746   $neg
+    12259   $not
+    47660   $or
+     7662   $pmux
+      623   $reduce_and
+      862   $reduce_bool
+    16811   $reduce_or
+      703   $shift
+     3589   $shiftx
+     1310   $shl
+      310   $shr
+        4   $sshr
+     3384   $sub
+     1471   $xor
+        7 submodules
+        1   M4Control
+        1   M4Core
+        1   M4Debug
+        1   M4External
+        1   M4Fabric
+        1   M4Host
+        1   M4Memory

@@ -1,0 +1,22 @@
+bash sim/build.sh
+bash sim/regress.sh
+   388.75ns INFO     cocotb.golden                      PASS: 32 products match, 3 ignored
+   388.75ns INFO     cocotb.env                         PASS: 175 instructions in lockstep, 106 register writes match, 4 counter reads skipped, 8 vector writes (checked via memory), 2 AXI writes mirrored
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                388.75           0.36       1088.75  **
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                367.50           0.29       1282.40  **
+   388.75ns INFO     cocotb.CoralM4                     PASS: [11252  1363 -5244  1960] ...
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                388.75           0.30       1315.87  **
+   137.50ns INFO     cocotb.CoralM4                     PASS: 2 writes seen by the monitor, all read back
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                      137.50           0.07       2031.03  **
+vme_rvvi_mtype_retire_test
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               2428.75           1.88       1290.58  **
+vme_rvvi_v0_writeback_test
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               2273.75           1.82       1247.44  **
+vme_matmul_int8_test
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               4123.75           3.15       1307.34  **
+vme_matmul_int16_test
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               3912.50           6.55        597.25  **
+vme_matmul_bf16_test
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               3248.75           2.53       1284.65  **
+vme_matmul_fp32_test
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               1756.25           1.14       1543.13  **
