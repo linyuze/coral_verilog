@@ -47,6 +47,6 @@ with (work / 'arithmetic.hex').open('w') as stream:
                     print(f'{kind} {op} {a:x} {b:x} {result & mask:x}', file=stream)
 
 subprocess.run(['iverilog', '-g2012', '-s', 'arithmetic_tb', '-o', 'work/arith',
-                'rtl/core/scalar/Alu.v', 'rtl/core/scalar/Dvu.v', 'sim/arithmetic_tb.sv'],
+                'rtl/CoralM4/M4Core/SCore/Alu.v', 'rtl/CoralM4/M4Core/SCore/Dvu.v', 'sim/arithmetic_tb.sv'],
                check=True)
 subprocess.run(['vvp', 'work/arith'], check=True)

@@ -1,5 +1,11 @@
 # CoralM4 验证记录
 
+## 目录重排复核
+
+[层次索引](../HIERARCHY.md) 给出当前源码位置。已逐项核对 chip.f 中全部 330 个 Verilog 文件的内容和编译顺序，与上一次完整验证时一致。321 个模块从芯片顶层可达，另外 9 个保留在 library/。
+
+重排后重新执行了整芯片展开、三项单元测试、五项定向检查和 [三个模块的对照](hierarchy_comparison.txt)。此前 97 个模块的逐拍对照、整芯片 Golden、Yosys保留原始结果，原始日志可能显示旧目录名。
+
 ## 用什么测试了哪些信号
 
 仿真只用 chip.f 中的设计，加 sim.f 中的 RVVI 观测端。仿真顶层为 CoralM4，编译选项见 [模型脚本](../sim/build.sh)。测试使用本次生成的可执行文件，原 Bazel 缓存提供运行环境、vwmul.elf 和 MPACT 绑定。COCOTB_USE_FRONTDOOR=1 使程序经 AXI 写入设计内的 SRAM。加载耗时与原来直接写仿真内存的记录不同。
@@ -32,7 +38,7 @@
 - [单元对照](unit.txt) 覆盖标量乘法、退休行重排、四路向量写口和读口。
 - [Verilog 展开](elaboration.txt) 使用 Icarus 11.0。工具忽略了一处网络声明上的属性。
 - [Verilator 报告](verilator.txt) 使用 5.052，保留 11 条 UNOPTFLAT 警告。警告涉及组合依赖路径，不能从仿真通过直接推断电路时序已经收敛。
-- [仓库检查](style.txt) 环境缺少 shellcheck、verible-verilog-format、yapf3，格式检查未通过。
+- [仓库检查](style.txt) 三个工具本轮均可用。ShellCheck 报告脚本风格及警告，YAPF 检出排版差异，Verible 提示部分文件需要格式化且某些表达式超出格式化搜索限制。未批量改写源码。
 - [Yosys 结构检查](synthesis.txt) 使用 Pyosys 0.72，执行 hierarchy -check、proc、opt_clean、check -assert 和 stat。设计展开和进程转换通过，报告 0 个结构问题。检测到 ClockGate 内用于时钟门控的锁存器。13 条范围告警指向 multi_fifo_1BD41.v 的同一处访问，循环在 j ≥ M 时由 j < M 条件禁止写入。另有存储器展开为寄存器的提示。可查阅[完整压缩日志](yosys.log.gz)。
 - [源码校验清单](SHA256SUMS) 可在工程目录用 sha256sum -c reports/SHA256SUMS 核对。
 

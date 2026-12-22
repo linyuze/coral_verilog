@@ -7,6 +7,30 @@
 
 先打开 [离线导航](index.html)，点 **core → score → mlu** 看标量乘法。点 **rvv_backend → vme** 看矩阵计算。导航内嵌源码快照，点击实例进入下一级，点击上一级可回到调用处所在模块。源文件以 [rtl/CoralM4.v](rtl/CoralM4.v) 为唯一设计入口。
 
+## 按例化关系打开目录
+
+从 [CoralM4.v](rtl/CoralM4.v) 开始，进入旁边的 CoralM4 文件夹，里面的七个 .v 文件就是顶层直接例化的七个子模块。沿同名文件夹逐层进入，叶模块没有下一级。路径较深时，目录名省去重复前缀，完整对照见 [层次索引](HIERARCHY.md)。
+
+```text
+rtl/
+├── CoralM4.v
+└── CoralM4/
+    ├── M4Control.v   → M4Control/
+    ├── M4Debug.v     → M4Debug/
+    ├── M4Core.v      → M4Core/
+    │                   ├── SCore.v       → SCore/
+    │                   │                   ├── DispatchV2.v
+    │                   │                   ├── LsuV3.v → LsuV3/LsuSuperSlot.v
+    │                   │                   └── ……
+    │                   └── RvvCoreShim.v → RvvCoreShim/
+    ├── M4Host.v      → M4Host/
+    ├── M4Fabric.v    → M4Fabric/
+    ├── M4Memory.v    → M4Memory/
+    └── M4External.v  → M4External/
+```
+
+同一个父模块多次例化同一种模块时只列一个文件。共享模块只保存一份 .v，其余位置用同名 .html 打开离线导航中的对应模块。当前顶层可达 321 个模块，另外 9 个未接入的模块保留在 library/。编译仍使用 chip.f，包含全部 330 份源码，顺序保持不变。
+
 ## 设计范围
 
 依据本机 coralnpu 仓库 a53eaab1 的 M4 golden DUT（VmeCoreMiniVerificationAxi）组织。边界包含主机 AXI 从口、外部 AXI 主口、调试、时钟复位、CSR、ITCM、DTCM、标量、浮点、RVV 和 Zvt。外接内存和 AXI 主机由系统提供。FPGA 评估板的引脚、DDR 控制器、ISP 和其他外设在该边界之外。
@@ -25,13 +49,13 @@
 
 | 实例 | 从这里进入 | 追踪重点 |
 | --- | --- | --- |
-| control | [时钟、复位、CSR](rtl/system/M4Control.v) | bus_clk 持续运行，core_clk 受门控，IRQ 和调试请求可以唤醒内核 |
-| debug | [调试](rtl/system/M4Debug.v) | DMI 与 CSR 共享请求队列，响应按来源位返回 |
-| core | [计算核心](rtl/core/M4Core.v) | score 和 rvvCore 通过指令、访存和完成信息交互 |
-| host | [主机入口](rtl/system/M4Host.v) | AXI 读写分别转换并译码 |
-| fabric | [片上路由](rtl/system/M4Fabric.v) | 取指、数据、调试各走独立路由 |
-| memory | [片内存储](rtl/system/M4Memory.v) | 两组存储体仲裁各自的请求 |
-| external | [片外出口](rtl/system/M4External.v) | 合并三路请求，按来源分发返回数据 |
+| control | [时钟、复位、CSR](rtl/CoralM4/M4Control.v) | bus_clk 持续运行，core_clk 受门控，IRQ 和调试请求可以唤醒内核 |
+| debug | [调试](rtl/CoralM4/M4Debug.v) | DMI 与 CSR 共享请求队列，响应按来源位返回 |
+| core | [计算核心](rtl/CoralM4/M4Core.v) | score 和 rvvCore 通过指令、访存和完成信息交互 |
+| host | [主机入口](rtl/CoralM4/M4Host.v) | AXI 读写分别转换并译码 |
+| fabric | [片上路由](rtl/CoralM4/M4Fabric.v) | 取指、数据、调试各走独立路由 |
+| memory | [片内存储](rtl/CoralM4/M4Memory.v) | 两组存储体仲裁各自的请求 |
+| external | [片外出口](rtl/CoralM4/M4External.v) | 合并三路请求，按来源分发返回数据 |
 
 每根 a_to_b 总线只沿一个方向传输。发送方的 assign 拼接顺序与接收方的拆包顺序相同。总线只负责布线，没有新增寄存器。TL-UL 的 A 通道发送请求，D 通道返回响应。每个通道在 valid 和 ready 同时为高时传输。
 
@@ -44,9 +68,9 @@
 
 ## 第二层及以下 · 三条阅读路线
 
-1. **标量**　[SCore](rtl/core/scalar/SCore.v) → [取指](rtl/core/scalar/UncachedFetch.v) → [发射](rtl/core/scalar/DispatchV2.v) → [乘法器](rtl/core/scalar/Mlu.v) → [提交](rtl/core/scalar/RetirementBuffer.v)。通道号在 S1 锁存，S2 使用前一拍选中的通道取操作数，S3 选择结果高低半字。两组寄存器之间允许每拍进入一条新指令。
-2. **向量**　[适配层](rtl/core/vector/RvvCoreShim.v) → [端口打包](rtl/core/vector/RvvCoreWrapper.v) → [向量核心](rtl/core/vector/RvvCore_AE56B.v) → [后端](rtl/core/vector/rvv_backend.v)。向量后端并行执行，ROB 记录完成状态，提交端更新体系结构状态。
-3. **矩阵**　[Zvt](rtl/core/matrix/zvt.v) → [控制](rtl/core/matrix/zvt_ctrl.v) → [计算阵列](rtl/core/matrix/zvt_pe_array.v) → [计算块](rtl/core/matrix/zvt_pe_block.v)。[矩阵寄存器](rtl/core/matrix/zvt_mt.v) 保存结果。[退休重排](rtl/core/matrix/M4TileRetire.v) 按组和行号选出 64 行数据，每行 128 位。
+1. **标量**　[SCore](rtl/CoralM4/M4Core/SCore.v) → [取指](rtl/CoralM4/M4Core/SCore/UncachedFetch.v) → [发射](rtl/CoralM4/M4Core/SCore/DispatchV2.v) → [乘法器](rtl/CoralM4/M4Core/SCore/Mlu.v) → [提交](rtl/CoralM4/M4Core/SCore/RetirementBuffer.v)。通道号在 S1 锁存，S2 使用前一拍选中的通道取操作数，S3 选择结果高低半字。两组寄存器之间允许每拍进入一条新指令。
+2. **向量**　[适配层](rtl/CoralM4/M4Core/RvvCoreShim.v) → [端口打包](rtl/CoralM4/M4Core/RvvCoreShim/RvvCoreWrapper.v) → [向量核心](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RvvCore_AE56B.v) → [后端](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/rvv_backend.v)。向量后端并行执行，ROB 记录完成状态，提交端更新体系结构状态。
+3. **矩阵**　[Zvt](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt.v) → [控制](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/zvt_ctrl.v) → [计算阵列](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/zvt_pe_array.v) → [计算块](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/zvt_pe_block.v)。[矩阵寄存器](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/zvt_mt.v) 保存结果。[退休重排](rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/M4TileRetire.v) 按组和行号选出 64 行数据，每行 128 位。
 
 ## 编译与复跑
 
@@ -69,12 +93,12 @@
 
 ## 怎么读这一版
 
-- [取指入口](rtl/core/scalar/UncachedFetch.v) 分开列出请求、返回和入队三组线。沿 request 看发起，沿 returned 看应答，沿 feed 看指令如何进入窗口。
-- [FetchControl](rtl/core/scalar/FetchControl.v) 从返回的一行中选出第一条指令，再逐条预测跳转。看 jump、count、next_pc 和 held_address 就能跟踪一次停顿或跳转。
-- [FetchReorderBuffer](rtl/core/scalar/FetchReorderBuffer.v) 的五步在同拍内依次计算。first、second 保存两项，used 和 cancelled 记录队列长度与已取消前缀。
-- [整数寄存器堆](rtl/core/scalar/Regfile.v) 中 stored 给地址计算和调试，forwarded 供下一拍执行端取数。x0 恒零。记分牌清除和实际写回有不同的屏蔽规则。
-- [Alu](rtl/core/scalar/Alu.v) 每拍接受新操作，操作码与地址打一拍后直接使用读口。[Dvu](rtl/core/scalar/Dvu.v) 的迭代器由一条指令占用多拍。[Mlu](rtl/core/scalar/Mlu.v) 的三级可以同时容纳不同指令。
-- [ITCM 交叉开关](rtl/system/TlulLocalXbar_1.v) 的第 2 路固定整行读取。内部请求从主机所在行送至目标列，应答沿相同编号返回。
+- [取指入口](rtl/CoralM4/M4Core/SCore/UncachedFetch.v) 分开列出请求、返回和入队三组线。沿 request 看发起，沿 returned 看应答，沿 feed 看指令如何进入窗口。
+- [FetchControl](rtl/CoralM4/M4Core/SCore/UncachedFetch/FetchControl.v) 从返回的一行中选出第一条指令，再逐条预测跳转。看 jump、count、next_pc 和 held_address 就能跟踪一次停顿或跳转。
+- [FetchReorderBuffer](rtl/CoralM4/M4Core/SCore/UncachedFetch/Fetcher/FetchReorderBuffer.v) 的五步在同拍内依次计算。first、second 保存两项，used 和 cancelled 记录队列长度与已取消前缀。
+- [整数寄存器堆](rtl/CoralM4/M4Core/SCore/Regfile.v) 中 stored 给地址计算和调试，forwarded 供下一拍执行端取数。x0 恒零。记分牌清除和实际写回有不同的屏蔽规则。
+- [Alu](rtl/CoralM4/M4Core/SCore/Alu.v) 每拍接受新操作，操作码与地址打一拍后直接使用读口。[Dvu](rtl/CoralM4/M4Core/SCore/Dvu.v) 的迭代器由一条指令占用多拍。[Mlu](rtl/CoralM4/M4Core/SCore/Mlu.v) 的三级可以同时容纳不同指令。
+- [ITCM 交叉开关](rtl/CoralM4/M4Memory/BankedItcm/TlulLocalXbar_1.v) 的第 2 路固定整行读取。内部请求从主机所在行送至目标列，应答沿相同编号返回。
 
 ### 外设和控制通路
  
@@ -82,13 +106,13 @@
 
 | 问题 | 建议阅读顺序 |
 | --- | --- |
-| 主机四拍写入如何只产生一次响应 | [AxiWrite2TLUL](rtl/system/AxiWrite2TLUL.v) 中先看 beat_ready，再看 last 和 error_seen。用 [axi_burst_tb](sim/axi_burst_tb.sv) 跟踪 ID 7 的回绕写和 ID 9 的插队返回。 |
-| 主机读响应如何标记最后一拍 | [AxiRead2TLUL](rtl/system/AxiRead2TLUL.v) 的 left 按 ID 独立扣减。返回前 left 为零时拉高 last。 |
-| 片外写地址与写数据为何不会错配 | [TLUL2Axi](rtl/system/TLUL2Axi.v) 中 AW、W、访问宽度须同时入队，出队时允许独立握手。 |
-| 主机如何发起调试访问 | [CoreTlulCSR](rtl/system/CoreTlulCSR.v) 负责字节地址译码和响应邮箱。[DebugModule](rtl/system/DebugModule.v) 使用 DMI 寄存器编号解析命令。 |
-| CSR 读出来的是哪个值 | [Csr](rtl/core/scalar/Csr.v) 的 old_value 返回 rd，updated 决定各目标寄存器的写入值，异常与硬件更新有各自的优先级。 |
-| 浮点指令如何返回整数寄存器 | [FloatCore](rtl/core/float/FloatCore.v) 中 to_integer 走搬运旁路，普通运算等待 complete，结果从 scalar_rd_pipe_q 交给整数写回端。 |
-| 谁负责向量状态 | [RvvCoreShim](rtl/core/vector/RvvCoreShim.v) 的前三个时序块维护 vstart、vxrm、vxsat，再向向量核旁路同拍写入值。 |
+| 主机四拍写入如何只产生一次响应 | [AxiWrite2TLUL](rtl/CoralM4/M4Host/AxiWrite2TLUL.v) 中先看 beat_ready，再看 last 和 error_seen。用 [axi_burst_tb](sim/axi_burst_tb.sv) 跟踪 ID 7 的回绕写和 ID 9 的插队返回。 |
+| 主机读响应如何标记最后一拍 | [AxiRead2TLUL](rtl/CoralM4/M4Host/AxiRead2TLUL.v) 的 left 按 ID 独立扣减。返回前 left 为零时拉高 last。 |
+| 片外写地址与写数据为何不会错配 | [TLUL2Axi](rtl/CoralM4/M4External/TLUL2Axi.v) 中 AW、W、访问宽度须同时入队，出队时允许独立握手。 |
+| 主机如何发起调试访问 | [CoreTlulCSR](rtl/CoralM4/M4Control/CoreTlulCSR.v) 负责字节地址译码和响应邮箱。[DebugModule](rtl/CoralM4/M4Debug/DebugModule.v) 使用 DMI 寄存器编号解析命令。 |
+| CSR 读出来的是哪个值 | [Csr](rtl/CoralM4/M4Core/SCore/Csr.v) 的 old_value 返回 rd，updated 决定各目标寄存器的写入值，异常与硬件更新有各自的优先级。 |
+| 浮点指令如何返回整数寄存器 | [FloatCore](rtl/CoralM4/M4Core/SCore/FloatCore.v) 中 to_integer 走搬运旁路，普通运算等待 complete，结果从 scalar_rd_pipe_q 交给整数写回端。 |
+| 谁负责向量状态 | [RvvCoreShim](rtl/CoralM4/M4Core/RvvCoreShim.v) 的前三个时序块维护 vstart、vxrm、vxsat，再向向量核旁路同拍写入值。 |
 
 ## 范围和复核
 
@@ -100,13 +124,13 @@
 
 ### 沿一条指令阅读最后五个模块
 
-[整芯片](rtl/CoralM4.v) → [计算核心](rtl/core/M4Core.v) → [标量核心](rtl/core/scalar/SCore.v)。在离线导航中点击“跳过端口”，再用信号按钮定位定义和使用处。
+[整芯片](rtl/CoralM4.v) → [计算核心](rtl/CoralM4/M4Core.v) → [标量核心](rtl/CoralM4/M4Core/SCore.v)。在离线导航中点击“跳过端口”，再用信号按钮定位定义和使用处。
 
 1. 在 SCore 沿 fetch_inst、dispatch_alu、alu_0_rd 找到取指、发射和写回。仅仿真使用的 RVVI 接线由 M4_RVVI 控制。
-2. [DispatchV2](rtl/core/scalar/DispatchV2.v) 的 eligible 汇总五类检查。accepted0 允许 issue1，同拍继续向后传递。四路代表四个指令位置，整条选择链在一个周期内完成。
-3. [LsuV3](rtl/core/scalar/LsuV3.v) 经过对齐、排队、槽分配后把访存请求交给总线。跟踪 enqueue、slot_ready、drained 可观察冲刷和反压。
-4. [LsuSuperSlot](rtl/core/scalar/LsuSuperSlot.v) 内部有 128 个字节单元。先读 byte_engine 的状态转换，再看 16 字节窗口如何形成请求。加载可由同一行应答完成多个字节。严格模式按事务成员接收。用 [跨行测试](sim/slot_tb.sv) 观察 0x100e 的四字节读如何在两行逆序返回后拼成 0x44332211。
-5. [RetirementBuffer](rtl/core/scalar/RetirementBuffer.v) 按物理标签积累向量和矩阵结果，按指令年龄检查 complete。retire 从队首逐项延伸，遇到陷阱就停止年轻指令退休。
+2. [DispatchV2](rtl/CoralM4/M4Core/SCore/DispatchV2.v) 的 eligible 汇总五类检查。accepted0 允许 issue1，同拍继续向后传递。四路代表四个指令位置，整条选择链在一个周期内完成。
+3. [LsuV3](rtl/CoralM4/M4Core/SCore/LsuV3.v) 经过对齐、排队、槽分配后把访存请求交给总线。跟踪 enqueue、slot_ready、drained 可观察冲刷和反压。
+4. [LsuSuperSlot](rtl/CoralM4/M4Core/SCore/LsuV3/LsuSuperSlot.v) 内部有 128 个字节单元。先读 byte_engine 的状态转换，再看 16 字节窗口如何形成请求。加载可由同一行应答完成多个字节。严格模式按事务成员接收。用 [跨行测试](sim/slot_tb.sv) 观察 0x100e 的四字节读如何在两行逆序返回后拼成 0x44332211。
+5. [RetirementBuffer](rtl/CoralM4/M4Core/SCore/RetirementBuffer.v) 按物理标签积累向量和矩阵结果，按指令年龄检查 complete。retire 从队首逐项延伸，遇到陷阱就停止年轻指令退休。
 
 ### 用一笔加载串起数据路径
 

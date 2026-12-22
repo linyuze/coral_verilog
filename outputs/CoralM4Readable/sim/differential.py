@@ -13,8 +13,9 @@ targets = {p.stem: p for p in files if p.read_text().startswith('// Coral M4 · 
 libs = [arg for folder in sorted({p.parent for p in files}) for arg in ['-y', str(folder)]]
 # Rename both definitions and child instances. Shared native primitives keep their names.
 rename = re.compile(r'\b(' + '|'.join(targets) + r')\b')
+reference_files = {Path(p).stem: ref / p for p in (ref / 'chip.f').read_text().splitlines()}
 for name, path in targets.items():
-    original = (ref / path).read_text()
+    original = reference_files[name].read_text()
     (work / (name + '_ref.v')).write_text(rename.sub(r'\1_ref', original))
 
 

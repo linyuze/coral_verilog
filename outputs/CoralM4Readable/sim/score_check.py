@@ -10,7 +10,9 @@ work = Path('work') / (top + '_boundary')
 work.mkdir(exist_ok=True, parents=True)
 files = {Path(p).stem: Path(p) for p in Path('chip.f').read_text().splitlines()}
 current = files[top].read_text()
-old = (Path('../m4') / files[top]).read_text().replace('module '+top+'(', 'module '+top+'_ref(')
+ref = Path('../m4')
+original = {Path(p).stem: ref / p for p in (ref / 'chip.f').read_text().splitlines()}
+old = original[top].read_text().replace('module '+top+'(', 'module '+top+'_ref(')
 modules = {}
 decl, init, drive, check, args = [], [], [], [], []
 
@@ -89,5 +91,6 @@ initial begin
 end
 endmodule
 """)
-subprocess.run(['iverilog', '-g2005', '-s', 'tb', '-o', work/'run', bench, files[top], '-y','rtl/common','-y','rtl/core/vector'], check=True)
+libs = [arg for folder in sorted({p.parent for p in files.values()}) for arg in ['-y', str(folder)]]
+subprocess.run(['iverilog', '-g2005', '-s', 'tb', '-o', work/'run', bench, files[top], *libs], check=True)
 subprocess.run(['vvp', work/'run'], check=True)

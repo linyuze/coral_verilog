@@ -1,14 +1,791 @@
    Tip: Run 'git config core.hooksPath .githooks' to enable automatic commit-msg and pre-push hooks.
 ▶️  Manual: Linting specific targets (Non-TTY)
 🔍 Running shellcheck on 5 file(s)...
-xargs: shellcheck: No such file or directory
+
+In m4_readable/sim/regress.sh line 10:
+    echo "$case_name"
+          ^--------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+    echo "${case_name}"
+
+
+In m4_readable/sim/regress.sh line 11:
+    bash sim/golden.sh matrix_adapter matrix "$case_name"
+                                              ^--------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+    bash sim/golden.sh matrix_adapter matrix "${case_name}"
+
+
+In m4_readable/sim/build.sh line 5:
+v=$(echo "$b"/external/*verilator/verilator_bin)
+          ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+v=$(echo "${b}"/external/*verilator/verilator_bin)
+
+
+In m4_readable/sim/build.sh line 6:
+export VERILATOR_ROOT=$(echo "$v".runfiles/*verilator)
+       ^------------^ SC2155 (warning): Declare and assign separately to avoid masking return values.
+                              ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export VERILATOR_ROOT=$(echo "${v}".runfiles/*verilator)
+
+
+In m4_readable/sim/build.sh line 9:
+"$v" -cc --exe -Mdir work/validated --top-module CoralM4 --vpi --prefix Vtop -o CoralM4 \
+ ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+"${v}" -cc --exe -Mdir work/validated --top-module CoralM4 --vpi --prefix Vtop -o CoralM4 \
+
+
+In m4_readable/sim/build.sh line 10:
+ -LDFLAGS "-rdynamic -Wl,-rpath $c/libs -L$c/libs -lcocotbvpi_verilator -ldl $b/hdl/verilog/libsram_backdoor.a" \
+                                ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                          ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                                             ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+ -LDFLAGS "-rdynamic -Wl,-rpath ${c}/libs -L${c}/libs -lcocotbvpi_verilator -ldl ${b}/hdl/verilog/libsram_backdoor.a" \
+
+
+In m4_readable/sim/build.sh line 12:
+ "$c/share/lib/verilator/verilator.cpp" sim/rvvi.vlt -f sim.f >work/verilate.log 2>&1
+  ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+ "${c}/share/lib/verilator/verilator.cpp" sim/rvvi.vlt -f sim.f >work/verilate.log 2>&1
+
+
+In m4_readable/sim/golden.sh line 4:
+root=$PWD
+     ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+root=${PWD}
+
+
+In m4_readable/sim/golden.sh line 7:
+export M4_CASE=${3:-$testcase} M4_ROOT=$root
+                    ^-------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                       ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export M4_CASE=${3:-${testcase}} M4_ROOT=${root}
+
+
+In m4_readable/sim/golden.sh line 8:
+log=$root/work/$M4_CASE.log
+    ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+               ^------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+log=${root}/work/${M4_CASE}.log
+
+
+In m4_readable/sim/golden.sh line 11:
+export RUNFILES_DIR=$run TEST_SRCDIR=$run TEST_WORKSPACE=_main
+                    ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                     ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export RUNFILES_DIR=${run} TEST_SRCDIR=${run} TEST_WORKSPACE=_main
+
+
+In m4_readable/sim/golden.sh line 12:
+export TEST_TMPDIR=$root/work/tmp TEST_UNDECLARED_OUTPUTS_DIR=$root/work/results
+                   ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                              ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export TEST_TMPDIR=${root}/work/tmp TEST_UNDECLARED_OUTPUTS_DIR=${root}/work/results
+
+
+In m4_readable/sim/golden.sh line 13:
+mkdir -p "$TEST_TMPDIR" "$TEST_UNDECLARED_OUTPUTS_DIR"
+          ^----------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                         ^--------------------------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+mkdir -p "${TEST_TMPDIR}" "${TEST_UNDECLARED_OUTPUTS_DIR}"
+
+
+In m4_readable/sim/golden.sh line 14:
+cd "$run/_main"
+    ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+cd "${run}/_main"
+
+
+In m4_readable/sim/golden.sh line 15:
+export PYTHONPATH=$root/sim:$root/../tests/cocotb/coralnpu_dv:$PWD/sw/coralnpu_sim:$PWD/tests/cocotb/coralnpu_dv:$PWD:$run
+                  ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                            ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                              ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                                                   ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                                                                                 ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                                                                                      ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export PYTHONPATH=${root}/sim:${root}/../tests/cocotb/coralnpu_dv:${PWD}/sw/coralnpu_sim:${PWD}/tests/cocotb/coralnpu_dv:${PWD}:${run}
+
+
+In m4_readable/sim/golden.sh line 16:
+export VERILATOR_ROOT=$PWD/external/+coralnpu_deps_ext+verilator
+                      ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export VERILATOR_ROOT=${PWD}/external/+coralnpu_deps_ext+verilator
+
+
+In m4_readable/sim/golden.sh line 17:
+export PATH=$VERILATOR_ROOT:$PATH
+            ^-------------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                            ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+export PATH=${VERILATOR_ROOT}:${PATH}
+
+
+In m4_readable/sim/golden.sh line 20:
+  --testcase="$testcase" --seed 42 --test_module="$module" --model "$root/work/validated/CoralM4" \
+              ^-------^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                  ^-----^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                                    ^---^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+  --testcase="${testcase}" --seed 42 --test_module="${module}" --model "${root}/work/validated/CoralM4" \
+
+
+In m4_readable/sim/golden.sh line 21:
+  --main_workspace _main >"$log" 2>&1
+                           ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+  --main_workspace _main >"${log}" 2>&1
+
+
+In m4_readable/sim/golden.sh line 22:
+grep 'PASS:\|TESTS=' "$log"
+                      ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+grep 'PASS:\|TESTS=' "${log}"
+
+
+In m4_readable/sim/golden.sh line 23:
+grep -q 'TESTS=1 PASS=1 FAIL=0' "$log"
+                                 ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+grep -q 'TESTS=1 PASS=1 FAIL=0' "${log}"
+
+
+In m4_readable/sim/synth.sh line 7:
+  export PYTHONPATH="$PWD/work/py:${PYTHONPATH:-}"
+                     ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+  export PYTHONPATH="${PWD}/work/py:${PYTHONPATH:-}"
+
+
+In m4_readable/sim/synth.sh line 13:
+    echo "read_verilog -DSYNTHESIS -defer $(paste -sd' ' chip.f)"
+                                            ^-----------------^ SC2312 (info): Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore).
+
+
+In m4_readable/sim/programs.sh line 6:
+flags=(--target=riscv32-unknown-elf -march=rv32imf_zve32f_zvl128b -mabi=ilp32 -nostdlib -fuse-ld=lld -Wl,-T,sim/m4.ld -Wl,--no-relax)
+      ^-- SC2054 (warning): Use spaces, not commas, to separate array elements.
+
+
+In m4_readable/sim/programs.sh line 7:
+for s in "$src"/vme_rvvi*.S; do
+          ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+for s in "${src}"/vme_rvvi*.S; do
+
+
+In m4_readable/sim/programs.sh line 8:
+    clang-20 "${flags[@]}" "$s" -o "work/programs/$(basename "$s" .S).elf"
+                            ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+                                                              ^-- SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+    clang-20 "${flags[@]}" "${s}" -o "work/programs/$(basename "${s}" .S).elf"
+
+
+In m4_readable/sim/programs.sh line 11:
+clang++-20 "${flags[@]}" -Iwork/programs -Wno-unknown-attributes -fno-exceptions -fno-rtti -Os -fno-vectorize -fno-slp-vectorize -fno-builtin -ffunction-sections -Wl,--gc-sections sim/start.S "$src/vme_matmul_test.cc" -o work/programs/vme_matmul_test.elf
+                                                                                                                                                                                                 ^--^ SC2250 (style): Prefer putting braces around variable references even when not strictly required.
+
+Did you mean: 
+clang++-20 "${flags[@]}" -Iwork/programs -Wno-unknown-attributes -fno-exceptions -fno-rtti -Os -fno-vectorize -fno-slp-vectorize -fno-builtin -ffunction-sections -Wl,--gc-sections sim/start.S "${src}/vme_matmul_test.cc" -o work/programs/vme_matmul_test.elf
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2054 -- Use spaces, not commas, to separa...
+  https://www.shellcheck.net/wiki/SC2155 -- Declare and assign separately to ...
+  https://www.shellcheck.net/wiki/SC2312 -- Consider invoking this command se...
 ❌ shellcheck failed.
 🔍 Running verible-verilog-format on 341 file(s)...
-xargs: verible-verilog-format: No such file or directory
+m4_readable/rtl/CoralM4/M4Host/AxiRead2TLUL.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host/AxiWrite2TLUL.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host/TlulRouter_9/Router_12.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host/AxiRead2TLUL/AxiAddressGenerator/Queue1_AxiAddressGeneratorBeat.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host/AxiRead2TLUL/AxiAddressGenerator/Arbiter2_AxiAddressGeneratorBeat.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host/AxiRead2TLUL/AxiAddressGenerator.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host/TlulRouter_9.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/RstSync.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/ClockGate.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/CoreTlulCSR.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/TlulArbiter_3.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/TlulArbiter_3/Arbiter2_TileLink_A_Channel.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/TlulArbiter_3/Router_14.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Control/CoreTlulCSR/Queue1_DebugModuleRspIO.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Memory.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Host.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4External.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Debug.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_11/Router_15.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_11/Arbiter3_TileLink_D_Channel.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_11/RawTlulErrorResponder.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_13.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_12.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_11.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/CoreDomainTlulBridge/Queue2_TileLink_D_Channel.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/CoreDomainTlulBridge/Queue2_TileLink_D_Channel/ram_2x135.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_13/Router_17.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/CoreDomainTlulBridge_1.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_12/Router_16.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/TlulRouter_12/Arbiter4_TileLink_D_Channel.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Fabric/CoreDomainTlulBridge.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/SCore.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RvvCoreWrapper.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RvvCore_AE56B.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/zvt_mt.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/zvt_ctrl.v: *** Some token partitions failed to complete within the search limit:
+>>>>>>>>>>>>[zeroWriteEn [ ( sv2v_cast_32_signed ( ( 1 * 16 ) / 4 ) + ( ( 2 * i ) + j ) ) * 16 +: 16 ] = { { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 1 ] } } , { 4 { bodyTm [ ( 4 * cnt ) + ( 4 * i ) ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 1 ] } } , { 4 { bodyTm [ ( 4 * cnt ) + ( 4 * i ) ] } } } & { { 2 { bodyTn [ ( 8 * j ) + 7 ] } } , { 2 { bodyTn [ ( 8 * j ) + 6 ] } } , { 2 { bodyTn [ ( 8 * j ) + 7 ] } } , { 2 { bodyTn [ ( 8 * j ) + 6 ] } } , { 2 { bodyTn [ ( 8 * j ) + 5 ] } } , { 2 { bodyTn [ ( 8 * j ) + 4 ] } } , { 2 { bodyTn [ ( 8 * j ) + 5 ] } } , { 2 { bodyTn [ ( 8 * j ) + 4 ] } } } ;], policy: fit-else-expand, (origin: "zeroWriteEn...j) + 4]}}};")
+>>>>>>>>>>>>[zeroWriteEn [ ( ( 2 * sv2v_cast_32_signed ( ( 1 * 16 ) / 4 ) ) + ( ( 2 * i ) + j ) ) * 16 +: 16 ] = { { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 3 ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 2 ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 3 ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 2 ] } } } & { { 2 { bodyTn [ ( 8 * j ) + 3 ] } } , { 2 { bodyTn [ ( 8 * j ) + 2 ] } } , { 2 { bodyTn [ ( 8 * j ) + 3 ] } } , { 2 { bodyTn [ ( 8 * j ) + 2 ] } } , { 2 { bodyTn [ ( 8 * j ) + 1 ] } } , { 2 { bodyTn [ ( 8 * j ) + 0 ] } } , { 2 { bodyTn [ ( 8 * j ) + 1 ] } } , { 2 { bodyTn [ ( 8 * j ) + 0 ] } } } ;], policy: fit-else-expand, (origin: "zeroWriteEn...j) + 0]}}};")
+>>>>>>>>>>>>[zeroWriteEn [ ( ( 3 * sv2v_cast_32_signed ( ( 1 * 16 ) / 4 ) ) + ( ( 2 * i ) + j ) ) * 16 +: 16 ] = { { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 3 ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 2 ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 3 ] } } , { 4 { bodyTm [ ( ( 4 * cnt ) + ( 4 * i ) ) + 2 ] } } } & { { 2 { bodyTn [ ( 8 * j ) + 7 ] } } , { 2 { bodyTn [ ( 8 * j ) + 6 ] } } , { 2 { bodyTn [ ( 8 * j ) + 7 ] } } , { 2 { bodyTn [ ( 8 * j ) + 6 ] } } , { 2 { bodyTn [ ( 8 * j ) + 5 ] } } , { 2 { bodyTn [ ( 8 * j ) + 4 ] } } , { 2 { bodyTn [ ( 8 * j ) + 5 ] } } , { 2 { bodyTn [ ( 8 * j ) + 4 ] } } } ;], policy: fit-else-expand, (origin: "zeroWriteEn...j) + 4]}}};")
+*** end of partially formatted partition list
+[other error status]
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/zvt_pe_block.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/block/mulbulk/zvt_pe_mulbulk_int_lane.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/block/mulbulk/mulbulk_int_lane/edff_B0664_2D17D.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/block/mulbulk/mulbulk_int_lane/edff_6995A_D2FD9.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/block/mulbulk/edff_AF91E_FAAC3.v: Needs formatting.
+m4_readable/rtl/CoralM4/M4Core/RvvCoreShim/RVVWrap/RVV/backend/zvt/array/block/mulbulk/zvt_pe_mulbulk_fp_lane.v: *** Some token partitions failed to complete within the search limit:
+>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ] = ( ALIGN_PRODUCT_TO_MSB ? prod_exponent_norm : prod_exponent_raw ) ;], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] = ( max_exp_tree [ ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) + ( ( ( sv2v_cast_32 (], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] > max_exp_tree [ ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) + ( ( ( sv2v_cast_32 (], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] ? max_exp_tree [ ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) + ( ( ( sv2v_cast_32 (], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] : max_exp_tree [ ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) + ( ( ( sv2v_cast_32 (], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] ) ;], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] ;], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>[) * ( WIDTH / ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 31 -: 32 ] ) + 1 ) ) ) - 1 ) ) ) ) * ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ) +: ( ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) >= 0 ? fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 2 : 1 - ( fpnew_pkg_FP_ENCODINGS [ ( ( 4 - _gv_i_86 ) * 64 ) + 63 -: 32 ] + 1 ) ) ] ;], policy: uninitialized, (origin: ")")
+>>>>>>>>>>>>[) ] = ( mid_data_pipe [ ( ( ( 0 >= NUM_MID_REGS ? ( ( 1 - NUM_MID_REGS ) * NUM_FORMATS ) + ( ( NUM_MID_REGS * NUM_FORMATS ) - 1 ) : ( ( NUM_MID_REGS + 1 ) * NUM_FORMATS ) - 1 ) >= ( 0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0 ) ? ( ( 0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS ) * NUM_FORMATS ) + i : ( 0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0 ) - ( ( ( ( 0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS ) * NUM_FORMATS ) + i ) - ( 0 >= NUM_MID_REGS ? ( ( 1 - NUM_MID_REGS ) * NUM_FORMATS ) + ( ( NUM_MID_REGS * NUM_FORMATS ) - 1 ) : ( ( NUM_MID_REGS + 1 ) * NUM_FORMATS ) - 1 ) ) ) * ( ( ( ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) >= 0 ? ( VEC_LEN * ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 3 ) ) - 1 : ( VEC_LEN * ( 1 - ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) ) ) + ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 1 ) ) >= ( ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) >= 0 ? 0 : ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) ? ( ( ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) >= 0 ? ( VEC_LEN * ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 3 ) ) - 1 : ( VEC_LEN * ( 1 - ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) ) ) + ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 1 ) ) - ( ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) >= 0 ? 0 : ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) ) + 1 : ( ( ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) >= 0 ? 0 : ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) - ( ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) >= 0 ? ( VEC_LEN * ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 3 ) ) - 1 : ( VEC_LEN * ( 1 - ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 2 ) ) ) + ( ( ( 1 + PROD_EXP_BITS ) + PROD_SIG_BITS ) + 1 ) ) ) + 1 ) + VEC_LEN ) ) + ( ( VEC_LEN - 1 ) - ( ( VEC_LEN - 1 ) - k ) ) ] ? { { FMT_TREE_STAGE { 1 'b 0 } } , this_prod_tail } : { sv2v_cast_32 (], policy: uninitialized, (origin: ")")
+*** end of partially formatted partition list
+[other error status]
+F1222 10:53:21.884433 2049968 tree-unwrapper.cc:3197] Check failed: NextUnfilteredToken()->text().begin() == leaf.get().text().begin() 
+*** Check failure stack trace: ***
+    @           0x404ba6  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba  verible::TreeUnwrapper::TraverseChildren()
+    @           0x44525b  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4623ed  verible::TreeUnwrapper::VisitIndentedChildren()
+    @           0x462496  verible::TreeUnwrapper::VisitIndentedSection()
+    @           0x4452ae  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4623ed  verible::TreeUnwrapper::VisitIndentedChildren()
+    @           0x462496  verible::TreeUnwrapper::VisitIndentedSection()
+    @           0x445402  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4623ed  verible::TreeUnwrapper::VisitIndentedChildren()
+    @           0x462496  verible::TreeUnwrapper::VisitIndentedSection()
+    @           0x44531a  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4457e3  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461e6b  verible::TreeUnwrapper::Unwrap()
+    @           0x421b66  verilog::formatter::Formatter::Format()
+    @           0x423509  verilog::formatter::FormatVerilog()
+    @           0x423b5b  verilog::formatter::FormatVerilog()
+    @           0x40f0ed  main
+    @           0x577548  __libc_start_call_main
+    @           0x579710  __libc_start_main_impl
+    @           0x410e65  _start
+*** SIGABRT received at time=1797908001 on cpu 1 ***
+PC: @           0x5af2dc  (unknown)  pthread_kill
+    @           0x590170  (unknown)  (unknown)
+    @           0x5900ee         32  gsignal
+    @           0x40e1af        192  abort
+    @           0x4db456         16  absl::lts_20250814::log_internal::LogMessage::FailWithoutStackTrace()
+    @           0x4db92c         32  absl::lts_20250814::log_internal::LogMessage::Die()
+    @           0x4db9c1         32  absl::lts_20250814::log_internal::LogMessage::SendToLog()
+    @           0x404ba6        224  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba         80  verible::TreeUnwrapper::TraverseChildren()
+    @           0x44525b        160  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7         80  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba         80  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4623ed        144  verible::TreeUnwrapper::VisitIndentedChildren()
+    @           0x462496         32  verible::TreeUnwrapper::VisitIndentedSection()
+    @           0x4452ae        160  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7         80  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba         80  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4623ed        144  verible::TreeUnwrapper::VisitIndentedChildren()
+    @           0x462496         32  verible::TreeUnwrapper::VisitIndentedSection()
+    @           0x445402        160  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7         80  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba         80  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4623ed        144  verible::TreeUnwrapper::VisitIndentedChildren()
+    @           0x462496         32  verible::TreeUnwrapper::VisitIndentedSection()
+    @           0x44531a        160  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7         80  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461dba         80  verible::TreeUnwrapper::TraverseChildren()
+    @           0x4457e3        160  verilog::formatter::TreeUnwrapper::SetIndentationsAndCreatePartitions()
+    @           0x449ad7         80  verilog::formatter::TreeUnwrapper::Visit()
+    @           0x461e6b         96  verible::TreeUnwrapper::Unwrap()
+    @           0x421b66       1088  verilog::formatter::Formatter::Format()
+    @           0x423509        720  verilog::formatter::FormatVerilog()
+    @           0x423b5b        880  verilog::formatter::FormatVerilog()
+    @ ... and at least 4 more frames
+xargs: verible-verilog-format: terminated by signal 6
 ❌ verible-verilog-format failed.
 🔍 Running verible-verilog-lint on 341 file(s)...
 🔍 Running yapf on 5 file(s)...
-xargs: yapf3: No such file or directory
+--- m4_readable/sim/matrix_adapter.py	(original)
++++ m4_readable/sim/matrix_adapter.py	(reformatted)
+@@ -12,6 +12,7 @@
+ 
+ 
+ class LocalPrograms:
++
+     @staticmethod
+     def Rlocation(path):
+         return str(root / 'work/programs' / Path(path).name)
+@@ -32,7 +33,9 @@
+     elif isinstance(node, ast.Assign):
+         items.append(node)
+ scope = dict(np=np, logging=logging, runfiles=LocalPrograms)
+-exec(compile(ast.Module(body=items, type_ignores=[]), str(bench), 'exec'), scope)
++exec(
++    compile(ast.Module(body=items, type_ignores=[]), str(bench), 'exec'), scope
++)
+ 
+ 
+ @cocotb.test()
+--- m4_readable/sim/differential.py	(original)
++++ m4_readable/sim/differential.py	(reformatted)
+@@ -9,15 +9,25 @@
+ work = Path('work/compare_rtl')
+ work.mkdir(parents=True, exist_ok=True)
+ files = [Path(line) for line in Path('chip.f').read_text().splitlines()]
+-targets = {p.stem: p for p in files if p.read_text().startswith('// Coral M4 · ')}
+-libs = [arg for folder in sorted({p.parent for p in files}) for arg in ['-y', str(folder)]]
++targets = {
++    p.stem: p
++    for p in files
++    if p.read_text().startswith('// Coral M4 · ')
++}
++libs = [
++    arg for folder in sorted({p.parent
++                              for p in files})
++    for arg in ['-y', str(folder)]
++]
+ # Rename both definitions and child instances. Shared native primitives keep their names.
+ rename = re.compile(r'\b(' + '|'.join(targets) + r')\b')
+-reference_files = {Path(p).stem: ref / p for p in (ref / 'chip.f').read_text().splitlines()}
++reference_files = {
++    Path(p).stem: ref / p
++    for p in (ref / 'chip.f').read_text().splitlines()
++}
+ for name, path in targets.items():
+     original = reference_files[name].read_text()
+     (work / (name + '_ref.v')).write_text(rename.sub(r'\1_ref', original))
+-
+ 
+ # Exercise the adapter boundary without simulating two entire vector cores.
+ # Drive each wrapper output identically, compare every input to the wrapper.
+@@ -30,30 +40,43 @@
+ def boundary(name, declarations, drive, checks):
+     module, instance = boundaries[name]
+     source = next(p for p in files if p.stem == module).read_text()
+-    fields = re.findall(r'^\t(input|output) (?:wire |reg )?(?:\[(\d+):0\] )?(\w+);',
+-                        source, re.M)
++    fields = re.findall(
++        r'^\t(input|output) (?:wire |reg )?(?:\[(\d+):0\] )?(\w+);', source,
++        re.M
++    )
+     ports, body = [], []
+     for direction, top, pin in fields:
+         width = f'[{top}:0]' if top else ''
+         path = f'{instance}.{pin}'
+         if direction == 'input':
+             ports.append(f'input wire {width} {pin}')
+-            checks.append(f'if (dut.{path} !== orig.{path}) begin '
+-                          f'$display("FAIL {name} cycle=%d {pin}", cycle); $finish; end')
++            checks.append(
++                f'if (dut.{path} !== orig.{path}) begin '
++                f'$display("FAIL {name} cycle=%d {pin}", cycle); $finish; end'
++            )
+         else:
+             ports.append(f'output wire {width} {pin}')
+             declarations.append(f'reg {width} stub_{pin};')
+             words = int(top or 0) // 32 + 1
+-            drive.append('stub_' + pin + ' = {' + ','.join(['$random'] * words) + '};')
++            drive.append(
++                'stub_' + pin + ' = {' + ','.join(['$random'] * words) + '};'
++            )
+             body.append(f'assign {pin} = tb.stub_{pin};')
+-    return f'module {module}(' + ','.join(ports) + ');' + ' '.join(body) + ' endmodule'
++    return f'module {module}(' + ','.join(ports) + ');' + ' '.join(
++        body
++    ) + ' endmodule'
+ 
+ 
+ def compare(name):
+     if name in ("SCore", "LsuV3"):
+-        return subprocess.check_output([sys.executable, "sim/score_check.py", name], text=True).strip()
++        return subprocess.check_output([
++            sys.executable, "sim/score_check.py", name
++        ],
++                                       text=True).strip()
+     header = targets[name].read_text().split(');', 1)[0]
+-    ports = re.findall(r'^  (input|output)\s+wire\s+(\[\d+:0\])?\s*(\w+)', header, re.M)
++    ports = re.findall(
++        r'^  (input|output)\s+wire\s+(\[\d+:0\])?\s*(\w+)', header, re.M
++    )
+     assert ports and len(ports) == header.count(' wire '), name
+     declarations, dut, old, drive, clocks, checks = [], [], [], [], [], []
+     for direction, width, signal in ports:
+@@ -72,11 +95,15 @@
+         else:
+             declarations.append(f'wire {width} {signal}, ref_{signal};')
+             old.append(f'.{signal}(ref_{signal})')
+-            checks.append(f'if ({signal} !== ref_{signal}) begin '
+-                          f'$display("FAIL {name} cycle=%d {signal} got=%h expected=%h",'
+-                          f'cycle,{signal},ref_{signal}); $finish; end')
++            checks.append(
++                f'if ({signal} !== ref_{signal}) begin '
++                f'$display("FAIL {name} cycle=%d {signal} got=%h expected=%h",'
++                f'cycle,{signal},ref_{signal}); $finish; end'
++            )
+ 
+-    stub = boundary(name, declarations, drive, checks) if name in boundaries else ''
++    stub = boundary(
++        name, declarations, drive, checks
++    ) if name in boundaries else ''
+     # Bias decode fields so valid MMIO and abstract commands occur frequently.
+     if name == 'DebugModule':
+         drive.extend([
+@@ -85,38 +112,53 @@
+             'default: io_ext_req_bits_address=23; endcase',
+             'if (cycle%3) io_ext_req_bits_op=2;',
+             'if (io_ext_req_bits_address==23) io_ext_req_bits_data[31:24] = (cycle%5==0) ? 2 : 0;',
+-            'if (cycle%4) io_ext_req_bits_data[15:6]=64;'])
++            'if (cycle%4) io_ext_req_bits_data[15:6]=64;'
++        ])
+     if name == 'Csr':
+         # Walk the map under all four RMW opcodes, including repeated reads.
+-        addrs = ('001 002 003 008 009 00a 300 301 304 305 310 340 341 342 343 344 '
+-                 '7a1 7a2 7a4 7b0 7b1 7b2 7b3 7c0 7c1 7c2 7c3 7c4 7c5 7c6 7c7 '
+-                 '7e0 7e1 b00 b02 b80 b82 c20 c21 c22 c23 f11 fc4 fc8 fcc fd0 fd4').split()
+-        drive.extend(['if (cycle < 3200) begin',
+-                      'io_req_valid = 1; io_req_bits_op = (cycle / 2) % 4;',
+-                      f'case ((cycle / 8) % {len(addrs)})'])
+-        drive.extend(f"{i}: io_req_bits_index = 12'h{addr};" for i, addr in enumerate(addrs))
++        addrs = (
++            '001 002 003 008 009 00a 300 301 304 305 310 340 341 342 343 344 '
++            '7a1 7a2 7a4 7b0 7b1 7b2 7b3 7c0 7c1 7c2 7c3 7c4 7c5 7c6 7c7 '
++            '7e0 7e1 b00 b02 b80 b82 c20 c21 c22 c23 f11 fc4 fc8 fcc fd0 fd4'
++        ).split()
++        drive.extend([
++            'if (cycle < 3200) begin',
++            'io_req_valid = 1; io_req_bits_op = (cycle / 2) % 4;',
++            f'case ((cycle / 8) % {len(addrs)})'
++        ])
++        drive.extend(
++            f"{i}: io_req_bits_index = 12'h{addr};"
++            for i, addr in enumerate(addrs)
++        )
+         drive.extend(['endcase', 'end'])
+     if name == 'FloatCore':
+-        drive.extend(['if (cycle % 7 == 0) begin',
+-                      'io_inst_bits_opcode=2; io_inst_bits_rm=0;',
+-                      "io_inst_bits_funct5=(cycle%2) ? 5'h1e : 5'h1c;",
+-                      'io_inst_bits_inst[26:25]=(cycle%3) ? 2 : 0; end'])
++        drive.extend([
++            'if (cycle % 7 == 0) begin',
++            'io_inst_bits_opcode=2; io_inst_bits_rm=0;',
++            "io_inst_bits_funct5=(cycle%2) ? 5'h1e : 5'h1c;",
++            'io_inst_bits_inst[26:25]=(cycle%3) ? 2 : 0; end'
++        ])
+     if name in ('AxiRead2TLUL', 'AxiWrite2TLUL'):
+         prefix = 'io_axiRead' if name.startswith('AxiRead') else 'io_axiWrite'
+-        drive.extend(['if (cycle<2000) begin', f'{prefix}_addr_bits_id[5:2]=0;',
+-                      f'{prefix}_addr_bits_len[7:2]=0;', 'io_tl_d_bits_source[5:2]=0; end'])
++        drive.extend([
++            'if (cycle<2000) begin', f'{prefix}_addr_bits_id[5:2]=0;',
++            f'{prefix}_addr_bits_len[7:2]=0;',
++            'io_tl_d_bits_source[5:2]=0; end'
++        ])
+     if name == 'CoreTlulCSR':
+         drive.extend([
+             'case (cycle%4) 0: io_tl_a_bits_address[11:4]=0; '
+             '1: io_tl_a_bits_address[11:4]=128; 2: io_tl_a_bits_address[11:4]=129; '
+             'default: io_tl_a_bits_address[11:4]=16; endcase',
+             'if (cycle%5) io_tl_a_bits_address[1:0]=0;',
+-            'if (cycle%3) io_tl_a_bits_opcode=0; if (cycle%7==0) io_tl_a_bits_address[3:0]=8;'])
++            'if (cycle%3) io_tl_a_bits_opcode=0; if (cycle%7==0) io_tl_a_bits_address[3:0]=8;'
++        ])
+     low = ' '.join(x + '=0;' for x in clocks)
+     high = ' '.join(x + '=1;' for x in clocks)
+     bench = work / (name + '_tb.v')
+     out = work / name
+-    bench.write_text(f"""
++    bench.write_text(
++        f"""
+ {stub}
+ module tb;
+ integer cycle;
+@@ -141,9 +183,12 @@
+   $finish;
+ end
+ endmodule
+-""")
+-    subprocess.run(['iverilog', '-g2005', '-s', 'tb', '-o', out, bench,
+-                    '-y', work, *libs], check=True)
++"""
++    )
++    subprocess.run([
++        'iverilog', '-g2005', '-s', 'tb', '-o', out, bench, '-y', work, *libs
++    ],
++                   check=True)
+     return subprocess.check_output(['vvp', out], text=True).strip()
+ 
+ 
+--- m4_readable/sim/arithmetic.py	(original)
++++ m4_readable/sim/arithmetic.py	(reformatted)
+@@ -5,28 +5,38 @@
+ work = Path("work")
+ work.mkdir(exist_ok=True)
+ mask = (1 << 32) - 1
+-values = [0, 1, 2, 3, 7, 15, 16, 31, 32, 63, 127, 128, 255, 0x8000, 0xffff,
+-          0x7fffffff, 0x80000000, 0x80000001, 0xaaaaaaaa, 0x55555555, mask-1, mask]
++values = [
++    0, 1, 2, 3, 7, 15, 16, 31, 32, 63, 127, 128, 255, 0x8000, 0xffff,
++    0x7fffffff, 0x80000000, 0x80000001, 0xaaaaaaaa, 0x55555555, mask - 1, mask
++]
+ 
+ 
+ def signed(x, width=32):
+-    high = 1 << (width-1)
+-    return (x & (high-1)) - (x & high)
++    high = 1 << (width - 1)
++    return (x & (high - 1)) - (x & high)
+ 
+ 
+ def alu(a, b):
+     x, y, s = signed(a), signed(b), b % 32
+     clz = 32 - a.bit_length()
+-    ctz = (a & -a).bit_length()-1 if a else 32
++    ctz = (a & -a).bit_length() - 1 if a else 32
+     pop = bin(a).count('1')
+-    rol = (a << s) | (a >> (32-s))
+-    ror = (a >> s) | (a << (32-s))
++    rol = (a << s) | (a >> (32 - s))
++    ror = (a >> s) | (a << (32 - s))
+     fill = sum(255 << k for k in range(0, 32, 8) if (a >> k) & 255)
+     reverse = int.from_bytes(a.to_bytes(4, 'little'), 'big')
+-    return [a+b, a-b, x<y, a<b, a^b, a|b, a&b, a<<s, a>>s, x>>s, b,
+-            a+b, a-b, a<<s, a>>s, x>>s, a&~b, a|~b, ~(a^b), clz, ctz, pop,
+-            max(x,y), max(a,b), min(x,y), min(a,b), signed(a,8), signed(a,16),
+-            rol, ror, fill, reverse, a & 65535, clz, ctz, pop, rol, ror]
++    return [
++        a + b, a - b, x < y, a < b, a ^ b, a | b, a & b, a << s, a >> s,
++        x >> s, b, a + b, a - b, a << s, a >> s, x >> s, a & ~b, a | ~b,
++        ~(a ^ b), clz, ctz, pop,
++        max(x, y),
++        max(a, b),
++        min(x, y),
++        min(a, b),
++        signed(a, 8),
++        signed(a,
++               16), rol, ror, fill, reverse, a & 65535, clz, ctz, pop, rol, ror
++    ]
+ 
+ 
+ def divide(a, b):
+@@ -36,7 +46,7 @@
+     q = abs(x) // abs(y)
+     if (x < 0) != (y < 0):
+         q = -q
+-    return [q, a // b, x-q*y, a % b] * 2
++    return [q, a // b, x - q * y, a % b] * 2
+ 
+ 
+ with (work / 'arithmetic.hex').open('w') as stream:
+@@ -44,9 +54,15 @@
+         for b in values:
+             for kind, model in enumerate((alu, divide)):
+                 for op, result in enumerate(model(a, b)):
+-                    print(f'{kind} {op} {a:x} {b:x} {result & mask:x}', file=stream)
++                    print(
++                        f'{kind} {op} {a:x} {b:x} {result & mask:x}',
++                        file=stream
++                    )
+ 
+-subprocess.run(['iverilog', '-g2012', '-s', 'arithmetic_tb', '-o', 'work/arith',
+-                'rtl/CoralM4/M4Core/SCore/Alu.v', 'rtl/CoralM4/M4Core/SCore/Dvu.v', 'sim/arithmetic_tb.sv'],
++subprocess.run([
++    'iverilog', '-g2012', '-s', 'arithmetic_tb', '-o', 'work/arith',
++    'rtl/CoralM4/M4Core/SCore/Alu.v', 'rtl/CoralM4/M4Core/SCore/Dvu.v',
++    'sim/arithmetic_tb.sv'
++],
+                check=True)
+ subprocess.run(['vvp', 'work/arith'], check=True)
+--- m4_readable/sim/score_check.py	(original)
++++ m4_readable/sim/score_check.py	(reformatted)
+@@ -4,15 +4,23 @@
+ import subprocess
+ import sys
+ 
+-top = sys.argv[1] if len(sys.argv)>1 else "SCore"
++top = sys.argv[1] if len(sys.argv) > 1 else "SCore"
+ 
+ work = Path('work') / (top + '_boundary')
+ work.mkdir(exist_ok=True, parents=True)
+-files = {Path(p).stem: Path(p) for p in Path('chip.f').read_text().splitlines()}
++files = {
++    Path(p).stem: Path(p)
++    for p in Path('chip.f').read_text().splitlines()
++}
+ current = files[top].read_text()
+ ref = Path('../m4')
+-original = {Path(p).stem: ref / p for p in (ref / 'chip.f').read_text().splitlines()}
+-old = original[top].read_text().replace('module '+top+'(', 'module '+top+'_ref(')
++original = {
++    Path(p).stem: ref / p
++    for p in (ref / 'chip.f').read_text().splitlines()
++}
++old = original[top].read_text().replace(
++    'module ' + top + '(', 'module ' + top + '_ref('
++)
+ modules = {}
+ decl, init, drive, check, args = [], [], [], [], []
+ 
+@@ -22,9 +30,14 @@
+     header, body = code.split(');', 1)
+     fields = header.split('(', 1)[1]
+     if 'input' not in fields:
+-        fields = ','.join(re.findall(r'^\s*((?:input|output)\b[^;]+);', body, re.M))
++        fields = ','.join(
++            re.findall(r'^\s*((?:input|output)\b[^;]+);', body, re.M)
++        )
+     for item in fields.split(','):
+-        match = re.fullmatch(r'(input|output)\s+(?:wire\s+|reg\s+)?(\[\d+:0\])?\s*(\w+)', item.strip())
++        match = re.fullmatch(
++            r'(input|output)\s+(?:wire\s+|reg\s+)?(\[\d+:0\])?\s*(\w+)',
++            item.strip()
++        )
+         if match:
+             direction, width, pin = match.groups()
+             width = width or ''
+@@ -40,8 +53,10 @@
+ 
+ 
+ def compare(path, reference):
+-    check.append(f'if ({path} !== {reference}) begin '
+-                 f'$display("FAIL %d {path} %h %h", k, {path}, {reference}); $fatal; end')
++    check.append(
++        f'if ({path} !== {reference}) begin '
++        f'$display("FAIL %d {path} %h %h", k, {path}, {reference}); $fatal; end'
++    )
+ 
+ 
+ for direction, width, pin in signature(top):
+@@ -53,8 +68,10 @@
+     else:
+         decl.append(f'wire {width} {pin}, ref_{pin};')
+         compare(pin, 'ref_' + pin)
+-other = [a if d == 'input' else f'.{p}(ref_{p})'
+-         for a, (d, w, p) in zip(args, signature(top))]
++other = [
++    a if d == 'input' else f'.{p}(ref_{p})'
++    for a, (d, w, p) in zip(args, signature(top))
++]
+ for module, instance in re.findall(r'^  (\w+) (\w+) \($', current, re.M):
+     if instance == 'rvvi' or (top == 'LsuV3' and instance != 'slot'):
+         continue
+@@ -67,10 +84,13 @@
+         else:
+             pins.append(f'output reg {width} {pin}')
+             if not pin.startswith('io_debug_inst_'):
+-                drive.append(f'dut.{path} = {random_word(width)}; orig.{path} = dut.{path};')
++                drive.append(
++                    f'dut.{path} = {random_word(width)}; orig.{path} = dut.{path};'
++                )
+     modules[module] = f'module {module}(' + ','.join(pins) + '); endmodule'
+ bench = work / 'bench.v'
+-bench.write_text(old + '\n' + '\n'.join(modules.values()) + f"""
++bench.write_text(
++    old + '\n' + '\n'.join(modules.values()) + f"""
+ module tb;
+ integer k;
+ {' '.join(decl)}
+@@ -90,7 +110,16 @@
+   $finish;
+ end
+ endmodule
+-""")
+-libs = [arg for folder in sorted({p.parent for p in files.values()}) for arg in ['-y', str(folder)]]
+-subprocess.run(['iverilog', '-g2005', '-s', 'tb', '-o', work/'run', bench, files[top], *libs], check=True)
+-subprocess.run(['vvp', work/'run'], check=True)
++"""
++)
++libs = [
++    arg for folder in sorted({p.parent
++                              for p in files.values()})
++    for arg in ['-y', str(folder)]
++]
++subprocess.run([
++    'iverilog', '-g2005', '-s', 'tb', '-o', work / 'run', bench, files[top],
++    *libs
++],
++               check=True)
++subprocess.run(['vvp', work / 'run'], check=True)
+--- m4_readable/sim/check.py	(original)
++++ m4_readable/sim/check.py	(reformatted)
+@@ -5,11 +5,11 @@
+ design = ys.Design()
+ files = Path("chip.f").read_text().splitlines()
+ for command in [
+-    "read_verilog -DSYNTHESIS -defer " + " ".join(files),
+-    "hierarchy -check -top CoralM4",
+-    "proc",
+-    "opt_clean",
+-    "check -assert",
+-    "stat",
++        "read_verilog -DSYNTHESIS -defer " + " ".join(files),
++        "hierarchy -check -top CoralM4",
++        "proc",
++        "opt_clean",
++        "check -assert",
++        "stat",
+ ]:
+     ys.run_pass(command, design)
 ❌ yapf failed.
 🔍 Verifying Bazel test sharding completeness...
 ✅ Verified Bazel test sharding: 297 active tests partitioned across 5 shards (0 missed, 0 duplicates; 73 sharded rules valid).
