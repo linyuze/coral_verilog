@@ -11,14 +11,14 @@ module fpnew_rounding (
 );
 	reg _sv2v_0;
 	parameter [31:0] AbsWidth = 2;
-	input wire [AbsWidth - 1:0] abs_value_i;
-	input wire sign_i;
-	input wire [1:0] round_sticky_bits_i;
-	input wire [2:0] rnd_mode_i;
-	input wire effective_subtraction_i;
-	output wire [AbsWidth - 1:0] abs_rounded_o;
-	output wire sign_o;
-	output wire exact_zero_o;
+	input wire [AbsWidth - 1:0] abs_value_i;  // 输入 abs value
+	input wire sign_i;  // 输入 符号
+	input wire [1:0] round_sticky_bits_i;  // 输入 round 位域
+	input wire [2:0] rnd_mode_i;  // 输入 rnd 模式
+	input wire effective_subtraction_i;  // 输入 effective_subtraction
+	output wire [AbsWidth - 1:0] abs_rounded_o;  // 输出 abs
+	output wire sign_o;  // 输出 符号
+	output wire exact_zero_o;  // 输出 exact 零
 	reg round_up;
 	localparam [0:0] fpnew_pkg_DONT_CARE = 1'b1;
 	always @(*) begin : rounding_decision

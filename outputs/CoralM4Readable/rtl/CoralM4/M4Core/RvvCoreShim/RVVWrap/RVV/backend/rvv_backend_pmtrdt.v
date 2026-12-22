@@ -2,31 +2,31 @@
 // 直接子实例  rvv_backend_pmtrdt_unit ×1
 // CoralNPU M4 | rvv_backend_pmtrdt | SV → Verilog
 module rvv_backend_pmtrdt (
-	clk,
-	rst_n,
-	pop_ex2rs,
-	pmtrdt_uop_rs2ex,
-	fifo_almost_empty_rs2ex,
-	rd_index_pmt2vrf,
-	rd_data_vrf2pmt,
-	result_valid_ex2rob,
-	result_ex2rob,
-	result_ready_rob2ex,
-	rob_entry_rob2rt,
-	trap_flush_rvv
+	clk_i,
+	rst_n_i,
+	pop_ex2rs_o,
+	pmtrdt_uop_rs2ex_i,
+	fifo_almost_empty_rs2ex_i,
+	rd_index_pmt2vrf_o,
+	rd_data_vrf2pmt_i,
+	result_valid_ex2rob_o,
+	result_ex2rob_o,
+	result_ready_rob2ex_i,
+	rob_entry_rob2rt_i,
+	trap_flush_rvv_i
 );
-	input wire clk;
-	input wire rst_n;
-	output wire [0:0] pop_ex2rs;
-	input wire [542:0] pmtrdt_uop_rs2ex;
-	input wire [0:0] fifo_almost_empty_rs2ex;
-	output wire [4:0] rd_index_pmt2vrf;
-	input wire [127:0] rd_data_vrf2pmt;
-	output wire [0:0] result_valid_ex2rob;
-	output wire [260:0] result_ex2rob;
-	input wire [0:0] result_ready_rob2ex;
-	input wire [3:0] rob_entry_rob2rt;
-	input wire trap_flush_rvv;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	output wire [0:0] pop_ex2rs_o;  // 输出 pop ex rs
+	input wire [542:0] pmtrdt_uop_rs2ex_i;  // 输入 uop rs ex
+	input wire [0:0] fifo_almost_empty_rs2ex_i;  // 输入 队列 空 rs ex
+	output wire [4:0] rd_index_pmt2vrf_o;  // 输出 读 索引 pmt vrf
+	input wire [127:0] rd_data_vrf2pmt_i;  // 输入 读 数据 vrf pmt
+	output wire [0:0] result_valid_ex2rob_o;  // 输出 有效 ex rob
+	output wire [260:0] result_ex2rob_o;  // 输出 ex rob
+	input wire [0:0] result_ready_rob2ex_i;  // 输入 就绪 rob ex
+	input wire [3:0] rob_entry_rob2rt_i;  // 输入 rob 表项 rob rt
+	input wire trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
 	wire [0:0] pmtrdt_uop_valid;
 	wire [542:0] pmtrdt_uop;
 	wire [0:0] pmtrdt_uop_ready;
@@ -37,12 +37,12 @@ module rvv_backend_pmtrdt (
 	generate
 		for (_gv_i_50 = 0; _gv_i_50 < 1; _gv_i_50 = _gv_i_50 + 1) begin : gen_pmtrdt_uop
 			localparam i = _gv_i_50;
-			assign pmtrdt_uop[i * 543+:543] = pmtrdt_uop_rs2ex[i * 543+:543];
-			assign pmtrdt_uop_valid[i] = ~fifo_almost_empty_rs2ex[i];
-			assign pop_ex2rs[i] = pmtrdt_uop_valid[i] & pmtrdt_uop_ready[i];
-			assign result_valid_ex2rob[i] = pmtrdt_res_valid[i];
-			assign result_ex2rob[i * 261+:261] = pmtrdt_res[i * 261+:261];
-			assign pmtrdt_res_ready[i] = result_ready_rob2ex[i];
+			assign pmtrdt_uop[i * 543+:543] = pmtrdt_uop_rs2ex_i[i * 543+:543];
+			assign pmtrdt_uop_valid[i] = ~fifo_almost_empty_rs2ex_i[i];
+			assign pop_ex2rs_o[i] = pmtrdt_uop_valid[i] & pmtrdt_uop_ready[i];
+			assign result_valid_ex2rob_o[i] = pmtrdt_res_valid[i];
+			assign result_ex2rob_o[i * 261+:261] = pmtrdt_res[i * 261+:261];
+			assign pmtrdt_res_ready[i] = result_ready_rob2ex_i[i];
 		end
 		for (_gv_i_50 = 0; _gv_i_50 < 1; _gv_i_50 = _gv_i_50 + 1) begin : gen_pmtrdt_unit
 			localparam i = _gv_i_50;
@@ -51,18 +51,18 @@ module rvv_backend_pmtrdt (
 				.GEN_FRDT(1'b1),
 				.GEN_PMT(1'b1)
 			) u_pmtrdt_unit0(
-				.clk(clk),
-				.rst_n(rst_n),
-				.pmtrdt_uop_valid(pmtrdt_uop_valid[i]),
-				.pmtrdt_uop(pmtrdt_uop[i * 543+:543]),
-				.pmtrdt_uop_ready(pmtrdt_uop_ready[i]),
-				.pmtrdt_res_valid(pmtrdt_res_valid[i]),
-				.pmtrdt_res(pmtrdt_res[i * 261+:261]),
-				.pmtrdt_res_ready(pmtrdt_res_ready[i]),
-				.rd_index_pmt2vrf(rd_index_pmt2vrf),
-				.rd_data_vrf2pmt(rd_data_vrf2pmt),
-				.rob_rptr(rob_entry_rob2rt),
-				.trap_flush_rvv(trap_flush_rvv)
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.pmtrdt_uop_valid_i(pmtrdt_uop_valid[i]),
+				.pmtrdt_uop_i(pmtrdt_uop[i * 543+:543]),
+				.pmtrdt_uop_ready_o(pmtrdt_uop_ready[i]),
+				.pmtrdt_res_valid_o(pmtrdt_res_valid[i]),
+				.pmtrdt_res_o(pmtrdt_res[i * 261+:261]),
+				.pmtrdt_res_ready_i(pmtrdt_res_ready[i]),
+				.rd_index_pmt2vrf_o(rd_index_pmt2vrf_o),
+				.rd_data_vrf2pmt_i(rd_data_vrf2pmt_i),
+				.rob_rptr_i(rob_entry_rob2rt_i),
+				.trap_flush_rvv_i(trap_flush_rvv_i)
 			);
 		end
 	endgenerate

@@ -8,13 +8,13 @@ module lzc (
 	parameter [31:0] WIDTH = 2;
 	parameter [0:0] MODE = 1'b0;
 	function automatic [31:0] cf_math_pkg_idx_width;
-		input reg [31:0] num_idx;
+		input reg [31:0] num_idx;  // 输入 num 索引
 		cf_math_pkg_idx_width = (num_idx > 32'd1 ? $unsigned($clog2(num_idx)) : 32'd1);
 	endfunction
 	parameter [31:0] CNT_WIDTH = cf_math_pkg_idx_width(WIDTH);
-	input wire [WIDTH - 1:0] in_i;
-	output wire [CNT_WIDTH - 1:0] cnt_o;
-	output wire empty_o;
+	input wire [WIDTH - 1:0] in_i;  // 输入 in
+	output wire [CNT_WIDTH - 1:0] cnt_o;  // 输出 计数
+	output wire empty_o;  // 输出 空
 	generate
 		if (WIDTH == 1) begin : gen_degenerate_lzc
 			assign cnt_o[0] = !in_i[0];
@@ -39,7 +39,7 @@ module lzc (
 			for (_gv_j_1 = 0; $unsigned(_gv_j_1) < WIDTH; _gv_j_1 = _gv_j_1 + 1) begin : g_index_lut
 				localparam j = _gv_j_1;
 				function automatic [NumLevels - 1:0] sv2v_cast_677FF;
-					input reg [NumLevels - 1:0] inp;
+					input reg [NumLevels - 1:0] inp;  // 输入 inp
 					sv2v_cast_677FF = inp;
 				endfunction
 				assign index_lut[j * NumLevels+:NumLevels] = sv2v_cast_677FF($unsigned(j));

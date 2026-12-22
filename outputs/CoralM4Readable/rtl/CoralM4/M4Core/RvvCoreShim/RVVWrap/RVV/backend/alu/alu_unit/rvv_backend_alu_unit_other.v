@@ -1,16 +1,16 @@
 // 原始实现  hdl/verilog/rvv/design/rvv_backend_alu_unit_other.sv
 // CoralNPU M4 | rvv_backend_alu_unit_other | SV → Verilog
 module rvv_backend_alu_unit_other (
-	alu_uop_valid,
-	alu_uop,
-	result_valid,
-	result
+	alu_uop_valid_i,
+	alu_uop_i,
+	result_valid_o,
+	result_o
 );
 	reg _sv2v_0;
-	input wire alu_uop_valid;
-	input wire [596:0] alu_uop;
-	output reg result_valid;
-	output wire [260:0] result;
+	input wire alu_uop_valid_i;  // 输入 算术逻辑单元 uop 有效
+	input wire [596:0] alu_uop_i;  // 输入 算术逻辑单元 uop
+	output reg result_valid_o;  // 输出 有效
+	output wire [260:0] result_o;  // 输出 result
 	wire [3:0] rob_entry;
 	wire [5:0] uop_funct6;
 	wire [2:0] uop_funct3;
@@ -29,17 +29,17 @@ module rvv_backend_alu_unit_other (
 	reg [127:0] result_data_extend;
 	reg [127:0] result_data_vmerge;
 	genvar _gv_j_11;
-	assign rob_entry = alu_uop[564-:4];
-	assign uop_funct6 = alu_uop[560-:6];
-	assign uop_funct3 = alu_uop[554-:3];
-	assign v0_data = alu_uop[532-:128];
-	assign vd_eew = alu_uop[274-:3];
-	assign vs1_opcode = alu_uop[271-:5];
-	assign vs1_data = alu_uop[266-:128];
-	assign rs1_data = alu_uop[170:139];
-	assign vs2_data = alu_uop[136-:128];
-	assign vs2_eew = alu_uop[7-:3];
-	assign uop_index = alu_uop[2-:3];
+	assign rob_entry = alu_uop_i[564-:4];
+	assign uop_funct6 = alu_uop_i[560-:6];
+	assign uop_funct3 = alu_uop_i[554-:3];
+	assign v0_data = alu_uop_i[532-:128];
+	assign vd_eew = alu_uop_i[274-:3];
+	assign vs1_opcode = alu_uop_i[271-:5];
+	assign vs1_data = alu_uop_i[266-:128];
+	assign rs1_data = alu_uop_i[170:139];
+	assign vs2_data = alu_uop_i[136-:128];
+	assign vs2_eew = alu_uop_i[7-:3];
+	assign uop_index = alu_uop_i[2-:3];
 	localparam OPFVF = 3'b101;
 	localparam OPFVV = 3'b001;
 	localparam OPIVI = 3'b011;
@@ -61,38 +61,38 @@ module rvv_backend_alu_unit_other (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result_valid = 'b0;
+		result_valid_o = 'b0;
 		case (uop_funct3)
 			OPIVV, OPIVX:
 				case (uop_funct6[5-:6])
-					VMERGE_VMV: result_valid = alu_uop_valid;
+					VMERGE_VMV: result_valid_o = alu_uop_valid_i;
 				endcase
 			OPIVI:
 				case (uop_funct6[5-:6])
-					VMERGE_VMV, VSMUL_VMVNRR: result_valid = alu_uop_valid;
+					VMERGE_VMV, VSMUL_VMVNRR: result_valid_o = alu_uop_valid_i;
 				endcase
 			OPMVV:
 				case (uop_funct6[5-:6])
 					VXUNARY0:
 						case (vs1_opcode)
-							VZEXT_VF2, VSEXT_VF2, VZEXT_VF4, VSEXT_VF4: result_valid = alu_uop_valid;
+							VZEXT_VF2, VSEXT_VF2, VZEXT_VF4, VSEXT_VF4: result_valid_o = alu_uop_valid_i;
 						endcase
 					VWRXUNARY0:
 						case (vs1_opcode)
-							VMV_X_S: result_valid = alu_uop_valid;
+							VMV_X_S: result_valid_o = alu_uop_valid_i;
 						endcase
 				endcase
 			OPMVX:
 				case (uop_funct6[5-:6])
-					VWRXUNARY0: result_valid = alu_uop_valid;
+					VWRXUNARY0: result_valid_o = alu_uop_valid_i;
 				endcase
 			OPFVV:
 				case (uop_funct6[5-:6])
-					VWRFUNARY0: result_valid = alu_uop_valid;
+					VWRFUNARY0: result_valid_o = alu_uop_valid_i;
 				endcase
 			OPFVF:
 				case (uop_funct6[5-:6])
-					VFMERGE_VFMV, VWRFUNARY0: result_valid = alu_uop_valid;
+					VFMERGE_VFMV, VWRFUNARY0: result_valid_o = alu_uop_valid_i;
 				endcase
 		endcase
 	end
@@ -105,7 +105,7 @@ module rvv_backend_alu_unit_other (
 			OPIVV:
 				case (uop_funct6[5-:6])
 					VMERGE_VMV:
-						if (alu_uop[535])
+						if (alu_uop_i[535])
 							src1_data = vs1_data;
 						else begin
 							src2_data = vs2_data;
@@ -115,7 +115,7 @@ module rvv_backend_alu_unit_other (
 			OPIVX:
 				case (uop_funct6[5-:6])
 					VMERGE_VMV:
-						if (alu_uop[535] == 1'b1) begin : sv2v_autoblock_1
+						if (alu_uop_i[535] == 1'b1) begin : sv2v_autoblock_1
 							reg signed [31:0] i;
 							for (i = 0; i < 4; i = i + 1)
 								case (vd_eew)
@@ -170,7 +170,7 @@ module rvv_backend_alu_unit_other (
 			OPIVI:
 				case (uop_funct6[5-:6])
 					VMERGE_VMV:
-						if (alu_uop[535] == 1'b1) begin : sv2v_autoblock_3
+						if (alu_uop_i[535] == 1'b1) begin : sv2v_autoblock_3
 							reg signed [31:0] i;
 							for (i = 0; i < 4; i = i + 1)
 								case (vd_eew)
@@ -222,7 +222,7 @@ module rvv_backend_alu_unit_other (
 							end
 						end
 					VSMUL_VMVNRR:
-						if (alu_uop[535])
+						if (alu_uop_i[535])
 							src2_data = vs2_data;
 				endcase
 			OPMVV:
@@ -264,7 +264,7 @@ module rvv_backend_alu_unit_other (
 			OPFVF:
 				case (uop_funct6[5-:6])
 					VFMERGE_VFMV:
-						if (alu_uop[535] == 1'b1) begin : sv2v_autoblock_5
+						if (alu_uop_i[535] == 1'b1) begin : sv2v_autoblock_5
 							reg signed [31:0] i;
 							for (i = 0; i < 4; i = i + 1)
 								case (vd_eew)
@@ -382,7 +382,7 @@ module rvv_backend_alu_unit_other (
 			OPIVV, OPIVX, OPIVI:
 				case (uop_funct6[5-:6])
 					VMERGE_VMV:
-						if (alu_uop[535] == 1'b0)
+						if (alu_uop_i[535] == 1'b0)
 							result_data = result_data_vmerge;
 						else
 							result_data = src1_data;
@@ -400,7 +400,7 @@ module rvv_backend_alu_unit_other (
 			OPFVF:
 				case (uop_funct6[5-:6])
 					VFMERGE_VFMV:
-						if (alu_uop[535] == 1'b0)
+						if (alu_uop_i[535] == 1'b0)
 							result_data = result_data_vmerge;
 						else
 							result_data = src1_data;
@@ -412,11 +412,11 @@ module rvv_backend_alu_unit_other (
 				endcase
 		endcase
 	end
-	assign result[260-:32] = alu_uop[596-:32];
-	assign result[228-:4] = rob_entry;
-	assign result[224-:128] = result_data;
-	assign result[96] = result_valid;
-	assign result[95-:16] = 'b0;
-	assign result[79-:80] = 'b0;
+	assign result_o[260-:32] = alu_uop_i[596-:32];
+	assign result_o[228-:4] = rob_entry;
+	assign result_o[224-:128] = result_data;
+	assign result_o[96] = result_valid_o;
+	assign result_o[95-:16] = 'b0;
+	assign result_o[79-:80] = 'b0;
 	initial _sv2v_0 = 0;
 endmodule

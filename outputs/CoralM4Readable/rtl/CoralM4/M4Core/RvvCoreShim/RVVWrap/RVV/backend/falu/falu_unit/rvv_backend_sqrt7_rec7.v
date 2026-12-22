@@ -1,8 +1,8 @@
 // 原始实现  hdl/verilog/rvv/design/rvv_backend_sqrt7_rec7.sv
 // CoralNPU M4 | rvv_backend_sqrt7_rec7 | SV → Verilog
 module rvv_backend_sqrt7_rec7 (
-	clk,
-	rst_n,
+	clk_i,
+	rst_n_i,
 	operand_i,
 	vs1_i,
 	rnd_mode_i,
@@ -20,20 +20,20 @@ module rvv_backend_sqrt7_rec7 (
 	localparam CANO_NAN_SIGN = 1'b0;
 	localparam CANO_NAN_EXP = 8'hff;
 	localparam CANO_NAN_MAN = 23'h400000;
-	input wire clk;
-	input wire rst_n;
-	input [31:0] operand_i;
-	input [4:0] vs1_i;
-	input wire [2:0] rnd_mode_i;
-	input wire tag_i;
-	input wire in_valid_i;
-	output wire in_ready_o;
-	input wire flush_i;
-	output wire [31:0] result_o;
-	output wire [4:0] tbl_status_o;
-	output wire tag_o;
-	output wire out_valid_o;
-	input wire out_ready_i;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input [31:0] operand_i;  // 输入 operand
+	input [4:0] vs1_i;  // 输入 vs
+	input wire [2:0] rnd_mode_i;  // 输入 rnd 模式
+	input wire tag_i;  // 输入 标签
+	input wire in_valid_i;  // 输入 in 有效
+	output wire in_ready_o;  // 输出 in 就绪
+	input wire flush_i;  // 输入 冲刷
+	output wire [31:0] result_o;  // 输出 result
+	output wire [4:0] tbl_status_o;  // 输出 tbl 状态
+	output wire tag_o;  // 输出 标签
+	output wire out_valid_o;  // 输出 out 有效
+	input wire out_ready_i;  // 输入 out 就绪
 	wire rec7_vld;
 	wire stall_pip;
 	wire invld;
@@ -122,7 +122,7 @@ module rvv_backend_sqrt7_rec7 (
 	assign pip1_qNaN = pip1_NaN && (pip1_man[22] == 1'b1);
 	assign pip1_zero = (pip1_exp == {8 {1'sb0}}) && (pip1_man == {23 {1'sb0}});
 	function [4:0] leading_zero_cnt;
-		input [22:0] mantissa;
+		input [22:0] mantissa;  // 输入 尾数
 		reg [11:0] level1_data;
 		reg [5:0] level2_data;
 		reg [2:0] level3_data;
@@ -149,9 +149,9 @@ module rvv_backend_sqrt7_rec7 (
 	assign pip1_lead_z = leading_zero_cnt(pip1_man);
 	assign pip1_exp_normed = (pip1_subn ? 8'h00 - pip1_lead_z : pip1_exp);
 	function [6:0] man7_normed;
-		input subn;
-		input [7:0] exp;
-		input [22:0] man;
+		input subn;  // 输入 subn
+		input [7:0] exp;  // 输入 指数
+		input [22:0] man;  // 输入 man
 		reg [7:0] subn_sft_cnt;
 		reg [22:0] man_shifted;
 		begin
@@ -172,8 +172,8 @@ module rvv_backend_sqrt7_rec7 (
 	assign tag_o = pip4_tag;
 	assign result_o = (pip4_sqrt7_vld ? pip4_sqrt7_result : pip4_rec7_result);
 	assign tbl_status_o = (pip4_sqrt7_vld ? pip4_sqrt7_fexp : pip4_rec7_fexp);
-	always @(posedge clk or negedge rst_n)
-		if (!rst_n) begin
+	always @(posedge clk_i or negedge rst_n_i)
+		if (!rst_n_i) begin
 			pip1_vld <= 1'sb0;
 			pip1_sqrt7_vld <= 1'sb0;
 			pip1_sign <= 1'sb0;

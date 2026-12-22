@@ -2,7 +2,7 @@
 // CoralNPU M4 | rr_arb_tree_3ECCC_C4496 | SV → Verilog
 module rr_arb_tree_3ECCC_C4496 (
 	clk_i,
-	rst_ni,
+	rst_ni_i,
 	flush_i,
 	rr_i,
 	req_i,
@@ -21,23 +21,23 @@ module rr_arb_tree_3ECCC_C4496 (
 	parameter [0:0] LockIn = 1'b0;
 	parameter [0:0] FairArb = 1'b1;
 	parameter [31:0] IdxWidth = (NumIn > 32'd1 ? $unsigned($clog2(NumIn)) : 32'd1);
-	input wire clk_i;
-	input wire rst_ni;
-	input wire flush_i;
-	input wire [IdxWidth - 1:0] rr_i;
-	input wire [NumIn - 1:0] req_i;
-	output wire [NumIn - 1:0] gnt_o;
-	input wire [((DataType_Width + 6) >= 0 ? (NumIn * (DataType_Width + 7)) - 1 : (NumIn * (1 - (DataType_Width + 6))) + (DataType_Width + 5)):((DataType_Width + 6) >= 0 ? 0 : DataType_Width + 6)] data_i;
-	output wire req_o;
-	input wire gnt_i;
-	output wire [DataType_Width + 6:0] data_o;
-	output wire [IdxWidth - 1:0] idx_o;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_ni_i;  // 输入 复位 ni
+	input wire flush_i;  // 输入 冲刷
+	input wire [IdxWidth - 1:0] rr_i;  // 输入 rr
+	input wire [NumIn - 1:0] req_i;  // 输入 请求
+	output wire [NumIn - 1:0] gnt_o;  // 输出 gnt
+	input wire [((DataType_Width + 6) >= 0 ? (NumIn * (DataType_Width + 7)) - 1 : (NumIn * (1 - (DataType_Width + 6))) + (DataType_Width + 5)):((DataType_Width + 6) >= 0 ? 0 : DataType_Width + 6)] data_i;  // 输入 数据
+	output wire req_o;  // 输出 请求
+	input wire gnt_i;  // 输入 gnt
+	output wire [DataType_Width + 6:0] data_o;  // 输出 数据
+	output wire [IdxWidth - 1:0] idx_o;  // 输出 索引
 	function automatic [IdxWidth - 1:0] sv2v_cast_5FDFE;
-		input reg [IdxWidth - 1:0] inp;
+		input reg [IdxWidth - 1:0] inp;  // 输入 inp
 		sv2v_cast_5FDFE = inp;
 	endfunction
 	function automatic [((DataType_Width + 6) >= 0 ? DataType_Width + 7 : 1 - (DataType_Width + 6)) - 1:0] sv2v_cast_5FCB8;
-		input reg [((DataType_Width + 6) >= 0 ? DataType_Width + 7 : 1 - (DataType_Width + 6)) - 1:0] inp;
+		input reg [((DataType_Width + 6) >= 0 ? DataType_Width + 7 : 1 - (DataType_Width + 6)) - 1:0] inp;  // 输入 inp
 		sv2v_cast_5FCB8 = inp;
 	endfunction
 	generate
@@ -72,16 +72,16 @@ module rr_arb_tree_3ECCC_C4496 (
 					reg [NumIn - 1:0] req_q;
 					assign lock_d = req_o & ~gnt_i;
 					assign req_d = (lock_q ? req_q : req_i);
-					always @(posedge clk_i or negedge rst_ni) begin : p_lock_reg
-						if (!rst_ni)
+					always @(posedge clk_i or negedge rst_ni_i) begin : p_lock_reg
+						if (!rst_ni_i)
 							lock_q <= 1'sb0;
 						else if (flush_i)
 							lock_q <= 1'sb0;
 						else
 							lock_q <= lock_d;
 					end
-					always @(posedge clk_i or negedge rst_ni) begin : p_req_regs
-						if (!rst_ni)
+					always @(posedge clk_i or negedge rst_ni_i) begin : p_req_regs
+						if (!rst_ni_i)
 							req_q <= 1'sb0;
 						else if (flush_i)
 							req_q <= 1'sb0;
@@ -128,8 +128,8 @@ module rr_arb_tree_3ECCC_C4496 (
 				else begin : gen_unfair_arb
 					assign rr_d = (gnt_i && req_o ? (rr_q == sv2v_cast_5FDFE(NumIn - 1) ? {IdxWidth {1'sb0}} : rr_q + 1'b1) : rr_q);
 				end
-				always @(posedge clk_i or negedge rst_ni) begin : p_rr_regs
-					if (!rst_ni)
+				always @(posedge clk_i or negedge rst_ni_i) begin : p_rr_regs
+					if (!rst_ni_i)
 						rr_q <= 1'sb0;
 					else if (flush_i)
 						rr_q <= 1'sb0;

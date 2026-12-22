@@ -14,21 +14,21 @@ module axi_burst_tb;
   wire [15:0] tl_mask;
 
   AxiWrite2TLUL dut (
-    .clock(clock), .reset(reset),
-    .io_axiWrite_addr_valid(aw), .io_axiWrite_addr_ready(aw_ready),
-    .io_axiWrite_addr_bits_addr(addr), .io_axiWrite_addr_bits_id(id),
-    .io_axiWrite_addr_bits_size(3'd4), .io_axiWrite_addr_bits_len(len),
-    .io_axiWrite_addr_bits_prot(3'd0), .io_axiWrite_addr_bits_burst(2'd2),
-    .io_axiWrite_addr_bits_lock(1'b0), .io_axiWrite_addr_bits_cache(4'd0),
-    .io_axiWrite_addr_bits_qos(4'd0), .io_axiWrite_addr_bits_region(4'd0),
-    .io_axiWrite_data_ready(w_ready), .io_axiWrite_data_valid(w),
-    .io_axiWrite_data_bits_data(128'h1234), .io_axiWrite_data_bits_strb(mask),
-    .io_axiWrite_resp_ready(b_ready), .io_axiWrite_resp_valid(b),
-    .io_axiWrite_resp_bits_id(b_id), .io_axiWrite_resp_bits_resp(resp),
-    .io_tl_a_ready(a_ready), .io_tl_a_valid(a), .io_tl_a_bits_address(tl_addr),
-    .io_tl_a_bits_source(tl_id), .io_tl_a_bits_opcode(opcode), .io_tl_a_bits_mask(tl_mask),
-    .io_tl_d_valid(d), .io_tl_d_ready(d_ready),
-    .io_tl_d_bits_source(source), .io_tl_d_bits_error(err)
+    .clock_i(clock), .reset_i(reset),
+    .io_axiWrite_addr_valid_i(aw), .io_axiWrite_addr_ready_o(aw_ready),
+    .io_axiWrite_addr_bits_addr_i(addr), .io_axiWrite_addr_bits_id_i(id),
+    .io_axiWrite_addr_bits_size_i(3'd4), .io_axiWrite_addr_bits_len_i(len),
+    .io_axiWrite_addr_bits_prot_i(3'd0), .io_axiWrite_addr_bits_burst_i(2'd2),
+    .io_axiWrite_addr_bits_lock_i(1'b0), .io_axiWrite_addr_bits_cache_i(4'd0),
+    .io_axiWrite_addr_bits_qos_i(4'd0), .io_axiWrite_addr_bits_region_i(4'd0),
+    .io_axiWrite_data_ready_o(w_ready), .io_axiWrite_data_valid_i(w),
+    .io_axiWrite_data_bits_data_i(128'h1234), .io_axiWrite_data_bits_strb_i(mask),
+    .io_axiWrite_resp_ready_i(b_ready), .io_axiWrite_resp_valid_o(b),
+    .io_axiWrite_resp_bits_id_o(b_id), .io_axiWrite_resp_bits_resp_o(resp),
+    .io_tl_a_ready_i(a_ready), .io_tl_a_valid_o(a), .io_tl_a_bits_address_o(tl_addr),
+    .io_tl_a_bits_source_o(tl_id), .io_tl_a_bits_opcode_o(opcode), .io_tl_a_bits_mask_o(tl_mask),
+    .io_tl_d_valid_i(d), .io_tl_d_ready_o(d_ready),
+    .io_tl_d_bits_source_i(source), .io_tl_d_bits_error_i(err)
   );
 
   task tick;

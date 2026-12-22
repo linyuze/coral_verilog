@@ -2,19 +2,19 @@
 // 直接子实例  barrel_shifter ×3
 // CoralNPU M4 | rvv_backend_alu_unit_shift | SV → Verilog
 module rvv_backend_alu_unit_shift (
-	alu_uop_valid,
-	alu_uop,
-	result_valid,
-	result
+	alu_uop_valid_i,
+	alu_uop_i,
+	result_valid_o,
+	result_o
 );
 	reg _sv2v_0;
 	localparam SHIFT_SLL = 2'b00;
 	localparam SHIFT_SRL = 2'b01;
 	localparam SHIFT_SRA = 2'b10;
-	input wire alu_uop_valid;
-	input wire [596:0] alu_uop;
-	output reg result_valid;
-	output reg [260:0] result;
+	input wire alu_uop_valid_i;  // 输入 算术逻辑单元 uop 有效
+	input wire [596:0] alu_uop_i;  // 输入 算术逻辑单元 uop
+	output reg result_valid_o;  // 输出 有效
+	output reg [260:0] result_o;  // 输出 result
 	wire [3:0] rob_entry;
 	wire [5:0] uop_funct6;
 	wire [2:0] uop_funct3;
@@ -55,15 +55,15 @@ module rvv_backend_alu_unit_shift (
 	reg [127:0] result_data;
 	reg [1:0] shift_mode;
 	genvar _gv_j_12;
-	assign rob_entry = alu_uop[564-:4];
-	assign uop_funct6 = alu_uop[560-:6];
-	assign uop_funct3 = alu_uop[554-:3];
-	assign vxrm = alu_uop[534-:2];
-	assign vs1_data = alu_uop[266-:128];
-	assign rs1_data = alu_uop[170:139];
-	assign vs2_data = alu_uop[136-:128];
-	assign vs2_eew = alu_uop[7-:3];
-	assign uop_index = alu_uop[2-:3];
+	assign rob_entry = alu_uop_i[564-:4];
+	assign uop_funct6 = alu_uop_i[560-:6];
+	assign uop_funct3 = alu_uop_i[554-:3];
+	assign vxrm = alu_uop_i[534-:2];
+	assign vs1_data = alu_uop_i[266-:128];
+	assign rs1_data = alu_uop_i[170:139];
+	assign vs2_data = alu_uop_i[136-:128];
+	assign vs2_eew = alu_uop_i[7-:3];
+	assign uop_index = alu_uop_i[2-:3];
 	localparam OPIVI = 3'b011;
 	localparam OPIVV = 3'b000;
 	localparam OPIVX = 3'b100;
@@ -79,11 +79,11 @@ module rvv_backend_alu_unit_shift (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result_valid = 'b0;
+		result_valid_o = 'b0;
 		case (uop_funct3)
 			OPIVV, OPIVX, OPIVI:
 				case (uop_funct6[5-:6])
-					VSLL, VSRL, VSRA, VSSRL, VSSRA, VNSRL, VNSRA, VNCLIPU, VNCLIP: result_valid = alu_uop_valid;
+					VSLL, VSRL, VSRA, VSSRL, VSSRA, VNSRL, VNSRA, VNCLIPU, VNCLIP: result_valid_o = alu_uop_valid_i;
 				endcase
 		endcase
 	end
@@ -476,28 +476,28 @@ module rvv_backend_alu_unit_shift (
 		for (_gv_j_12 = 0; _gv_j_12 < 8; _gv_j_12 = _gv_j_12 + 1) begin : EXE_PROD8
 			localparam j = _gv_j_12;
 			barrel_shifter #(.DATA_WIDTH(16)) shifter8(
-				.din({src2_data8[j * 8+:8], 8'b00000000}),
-				.shift_amount({1'b0, shift_amount8[j * 3+:3]}),
-				.shift_mode(shift_mode),
-				.dout({product8_tmp[j * 8+:8], round_bits8_tmp[j * 8+:8]})
+				.din_i({src2_data8[j * 8+:8], 8'b00000000}),
+				.shift_amount_i({1'b0, shift_amount8[j * 3+:3]}),
+				.shift_mode_i(shift_mode),
+				.dout_o({product8_tmp[j * 8+:8], round_bits8_tmp[j * 8+:8]})
 			);
 		end
 		for (_gv_j_12 = 0; _gv_j_12 < 4; _gv_j_12 = _gv_j_12 + 1) begin : EXE_PROD16
 			localparam j = _gv_j_12;
 			barrel_shifter #(.DATA_WIDTH(32)) shifter16(
-				.din({src2_data16[j * 16+:16], 16'b0000000000000000}),
-				.shift_amount({1'b0, shift_amount16[j * 4+:4]}),
-				.shift_mode(shift_mode),
-				.dout({product16_tmp[j * 16+:16], round_bits16_tmp[j * 16+:16]})
+				.din_i({src2_data16[j * 16+:16], 16'b0000000000000000}),
+				.shift_amount_i({1'b0, shift_amount16[j * 4+:4]}),
+				.shift_mode_i(shift_mode),
+				.dout_o({product16_tmp[j * 16+:16], round_bits16_tmp[j * 16+:16]})
 			);
 		end
 		for (_gv_j_12 = 0; _gv_j_12 < 4; _gv_j_12 = _gv_j_12 + 1) begin : EXE_PROD32
 			localparam j = _gv_j_12;
 			barrel_shifter #(.DATA_WIDTH(64)) shifter32(
-				.din({src2_data32[j * 32+:32], 32'b00000000000000000000000000000000}),
-				.shift_amount({1'b0, shift_amount32[j * 5+:5]}),
-				.shift_mode(shift_mode),
-				.dout({product32_tmp[j * 32+:32], round_bits32_tmp[j * 32+:32]})
+				.din_i({src2_data32[j * 32+:32], 32'b00000000000000000000000000000000}),
+				.shift_amount_i({1'b0, shift_amount32[j * 5+:5]}),
+				.shift_mode_i(shift_mode),
+				.dout_o({product32_tmp[j * 32+:32], round_bits32_tmp[j * 32+:32]})
 			);
 		end
 	endgenerate
@@ -914,17 +914,17 @@ module rvv_backend_alu_unit_shift (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result[260-:32] = alu_uop[596-:32];
-		result[228-:4] = rob_entry;
-		result[224-:128] = result_data;
-		result[96] = result_valid;
-		result[95-:16] = 'b0;
-		result[79-:80] = 'b0;
+		result_o[260-:32] = alu_uop_i[596-:32];
+		result_o[228-:4] = rob_entry;
+		result_o[224-:128] = result_data;
+		result_o[96] = result_valid_o;
+		result_o[95-:16] = 'b0;
+		result_o[79-:80] = 'b0;
 		case (uop_funct3)
 			OPIVV, OPIVX, OPIVI:
 				case (uop_funct6[5-:6])
-					VNCLIPU: result[95-:16] = upoverflow;
-					VNCLIP: result[95-:16] = underoverflow | upoverflow;
+					VNCLIPU: result_o[95-:16] = upoverflow;
+					VNCLIP: result_o[95-:16] = underoverflow | upoverflow;
 				endcase
 		endcase
 	end

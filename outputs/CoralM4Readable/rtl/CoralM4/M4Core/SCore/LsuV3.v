@@ -3,171 +3,171 @@
 // 四路请求 → 展开微操作 → 顺序压紧 → 四项队列 → 一个执行槽 → TL-UL。
 // 刷新命令与普通访存分开。首错加载计数覆盖队列、执行槽和返回级。
 module LsuV3 (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // req_0
-  output wire            io_req_0_ready,
-  input  wire            io_req_0_valid,
-  input  wire            io_req_0_bits_store,
-  input  wire [4:0]      io_req_0_bits_addr,
-  input  wire [4:0]      io_req_0_bits_op,
-  input  wire [31:0]     io_req_0_bits_pc,
-  input  wire [2:0]      io_req_0_bits_elemWidth,
-  input  wire [2:0]      io_req_0_bits_nfields,
-  input  wire [4:0]      io_req_0_bits_bit24To20,
-  input  wire            io_req_0_bits_vm,
+  output wire            io_req_0_ready_o,  // 输出 请求 就绪
+  input  wire            io_req_0_valid_i,  // 输入 请求 有效
+  input  wire            io_req_0_bits_store_i,  // 输入 请求 位域 store
+  input  wire [4:0]      io_req_0_bits_addr_i,  // 输入 请求 位域 地址
+  input  wire [4:0]      io_req_0_bits_op_i,  // 输入 请求 位域 操作码
+  input  wire [31:0]     io_req_0_bits_pc_i,  // 输入 请求 位域 程序计数
+  input  wire [2:0]      io_req_0_bits_elemWidth_i,  // 输入 请求 位域
+  input  wire [2:0]      io_req_0_bits_nfields_i,  // 输入 请求 位域
+  input  wire [4:0]      io_req_0_bits_bit24To20_i,  // 输入 请求 位域 位 To
+  input  wire            io_req_0_bits_vm_i,  // 输入 请求 位域 vm
 
   // req_1
-  output wire            io_req_1_ready,
-  input  wire            io_req_1_valid,
-  input  wire            io_req_1_bits_store,
-  input  wire [4:0]      io_req_1_bits_addr,
-  input  wire [4:0]      io_req_1_bits_op,
-  input  wire [31:0]     io_req_1_bits_pc,
-  input  wire [2:0]      io_req_1_bits_elemWidth,
-  input  wire [2:0]      io_req_1_bits_nfields,
-  input  wire [4:0]      io_req_1_bits_bit24To20,
-  input  wire            io_req_1_bits_vm,
-  input  wire            io_req_1_bits_vstartCleared,
+  output wire            io_req_1_ready_o,  // 输出 请求 就绪
+  input  wire            io_req_1_valid_i,  // 输入 请求 有效
+  input  wire            io_req_1_bits_store_i,  // 输入 请求 位域 store
+  input  wire [4:0]      io_req_1_bits_addr_i,  // 输入 请求 位域 地址
+  input  wire [4:0]      io_req_1_bits_op_i,  // 输入 请求 位域 操作码
+  input  wire [31:0]     io_req_1_bits_pc_i,  // 输入 请求 位域 程序计数
+  input  wire [2:0]      io_req_1_bits_elemWidth_i,  // 输入 请求 位域
+  input  wire [2:0]      io_req_1_bits_nfields_i,  // 输入 请求 位域
+  input  wire [4:0]      io_req_1_bits_bit24To20_i,  // 输入 请求 位域 位 To
+  input  wire            io_req_1_bits_vm_i,  // 输入 请求 位域 vm
+  input  wire            io_req_1_bits_vstartCleared_i,  // 输入 请求 位域
 
   // req_2
-  output wire            io_req_2_ready,
-  input  wire            io_req_2_valid,
-  input  wire            io_req_2_bits_store,
-  input  wire [4:0]      io_req_2_bits_addr,
-  input  wire [4:0]      io_req_2_bits_op,
-  input  wire [31:0]     io_req_2_bits_pc,
-  input  wire [2:0]      io_req_2_bits_elemWidth,
-  input  wire [2:0]      io_req_2_bits_nfields,
-  input  wire [4:0]      io_req_2_bits_bit24To20,
-  input  wire            io_req_2_bits_vm,
-  input  wire            io_req_2_bits_vstartCleared,
+  output wire            io_req_2_ready_o,  // 输出 请求 就绪
+  input  wire            io_req_2_valid_i,  // 输入 请求 有效
+  input  wire            io_req_2_bits_store_i,  // 输入 请求 位域 store
+  input  wire [4:0]      io_req_2_bits_addr_i,  // 输入 请求 位域 地址
+  input  wire [4:0]      io_req_2_bits_op_i,  // 输入 请求 位域 操作码
+  input  wire [31:0]     io_req_2_bits_pc_i,  // 输入 请求 位域 程序计数
+  input  wire [2:0]      io_req_2_bits_elemWidth_i,  // 输入 请求 位域
+  input  wire [2:0]      io_req_2_bits_nfields_i,  // 输入 请求 位域
+  input  wire [4:0]      io_req_2_bits_bit24To20_i,  // 输入 请求 位域 位 To
+  input  wire            io_req_2_bits_vm_i,  // 输入 请求 位域 vm
+  input  wire            io_req_2_bits_vstartCleared_i,  // 输入 请求 位域
 
   // req_3
-  output wire            io_req_3_ready,
-  input  wire            io_req_3_valid,
-  input  wire            io_req_3_bits_store,
-  input  wire [4:0]      io_req_3_bits_addr,
-  input  wire [4:0]      io_req_3_bits_op,
-  input  wire [31:0]     io_req_3_bits_pc,
-  input  wire [2:0]      io_req_3_bits_elemWidth,
-  input  wire [2:0]      io_req_3_bits_nfields,
-  input  wire [4:0]      io_req_3_bits_bit24To20,
-  input  wire            io_req_3_bits_vm,
-  input  wire            io_req_3_bits_vstartCleared,
+  output wire            io_req_3_ready_o,  // 输出 请求 就绪
+  input  wire            io_req_3_valid_i,  // 输入 请求 有效
+  input  wire            io_req_3_bits_store_i,  // 输入 请求 位域 store
+  input  wire [4:0]      io_req_3_bits_addr_i,  // 输入 请求 位域 地址
+  input  wire [4:0]      io_req_3_bits_op_i,  // 输入 请求 位域 操作码
+  input  wire [31:0]     io_req_3_bits_pc_i,  // 输入 请求 位域 程序计数
+  input  wire [2:0]      io_req_3_bits_elemWidth_i,  // 输入 请求 位域
+  input  wire [2:0]      io_req_3_bits_nfields_i,  // 输入 请求 位域
+  input  wire [4:0]      io_req_3_bits_bit24To20_i,  // 输入 请求 位域 位 To
+  input  wire            io_req_3_bits_vm_i,  // 输入 请求 位域 vm
+  input  wire            io_req_3_bits_vstartCleared_i,  // 输入 请求 位域
 
   // busPort
-  input  wire [31:0]     io_busPort_addr_0,
-  input  wire [31:0]     io_busPort_addr_1,
-  input  wire [31:0]     io_busPort_addr_2,
-  input  wire [31:0]     io_busPort_addr_3,
-  input  wire [31:0]     io_busPort_data_0,
-  input  wire [31:0]     io_busPort_data_1,
-  input  wire [31:0]     io_busPort_data_2,
-  input  wire [31:0]     io_busPort_data_3,
-  input  wire [31:0]     io_busPort_flt_data_0,
+  input  wire [31:0]     io_busPort_addr_0_i,  // 输入 地址
+  input  wire [31:0]     io_busPort_addr_1_i,  // 输入 地址
+  input  wire [31:0]     io_busPort_addr_2_i,  // 输入 地址
+  input  wire [31:0]     io_busPort_addr_3_i,  // 输入 地址
+  input  wire [31:0]     io_busPort_data_0_i,  // 输入 数据
+  input  wire [31:0]     io_busPort_data_1_i,  // 输入 数据
+  input  wire [31:0]     io_busPort_data_2_i,  // 输入 数据
+  input  wire [31:0]     io_busPort_data_3_i,  // 输入 数据
+  input  wire [31:0]     io_busPort_flt_data_0_i,  // 输入 flt 数据
 
   // rd
-  output wire            io_rd_valid,
-  output wire [4:0]      io_rd_bits_addr,
-  output wire [31:0]     io_rd_bits_data,
+  output wire            io_rd_valid_o,  // 输出 读 有效
+  output wire [4:0]      io_rd_bits_addr_o,  // 输出 读 位域 地址
+  output wire [31:0]     io_rd_bits_data_o,  // 输出 读 位域 数据
 
   // rd_flt
-  output wire            io_rd_flt_valid,
-  output wire [4:0]      io_rd_flt_bits_addr,
-  output wire [31:0]     io_rd_flt_bits_data,
+  output wire            io_rd_flt_valid_o,  // 输出 读 flt 有效
+  output wire [4:0]      io_rd_flt_bits_addr_o,  // 输出 读 flt 位域 地址
+  output wire [31:0]     io_rd_flt_bits_data_o,  // 输出 读 flt 位域 数据
 
   // tlul_a
-  input  wire            io_tlul_a_ready,
-  output wire            io_tlul_a_valid,
-  output wire [2:0]      io_tlul_a_bits_opcode,
-  output wire [3:0]      io_tlul_a_bits_size,
-  output wire [5:0]      io_tlul_a_bits_source,
-  output wire [31:0]     io_tlul_a_bits_address,
-  output wire [15:0]     io_tlul_a_bits_mask,
-  output wire [127:0]    io_tlul_a_bits_data,
+  input  wire            io_tlul_a_ready_i,  // 输入 TL-UL 总线 a 就绪
+  output wire            io_tlul_a_valid_o,  // 输出 TL-UL 总线 a 有效
+  output wire [2:0]      io_tlul_a_bits_opcode_o,  // 输出 TL-UL 总线 a 位域 操作码
+  output wire [3:0]      io_tlul_a_bits_size_o,  // 输出 TL-UL 总线 a 位域 长度
+  output wire [5:0]      io_tlul_a_bits_source_o,  // 输出 TL-UL 总线 a 位域 源
+  output wire [31:0]     io_tlul_a_bits_address_o,  // 输出 TL-UL 总线 a 位域 地址
+  output wire [15:0]     io_tlul_a_bits_mask_o,  // 输出 TL-UL 总线 a 位域 掩码
+  output wire [127:0]    io_tlul_a_bits_data_o,  // 输出 TL-UL 总线 a 位域 数据
 
   // tlul_d
-  input  wire            io_tlul_d_valid,
-  input  wire [5:0]      io_tlul_d_bits_source,
-  input  wire [127:0]    io_tlul_d_bits_data,
-  input  wire            io_tlul_d_bits_error,
+  input  wire            io_tlul_d_valid_i,  // 输入 TL-UL 总线 d 有效
+  input  wire [5:0]      io_tlul_d_bits_source_i,  // 输入 TL-UL 总线 d 位域 源
+  input  wire [127:0]    io_tlul_d_bits_data_i,  // 输入 TL-UL 总线 d 位域 数据
+  input  wire            io_tlul_d_bits_error_i,  // 输入 TL-UL 总线 d 位域 错误
 
   // rvv2lsu_0
-  output wire            io_rvv2lsu_0_ready,
-  input  wire            io_rvv2lsu_0_valid,
-  input  wire            io_rvv2lsu_0_bits_idx_valid,
-  input  wire [127:0]    io_rvv2lsu_0_bits_idx_bits_data,
-  input  wire            io_rvv2lsu_0_bits_vregfile_valid,
-  input  wire [127:0]    io_rvv2lsu_0_bits_vregfile_bits_data,
-  input  wire            io_rvv2lsu_0_bits_mask_valid,
-  input  wire [15:0]     io_rvv2lsu_0_bits_mask_bits,
+  output wire            io_rvv2lsu_0_ready_o,  // 输出 rvv 访存单元 就绪
+  input  wire            io_rvv2lsu_0_valid_i,  // 输入 rvv 访存单元 有效
+  input  wire            io_rvv2lsu_0_bits_idx_valid_i,  // 输入 rvv 访存单元 位域 索引 有效
+  input  wire [127:0]    io_rvv2lsu_0_bits_idx_bits_data_i,  // 输入 rvv 访存单元 位域 索引 位域 数据
+  input  wire            io_rvv2lsu_0_bits_vregfile_valid_i,  // 输入 rvv 访存单元 位域 有效
+  input  wire [127:0]    io_rvv2lsu_0_bits_vregfile_bits_data_i,  // 输入 rvv 访存单元 位域 位域 数据
+  input  wire            io_rvv2lsu_0_bits_mask_valid_i,  // 输入 rvv 访存单元 位域 掩码 有效
+  input  wire [15:0]     io_rvv2lsu_0_bits_mask_bits_i,  // 输入 rvv 访存单元 位域 掩码 位域
 
   // lsu2rvv_0
-  input  wire            io_lsu2rvv_0_ready,
-  output wire            io_lsu2rvv_0_valid,
-  output wire [4:0]      io_lsu2rvv_0_bits_addr,
-  output wire [127:0]    io_lsu2rvv_0_bits_data,
-  output wire            io_lsu2rvv_0_bits_last,
-  output wire [4:0]      io_lsu2rvv_0_bits_ff_tail_index,
+  input  wire            io_lsu2rvv_0_ready_i,  // 输入 访存单元 rvv 就绪
+  output wire            io_lsu2rvv_0_valid_o,  // 输出 访存单元 rvv 有效
+  output wire [4:0]      io_lsu2rvv_0_bits_addr_o,  // 输出 访存单元 rvv 位域 地址
+  output wire [127:0]    io_lsu2rvv_0_bits_data_o,  // 输出 访存单元 rvv 位域 数据
+  output wire            io_lsu2rvv_0_bits_last_o,  // 输出 访存单元 rvv 位域 末拍
+  output wire [4:0]      io_lsu2rvv_0_bits_ff_tail_index_o,  // 输出 访存单元 rvv 位域 ff tail 索引
 
   // rvvState
-  input  wire [7:0]      io_rvvState_bits_vl,
-  input  wire [6:0]      io_rvvState_bits_vstart,
-  input  wire [2:0]      io_rvvState_bits_sew,
-  input  wire [2:0]      io_rvvState_bits_lmul,
-  input  wire [2:0]      io_rvvState_bits_lmul_orig,
+  input  wire [7:0]      io_rvvState_bits_vl_i,  // 输入 位域 vl
+  input  wire [6:0]      io_rvvState_bits_vstart_i,  // 输入 位域
+  input  wire [2:0]      io_rvvState_bits_sew_i,  // 输入 位域 sew
+  input  wire [2:0]      io_rvvState_bits_lmul_i,  // 输入 位域 lmul
+  input  wire [2:0]      io_rvvState_bits_lmul_orig_i,  // 输入 位域 lmul orig
 
   // vme2lsu
-  output wire            io_vme2lsu_ready,
-  input  wire            io_vme2lsu_valid,
-  input  wire [127:0]    io_vme2lsu_bits_data,
+  output wire            io_vme2lsu_ready_o,  // 输出 矩阵单元 访存单元 就绪
+  input  wire            io_vme2lsu_valid_i,  // 输入 矩阵单元 访存单元 有效
+  input  wire [127:0]    io_vme2lsu_bits_data_i,  // 输入 矩阵单元 访存单元 位域 数据
 
   // lsu2vme
-  input  wire            io_lsu2vme_ready,
-  output wire            io_lsu2vme_valid,
-  output wire [127:0]    io_lsu2vme_bits_data,
+  input  wire            io_lsu2vme_ready_i,  // 输入 访存单元 矩阵单元 就绪
+  output wire            io_lsu2vme_valid_o,  // 输出 访存单元 矩阵单元 有效
+  output wire [127:0]    io_lsu2vme_bits_data_o,  // 输出 访存单元 矩阵单元 位域 数据
 
   // flush
-  output wire            io_flush_valid,
-  output wire [31:0]     io_flush_pcNext,
+  output wire            io_flush_valid_o,  // 输出 冲刷 有效
+  output wire [31:0]     io_flush_pcNext_o,  // 输出 冲刷
 
   // flush
-  input  wire            io_flush_ready,
+  input  wire            io_flush_ready_i,  // 输入 冲刷 就绪
 
   // fault
-  output wire            io_fault_valid,
-  output wire            io_fault_bits_write,
-  output wire [31:0]     io_fault_bits_addr,
-  output wire [31:0]     io_fault_bits_epc,
-  output wire            io_fault_bits_vstart_valid,
-  output wire [6:0]      io_fault_bits_vstart_bits,
-  output wire            io_vlUpdate_valid,
-  output wire [7:0]      io_vlUpdate_bits,
-  output wire            io_ffLoadActive,
-  output wire [2:0]      io_queueCapacity,
-  output wire            io_active,
-  output wire            io_storeComplete_valid,
-  output wire [31:0]     io_storeComplete_bits,
-  input  wire            io_pipelineFlush
+  output wire            io_fault_valid_o,  // 输出 fault 有效
+  output wire            io_fault_bits_write_o,  // 输出 fault 位域 写
+  output wire [31:0]     io_fault_bits_addr_o,  // 输出 fault 位域 地址
+  output wire [31:0]     io_fault_bits_epc_o,  // 输出 fault 位域 epc
+  output wire            io_fault_bits_vstart_valid_o,  // 输出 fault 位域 有效
+  output wire [6:0]      io_fault_bits_vstart_bits_o,  // 输出 fault 位域 位域
+  output wire            io_vlUpdate_valid_o,  // 输出 有效
+  output wire [7:0]      io_vlUpdate_bits_o,  // 输出 位域
+  output wire            io_ffLoadActive_o,  // 输出 ffLoadActive
+  output wire [2:0]      io_queueCapacity_o,  // 输出 queueCapacity
+  output wire            io_active_o,  // 输出 active
+  output wire            io_storeComplete_valid_o,  // 输出 有效
+  output wire [31:0]     io_storeComplete_bits_o,  // 输出 位域
+  input  wire            io_pipelineFlush_i  // 输入 pipelineFlush
 );
 
   // ① 四路请求先按程序顺序预留容量。遇到空通道，后面的请求仍可前移。
   wire [2:0] space, used;
   reg flush_pending;
-  wire [2:0] before1 = {2'b0, io_req_0_valid};
-  wire [2:0] before2 = before1 + io_req_1_valid;
-  wire [2:0] before3 = before2 + io_req_2_valid;
-  assign io_req_0_ready = !flush_pending && space != 0;
-  assign io_req_1_ready = !flush_pending && space > before1;
-  assign io_req_2_ready = !flush_pending && space > before2;
-  assign io_req_3_ready = !flush_pending && space > before3;
-  assign io_queueCapacity = space;
+  wire [2:0] before1 = {2'b0, io_req_0_valid_i};
+  wire [2:0] before2 = before1 + io_req_1_valid_i;
+  wire [2:0] before3 = before2 + io_req_2_valid_i;
+  assign io_req_0_ready_o = !flush_pending && space != 0;
+  assign io_req_1_ready_o = !flush_pending && space > before1;
+  assign io_req_2_ready_o = !flush_pending && space > before2;
+  assign io_req_3_ready_o = !flush_pending && space > before3;
+  assign io_queueCapacity_o = space;
 
   // EEW 有指令编码与内部编码两种形式，都归一成每个元素字节数的 log2。
   function [1:0] width_shift;
-    input [2:0] encoding;
+    input [2:0] encoding;  // 输入 encoding
     begin
       case (encoding)
         1,5: width_shift = 1;
@@ -179,7 +179,7 @@ module LsuV3 (
 
   // 对普通非索引访存，EMUL = LMUL × EEW / SEW。三位对数编码自然回绕。
   function [2:0] scale_group;
-    input [2:0] group_size, eew, sew;
+    input [2:0] group_size, eew, sew;  // 输入 group_size eew sew
     begin
       case ({eew,sew})
         6'o02: scale_group = group_size - 2;
@@ -201,70 +201,70 @@ module LsuV3 (
   wire [3:0] store, unmasked;
 
   // 发射口 0
-  assign accepted[0] = io_req_0_ready && io_req_0_valid;
-  assign opcode[0] = io_req_0_bits_op;
-  assign detail[0] = io_req_0_bits_bit24To20;
-  assign fields[0] = io_req_0_bits_nfields;
-  assign width[0] = io_req_0_bits_elemWidth;
-  assign pc[0] = io_req_0_bits_pc;
-  assign destination[0] = io_req_0_bits_addr;
-  assign store[0] = io_req_0_bits_store;
-  assign unmasked[0] = io_req_0_bits_vm;
-  assign base[0] = io_busPort_addr_0;
-  assign scalar_data[0] = io_busPort_data_0;
-  assign float_data[0] = io_busPort_flt_data_0;
-  assign first_element[0] = io_rvvState_bits_vstart;
+  assign accepted[0] = io_req_0_ready_o && io_req_0_valid_i;
+  assign opcode[0] = io_req_0_bits_op_i;
+  assign detail[0] = io_req_0_bits_bit24To20_i;
+  assign fields[0] = io_req_0_bits_nfields_i;
+  assign width[0] = io_req_0_bits_elemWidth_i;
+  assign pc[0] = io_req_0_bits_pc_i;
+  assign destination[0] = io_req_0_bits_addr_i;
+  assign store[0] = io_req_0_bits_store_i;
+  assign unmasked[0] = io_req_0_bits_vm_i;
+  assign base[0] = io_busPort_addr_0_i;
+  assign scalar_data[0] = io_busPort_data_0_i;
+  assign float_data[0] = io_busPort_flt_data_0_i;
+  assign first_element[0] = io_rvvState_bits_vstart_i;
 
   // 发射口 1
-  assign accepted[1] = io_req_1_ready && io_req_1_valid;
-  assign opcode[1] = io_req_1_bits_op;
-  assign detail[1] = io_req_1_bits_bit24To20;
-  assign fields[1] = io_req_1_bits_nfields;
-  assign width[1] = io_req_1_bits_elemWidth;
-  assign pc[1] = io_req_1_bits_pc;
-  assign destination[1] = io_req_1_bits_addr;
-  assign store[1] = io_req_1_bits_store;
-  assign unmasked[1] = io_req_1_bits_vm;
-  assign base[1] = io_busPort_addr_1;
-  assign scalar_data[1] = io_busPort_data_1;
+  assign accepted[1] = io_req_1_ready_o && io_req_1_valid_i;
+  assign opcode[1] = io_req_1_bits_op_i;
+  assign detail[1] = io_req_1_bits_bit24To20_i;
+  assign fields[1] = io_req_1_bits_nfields_i;
+  assign width[1] = io_req_1_bits_elemWidth_i;
+  assign pc[1] = io_req_1_bits_pc_i;
+  assign destination[1] = io_req_1_bits_addr_i;
+  assign store[1] = io_req_1_bits_store_i;
+  assign unmasked[1] = io_req_1_bits_vm_i;
+  assign base[1] = io_busPort_addr_1_i;
+  assign scalar_data[1] = io_busPort_data_1_i;
   assign float_data[1] = 0;
-  assign first_element[1] = io_req_1_bits_vstartCleared ? 0 : io_rvvState_bits_vstart;
+  assign first_element[1] = io_req_1_bits_vstartCleared_i ? 0 : io_rvvState_bits_vstart_i;
 
   // 发射口 2
-  assign accepted[2] = io_req_2_ready && io_req_2_valid;
-  assign opcode[2] = io_req_2_bits_op;
-  assign detail[2] = io_req_2_bits_bit24To20;
-  assign fields[2] = io_req_2_bits_nfields;
-  assign width[2] = io_req_2_bits_elemWidth;
-  assign pc[2] = io_req_2_bits_pc;
-  assign destination[2] = io_req_2_bits_addr;
-  assign store[2] = io_req_2_bits_store;
-  assign unmasked[2] = io_req_2_bits_vm;
-  assign base[2] = io_busPort_addr_2;
-  assign scalar_data[2] = io_busPort_data_2;
+  assign accepted[2] = io_req_2_ready_o && io_req_2_valid_i;
+  assign opcode[2] = io_req_2_bits_op_i;
+  assign detail[2] = io_req_2_bits_bit24To20_i;
+  assign fields[2] = io_req_2_bits_nfields_i;
+  assign width[2] = io_req_2_bits_elemWidth_i;
+  assign pc[2] = io_req_2_bits_pc_i;
+  assign destination[2] = io_req_2_bits_addr_i;
+  assign store[2] = io_req_2_bits_store_i;
+  assign unmasked[2] = io_req_2_bits_vm_i;
+  assign base[2] = io_busPort_addr_2_i;
+  assign scalar_data[2] = io_busPort_data_2_i;
   assign float_data[2] = 0;
-  assign first_element[2] = io_req_2_bits_vstartCleared ? 0 : io_rvvState_bits_vstart;
+  assign first_element[2] = io_req_2_bits_vstartCleared_i ? 0 : io_rvvState_bits_vstart_i;
 
   // 发射口 3
-  assign accepted[3] = io_req_3_ready && io_req_3_valid;
-  assign opcode[3] = io_req_3_bits_op;
-  assign detail[3] = io_req_3_bits_bit24To20;
-  assign fields[3] = io_req_3_bits_nfields;
-  assign width[3] = io_req_3_bits_elemWidth;
-  assign pc[3] = io_req_3_bits_pc;
-  assign destination[3] = io_req_3_bits_addr;
-  assign store[3] = io_req_3_bits_store;
-  assign unmasked[3] = io_req_3_bits_vm;
-  assign base[3] = io_busPort_addr_3;
-  assign scalar_data[3] = io_busPort_data_3;
+  assign accepted[3] = io_req_3_ready_o && io_req_3_valid_i;
+  assign opcode[3] = io_req_3_bits_op_i;
+  assign detail[3] = io_req_3_bits_bit24To20_i;
+  assign fields[3] = io_req_3_bits_nfields_i;
+  assign width[3] = io_req_3_bits_elemWidth_i;
+  assign pc[3] = io_req_3_bits_pc_i;
+  assign destination[3] = io_req_3_bits_addr_i;
+  assign store[3] = io_req_3_bits_store_i;
+  assign unmasked[3] = io_req_3_bits_vm_i;
+  assign base[3] = io_busPort_addr_3_i;
+  assign scalar_data[3] = io_busPort_data_3_i;
   assign float_data[3] = 0;
-  assign first_element[3] = io_req_3_bits_vstartCleared ? 0 : io_rvvState_bits_vstart;
+  assign first_element[3] = io_req_3_bits_vstartCleared_i ? 0 : io_rvvState_bits_vstart_i;
 
   // ② 一条指令变成一份 171 位微操作。索引访存的数据宽度由 SEW 决定。
-  wire [7:0] vl = io_rvvState_bits_vl;
-  wire [2:0] sew = io_rvvState_bits_sew;
-  wire [2:0] lmul = io_rvvState_bits_lmul;
-  wire [2:0] original_lmul = io_rvvState_bits_lmul_orig;
+  wire [7:0] vl = io_rvvState_bits_vl_i;
+  wire [2:0] sew = io_rvvState_bits_sew_i;
+  wire [2:0] lmul = io_rvvState_bits_lmul_i;
+  wire [2:0] original_lmul = io_rvvState_bits_lmul_orig_i;
   wire [4:0] mask_bytes = vl[7:3] + (|vl[2:0]);
   wire [7:0] tile_length = vl < 16 ? vl : 16;
   genvar lane;
@@ -331,31 +331,31 @@ module LsuV3 (
   wire [3:0] packed_valid;
   wire [170:0] aligned [0:3];
   Aligner_171_4 alignedOps_aligner (
-    .in_0_valid                           (enqueue[0]),
-    .in_0_bits                            (operation[0]),
-    .out_0_valid                          (packed_valid[0]),
-    .out_0_bits                           (aligned[0]),
-    .in_1_valid                           (enqueue[1]),
-    .in_1_bits                            (operation[1]),
-    .out_1_valid                          (packed_valid[1]),
-    .out_1_bits                           (aligned[1]),
-    .in_2_valid                           (enqueue[2]),
-    .in_2_bits                            (operation[2]),
-    .out_2_valid                          (packed_valid[2]),
-    .out_2_bits                           (aligned[2]),
-    .in_3_valid                           (enqueue[3]),
-    .in_3_bits                            (operation[3]),
-    .out_3_valid                          (packed_valid[3]),
-    .out_3_bits                           (aligned[3])
+    .in_0_valid_i                           (enqueue[0]),
+    .in_0_bits_i                            (operation[0]),
+    .out_0_valid_o                          (packed_valid[0]),
+    .out_0_bits_o                           (aligned[0]),
+    .in_1_valid_i                           (enqueue[1]),
+    .in_1_bits_i                            (operation[1]),
+    .out_1_valid_o                          (packed_valid[1]),
+    .out_1_bits_o                           (aligned[1]),
+    .in_2_valid_i                           (enqueue[2]),
+    .in_2_bits_i                            (operation[2]),
+    .out_2_valid_o                          (packed_valid[2]),
+    .out_2_bits_o                           (aligned[2]),
+    .in_3_valid_i                           (enqueue[3]),
+    .in_3_bits_i                            (operation[3]),
+    .out_3_valid_o                          (packed_valid[3]),
+    .out_3_bits_o                           (aligned[3])
   );
 
   wire [2:0] pushes = packed_valid[0] + packed_valid[1] + packed_valid[2] + packed_valid[3];
   wire slot_ready, slot_active, slot_fault, slot_ff, vl_change;
   wire [7:0] new_vl;
   reg faulted, flushing;
-  wire blocked = faulted || flushing || io_pipelineFlush;
-  assign io_fault_valid = slot_fault && !blocked;
-  wire clear_queue = io_pipelineFlush || io_fault_valid;
+  wire blocked = faulted || flushing || io_pipelineFlush_i;
+  assign io_fault_valid_o = slot_fault && !blocked;
+  wire clear_queue = io_pipelineFlush_i || io_fault_valid_o;
   wire dispatch = used != 0 && !blocked && !clear_queue;
   wire pop = dispatch && slot_ready;
   wire           head_store;
@@ -380,146 +380,146 @@ module LsuV3 (
   wire           head_initAsConstStride;
   wire [5:0]     head_bytesPerSegment;
   CircularBufferMulti_1 rs (
-    .clock                                (clock),
-    .reset                                (reset),
-    .io_enqValid                          (pushes),
-    .io_nSpace                            (space),
-    .io_nEnqueued                         (used),
-    .io_deqReady                          ({2'b0,pop}),
-    .io_flush                             (clear_queue),
-    .io_enqData_0_store                   (aligned[0][170:170]),
-    .io_dataOut_0_store                   (head_store),
-    .io_enqData_0_rd                      (aligned[0][169:165]),
-    .io_dataOut_0_rd                      (head_rd),
-    .io_enqData_0_op                      (aligned[0][164:160]),
-    .io_dataOut_0_op                      (head_op),
-    .io_enqData_0_pc                      (aligned[0][159:128]),
-    .io_dataOut_0_pc                      (head_pc),
-    .io_enqData_0_addr                    (aligned[0][127:96]),
-    .io_dataOut_0_addr                    (head_addr),
-    .io_enqData_0_data                    (aligned[0][95:64]),
-    .io_dataOut_0_data                    (head_data),
-    .io_enqData_0_elemWidth               (aligned[0][63:61]),
-    .io_dataOut_0_elemWidth               (head_elemWidth),
-    .io_enqData_0_sew                     (aligned[0][60:58]),
-    .io_dataOut_0_sew                     (head_sew),
-    .io_enqData_0_emul_data               (aligned[0][57:55]),
-    .io_dataOut_0_emul_data               (head_emul_data),
-    .io_enqData_0_emul_data_orig          (aligned[0][54:52]),
-    .io_dataOut_0_emul_data_orig          (head_emul_data_orig),
-    .io_enqData_0_nfields                 (aligned[0][51:49]),
-    .io_dataOut_0_nfields                 (head_nfields),
-    .io_enqData_0_strict                  (aligned[0][48:48]),
-    .io_dataOut_0_strict                  (head_strict),
-    .io_enqData_0_vl                      (aligned[0][47:40]),
-    .io_dataOut_0_vl                      (head_vl),
-    .io_enqData_0_vstart                  (aligned[0][39:33]),
-    .io_dataOut_0_vstart                  (head_vstart),
-    .io_enqData_0_masked                  (aligned[0][32:32]),
-    .io_dataOut_0_masked                  (head_masked),
-    .io_enqData_0_faultOnlyFirst          (aligned[0][31:31]),
-    .io_dataOut_0_faultOnlyFirst          (head_faultOnlyFirst),
-    .io_enqData_0_startCell               (aligned[0][30:23]),
-    .io_dataOut_0_startCell               (head_startCell),
-    .io_enqData_0_endCell                 (aligned[0][22:15]),
-    .io_dataOut_0_endCell                 (head_endCell),
-    .io_enqData_0_unreachableCell         (aligned[0][14:7]),
-    .io_dataOut_0_unreachableCell         (head_unreachableCell),
-    .io_enqData_0_initAsConstStride       (aligned[0][6:6]),
-    .io_dataOut_0_initAsConstStride       (head_initAsConstStride),
-    .io_enqData_0_bytesPerSegment         (aligned[0][5:0]),
-    .io_dataOut_0_bytesPerSegment         (head_bytesPerSegment),
-    .io_enqData_1_store                   (aligned[1][170:170]),
-    .io_enqData_1_rd                      (aligned[1][169:165]),
-    .io_enqData_1_op                      (aligned[1][164:160]),
-    .io_enqData_1_pc                      (aligned[1][159:128]),
-    .io_enqData_1_addr                    (aligned[1][127:96]),
-    .io_enqData_1_data                    (aligned[1][95:64]),
-    .io_enqData_1_elemWidth               (aligned[1][63:61]),
-    .io_enqData_1_sew                     (aligned[1][60:58]),
-    .io_enqData_1_emul_data               (aligned[1][57:55]),
-    .io_enqData_1_emul_data_orig          (aligned[1][54:52]),
-    .io_enqData_1_nfields                 (aligned[1][51:49]),
-    .io_enqData_1_strict                  (aligned[1][48:48]),
-    .io_enqData_1_vl                      (aligned[1][47:40]),
-    .io_enqData_1_vstart                  (aligned[1][39:33]),
-    .io_enqData_1_masked                  (aligned[1][32:32]),
-    .io_enqData_1_faultOnlyFirst          (aligned[1][31:31]),
-    .io_enqData_1_startCell               (aligned[1][30:23]),
-    .io_enqData_1_endCell                 (aligned[1][22:15]),
-    .io_enqData_1_unreachableCell         (aligned[1][14:7]),
-    .io_enqData_1_initAsConstStride       (aligned[1][6:6]),
-    .io_enqData_1_bytesPerSegment         (aligned[1][5:0]),
-    .io_enqData_2_store                   (aligned[2][170:170]),
-    .io_enqData_2_rd                      (aligned[2][169:165]),
-    .io_enqData_2_op                      (aligned[2][164:160]),
-    .io_enqData_2_pc                      (aligned[2][159:128]),
-    .io_enqData_2_addr                    (aligned[2][127:96]),
-    .io_enqData_2_data                    (aligned[2][95:64]),
-    .io_enqData_2_elemWidth               (aligned[2][63:61]),
-    .io_enqData_2_sew                     (aligned[2][60:58]),
-    .io_enqData_2_emul_data               (aligned[2][57:55]),
-    .io_enqData_2_emul_data_orig          (aligned[2][54:52]),
-    .io_enqData_2_nfields                 (aligned[2][51:49]),
-    .io_enqData_2_strict                  (aligned[2][48:48]),
-    .io_enqData_2_vl                      (aligned[2][47:40]),
-    .io_enqData_2_vstart                  (aligned[2][39:33]),
-    .io_enqData_2_masked                  (aligned[2][32:32]),
-    .io_enqData_2_faultOnlyFirst          (aligned[2][31:31]),
-    .io_enqData_2_startCell               (aligned[2][30:23]),
-    .io_enqData_2_endCell                 (aligned[2][22:15]),
-    .io_enqData_2_unreachableCell         (aligned[2][14:7]),
-    .io_enqData_2_initAsConstStride       (aligned[2][6:6]),
-    .io_enqData_2_bytesPerSegment         (aligned[2][5:0]),
-    .io_enqData_3_store                   (aligned[3][170:170]),
-    .io_enqData_3_rd                      (aligned[3][169:165]),
-    .io_enqData_3_op                      (aligned[3][164:160]),
-    .io_enqData_3_pc                      (aligned[3][159:128]),
-    .io_enqData_3_addr                    (aligned[3][127:96]),
-    .io_enqData_3_data                    (aligned[3][95:64]),
-    .io_enqData_3_elemWidth               (aligned[3][63:61]),
-    .io_enqData_3_sew                     (aligned[3][60:58]),
-    .io_enqData_3_emul_data               (aligned[3][57:55]),
-    .io_enqData_3_emul_data_orig          (aligned[3][54:52]),
-    .io_enqData_3_nfields                 (aligned[3][51:49]),
-    .io_enqData_3_strict                  (aligned[3][48:48]),
-    .io_enqData_3_vl                      (aligned[3][47:40]),
-    .io_enqData_3_vstart                  (aligned[3][39:33]),
-    .io_enqData_3_masked                  (aligned[3][32:32]),
-    .io_enqData_3_faultOnlyFirst          (aligned[3][31:31]),
-    .io_enqData_3_startCell               (aligned[3][30:23]),
-    .io_enqData_3_endCell                 (aligned[3][22:15]),
-    .io_enqData_3_unreachableCell         (aligned[3][14:7]),
-    .io_enqData_3_initAsConstStride       (aligned[3][6:6]),
-    .io_enqData_3_bytesPerSegment         (aligned[3][5:0])
+    .clock_i                                (clock_i),
+    .reset_i                                (reset_i),
+    .io_enqValid_i                          (pushes),
+    .io_nSpace_o                            (space),
+    .io_nEnqueued_o                         (used),
+    .io_deqReady_i                          ({2'b0,pop}),
+    .io_flush_i                             (clear_queue),
+    .io_enqData_0_store_i                   (aligned[0][170:170]),
+    .io_dataOut_0_store_o                   (head_store),
+    .io_enqData_0_rd_i                      (aligned[0][169:165]),
+    .io_dataOut_0_rd_o                      (head_rd),
+    .io_enqData_0_op_i                      (aligned[0][164:160]),
+    .io_dataOut_0_op_o                      (head_op),
+    .io_enqData_0_pc_i                      (aligned[0][159:128]),
+    .io_dataOut_0_pc_o                      (head_pc),
+    .io_enqData_0_addr_i                    (aligned[0][127:96]),
+    .io_dataOut_0_addr_o                    (head_addr),
+    .io_enqData_0_data_i                    (aligned[0][95:64]),
+    .io_dataOut_0_data_o                    (head_data),
+    .io_enqData_0_elemWidth_i               (aligned[0][63:61]),
+    .io_dataOut_0_elemWidth_o               (head_elemWidth),
+    .io_enqData_0_sew_i                     (aligned[0][60:58]),
+    .io_dataOut_0_sew_o                     (head_sew),
+    .io_enqData_0_emul_data_i               (aligned[0][57:55]),
+    .io_dataOut_0_emul_data_o               (head_emul_data),
+    .io_enqData_0_emul_data_orig_i          (aligned[0][54:52]),
+    .io_dataOut_0_emul_data_orig_o          (head_emul_data_orig),
+    .io_enqData_0_nfields_i                 (aligned[0][51:49]),
+    .io_dataOut_0_nfields_o                 (head_nfields),
+    .io_enqData_0_strict_i                  (aligned[0][48:48]),
+    .io_dataOut_0_strict_o                  (head_strict),
+    .io_enqData_0_vl_i                      (aligned[0][47:40]),
+    .io_dataOut_0_vl_o                      (head_vl),
+    .io_enqData_0_vstart_i                  (aligned[0][39:33]),
+    .io_dataOut_0_vstart_o                  (head_vstart),
+    .io_enqData_0_masked_i                  (aligned[0][32:32]),
+    .io_dataOut_0_masked_o                  (head_masked),
+    .io_enqData_0_faultOnlyFirst_i          (aligned[0][31:31]),
+    .io_dataOut_0_faultOnlyFirst_o          (head_faultOnlyFirst),
+    .io_enqData_0_startCell_i               (aligned[0][30:23]),
+    .io_dataOut_0_startCell_o               (head_startCell),
+    .io_enqData_0_endCell_i                 (aligned[0][22:15]),
+    .io_dataOut_0_endCell_o                 (head_endCell),
+    .io_enqData_0_unreachableCell_i         (aligned[0][14:7]),
+    .io_dataOut_0_unreachableCell_o         (head_unreachableCell),
+    .io_enqData_0_initAsConstStride_i       (aligned[0][6:6]),
+    .io_dataOut_0_initAsConstStride_o       (head_initAsConstStride),
+    .io_enqData_0_bytesPerSegment_i         (aligned[0][5:0]),
+    .io_dataOut_0_bytesPerSegment_o         (head_bytesPerSegment),
+    .io_enqData_1_store_i                   (aligned[1][170:170]),
+    .io_enqData_1_rd_i                      (aligned[1][169:165]),
+    .io_enqData_1_op_i                      (aligned[1][164:160]),
+    .io_enqData_1_pc_i                      (aligned[1][159:128]),
+    .io_enqData_1_addr_i                    (aligned[1][127:96]),
+    .io_enqData_1_data_i                    (aligned[1][95:64]),
+    .io_enqData_1_elemWidth_i               (aligned[1][63:61]),
+    .io_enqData_1_sew_i                     (aligned[1][60:58]),
+    .io_enqData_1_emul_data_i               (aligned[1][57:55]),
+    .io_enqData_1_emul_data_orig_i          (aligned[1][54:52]),
+    .io_enqData_1_nfields_i                 (aligned[1][51:49]),
+    .io_enqData_1_strict_i                  (aligned[1][48:48]),
+    .io_enqData_1_vl_i                      (aligned[1][47:40]),
+    .io_enqData_1_vstart_i                  (aligned[1][39:33]),
+    .io_enqData_1_masked_i                  (aligned[1][32:32]),
+    .io_enqData_1_faultOnlyFirst_i          (aligned[1][31:31]),
+    .io_enqData_1_startCell_i               (aligned[1][30:23]),
+    .io_enqData_1_endCell_i                 (aligned[1][22:15]),
+    .io_enqData_1_unreachableCell_i         (aligned[1][14:7]),
+    .io_enqData_1_initAsConstStride_i       (aligned[1][6:6]),
+    .io_enqData_1_bytesPerSegment_i         (aligned[1][5:0]),
+    .io_enqData_2_store_i                   (aligned[2][170:170]),
+    .io_enqData_2_rd_i                      (aligned[2][169:165]),
+    .io_enqData_2_op_i                      (aligned[2][164:160]),
+    .io_enqData_2_pc_i                      (aligned[2][159:128]),
+    .io_enqData_2_addr_i                    (aligned[2][127:96]),
+    .io_enqData_2_data_i                    (aligned[2][95:64]),
+    .io_enqData_2_elemWidth_i               (aligned[2][63:61]),
+    .io_enqData_2_sew_i                     (aligned[2][60:58]),
+    .io_enqData_2_emul_data_i               (aligned[2][57:55]),
+    .io_enqData_2_emul_data_orig_i          (aligned[2][54:52]),
+    .io_enqData_2_nfields_i                 (aligned[2][51:49]),
+    .io_enqData_2_strict_i                  (aligned[2][48:48]),
+    .io_enqData_2_vl_i                      (aligned[2][47:40]),
+    .io_enqData_2_vstart_i                  (aligned[2][39:33]),
+    .io_enqData_2_masked_i                  (aligned[2][32:32]),
+    .io_enqData_2_faultOnlyFirst_i          (aligned[2][31:31]),
+    .io_enqData_2_startCell_i               (aligned[2][30:23]),
+    .io_enqData_2_endCell_i                 (aligned[2][22:15]),
+    .io_enqData_2_unreachableCell_i         (aligned[2][14:7]),
+    .io_enqData_2_initAsConstStride_i       (aligned[2][6:6]),
+    .io_enqData_2_bytesPerSegment_i         (aligned[2][5:0]),
+    .io_enqData_3_store_i                   (aligned[3][170:170]),
+    .io_enqData_3_rd_i                      (aligned[3][169:165]),
+    .io_enqData_3_op_i                      (aligned[3][164:160]),
+    .io_enqData_3_pc_i                      (aligned[3][159:128]),
+    .io_enqData_3_addr_i                    (aligned[3][127:96]),
+    .io_enqData_3_data_i                    (aligned[3][95:64]),
+    .io_enqData_3_elemWidth_i               (aligned[3][63:61]),
+    .io_enqData_3_sew_i                     (aligned[3][60:58]),
+    .io_enqData_3_emul_data_i               (aligned[3][57:55]),
+    .io_enqData_3_emul_data_orig_i          (aligned[3][54:52]),
+    .io_enqData_3_nfields_i                 (aligned[3][51:49]),
+    .io_enqData_3_strict_i                  (aligned[3][48:48]),
+    .io_enqData_3_vl_i                      (aligned[3][47:40]),
+    .io_enqData_3_vstart_i                  (aligned[3][39:33]),
+    .io_enqData_3_masked_i                  (aligned[3][32:32]),
+    .io_enqData_3_faultOnlyFirst_i          (aligned[3][31:31]),
+    .io_enqData_3_startCell_i               (aligned[3][30:23]),
+    .io_enqData_3_endCell_i                 (aligned[3][22:15]),
+    .io_enqData_3_unreachableCell_i         (aligned[3][14:7]),
+    .io_enqData_3_initAsConstStride_i       (aligned[3][6:6]),
+    .io_enqData_3_bytesPerSegment_i         (aligned[3][5:0])
   );
 
   // ④ 仅报告第一次异常。流水线冲刷后仍须等待在途槽排空才允许重启。
-  wire drained = !slot_active && (flushing || io_pipelineFlush);
-  always @(posedge clock or posedge reset) begin
-    if (reset) faulted <= 0;
-    else faulted <= !drained && (faulted || io_fault_valid);
+  wire drained = !slot_active && (flushing || io_pipelineFlush_i);
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) faulted <= 0;
+    else faulted <= !drained && (faulted || io_fault_valid_o);
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) flushing <= 0;
-    else flushing <= !drained && (flushing || io_pipelineFlush);
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) flushing <= 0;
+    else flushing <= !drained && (flushing || io_pipelineFlush_i);
   end
 
 
   // 第 0 路的刷新命令单独保存，阻止后续请求越过刷新边界。
   wire fence = accepted[0] && opcode[0] == 11;
-  wire drop_fence = clear_queue || (flush_pending && io_flush_ready);
+  wire drop_fence = clear_queue || (flush_pending && io_flush_ready_i);
   reg [31:0] resume_pc;
-  assign io_flush_valid = flush_pending;
-  assign io_flush_pcNext = resume_pc;
-  always @(posedge clock or posedge reset) begin
-    if (reset) flush_pending <= 0;
+  assign io_flush_valid_o = flush_pending;
+  assign io_flush_pcNext_o = resume_pc;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) flush_pending <= 0;
     else flush_pending <= !drop_fence && (fence || flush_pending);
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) resume_pc <= 0;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) resume_pc <= 0;
     else if (drop_fence || fence) resume_pc <= drop_fence ? 0 : pc[0] + 4;
   end
 
@@ -532,25 +532,25 @@ module LsuV3 (
   reg vl_pending;
   reg [7:0] vl_q;
   wire capture = vl_change && !blocked;
-  always @(posedge clock or posedge reset) begin
-    if (reset) ff_count <= 0;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) ff_count <= 0;
     else ff_count <= clear_queue ? 3'd0 : ff_count + added - removed;
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) vl_pending <= 0;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) vl_pending <= 0;
     else vl_pending <= capture;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (capture) vl_q <= new_vl;
   end
 
 
-  assign io_vlUpdate_valid = vl_pending && !flushing && !io_pipelineFlush;
-  assign io_vlUpdate_bits = vl_q;
-  assign io_ffLoadActive = ff_count != 0 || slot_ff || vl_pending;
-  assign io_active = used != 0 || slot_active || flush_pending || faulted || flushing;
+  assign io_vlUpdate_valid_o = vl_pending && !flushing && !io_pipelineFlush_i;
+  assign io_vlUpdate_bits_o = vl_q;
+  assign io_ffLoadActive_o = ff_count != 0 || slot_ff || vl_pending;
+  assign io_active_o = used != 0 || slot_active || flush_pending || faulted || flushing;
 
   // ⑥ 执行槽返回字节数，TL-UL 需要其二进制对数。source 低三位带回事务号。
   wire [2:0] txid;
@@ -558,85 +558,85 @@ module LsuV3 (
   wire [3:0] offset;
   wire [4:0] bytes;
   wire write_request;
-  assign io_tlul_a_bits_opcode = write_request ? 1 : 4;
-  assign io_tlul_a_bits_source = {3'b0, txid};
-  assign io_tlul_a_bits_address = {row, offset};
-  assign io_tlul_a_bits_size = bytes[0] ? 0 : bytes[1] ? 1 : bytes[2] ? 2 :
+  assign io_tlul_a_bits_opcode_o = write_request ? 1 : 4;
+  assign io_tlul_a_bits_source_o = {3'b0, txid};
+  assign io_tlul_a_bits_address_o = {row, offset};
+  assign io_tlul_a_bits_size_o = bytes[0] ? 0 : bytes[1] ? 1 : bytes[2] ? 2 :
                                bytes[3] ? 3 : bytes[4] ? 4 : 5;
   LsuSuperSlot slot (
-    .clock                                (clock),
-    .reset                                (reset),
-    .io_uop_ready                         (slot_ready),
-    .io_uop_valid                         (dispatch),
-    .io_uop_bits_store                    (head_store),
-    .io_uop_bits_rd                       (head_rd),
-    .io_uop_bits_op                       (head_op),
-    .io_uop_bits_pc                       (head_pc),
-    .io_uop_bits_addr                     (head_addr),
-    .io_uop_bits_data                     (head_data),
-    .io_uop_bits_elemWidth                (head_elemWidth),
-    .io_uop_bits_sew                      (head_sew),
-    .io_uop_bits_emul_data                (head_emul_data),
-    .io_uop_bits_emul_data_orig           (head_emul_data_orig),
-    .io_uop_bits_nfields                  (head_nfields),
-    .io_uop_bits_strict                   (head_strict),
-    .io_uop_bits_masked                   (head_masked),
-    .io_uop_bits_faultOnlyFirst           (head_faultOnlyFirst),
-    .io_uop_bits_startCell                (head_startCell),
-    .io_uop_bits_endCell                  (head_endCell),
-    .io_uop_bits_unreachableCell          (head_unreachableCell),
-    .io_uop_bits_initAsConstStride        (head_initAsConstStride),
-    .io_uop_bits_bytesPerSegment          (head_bytesPerSegment),
-    .io_vectorData_ready                  (io_rvv2lsu_0_ready),
-    .io_vectorData_valid                  (io_rvv2lsu_0_valid),
-    .io_vectorData_bits_idx_valid         (io_rvv2lsu_0_bits_idx_valid),
-    .io_vectorData_bits_idx_bits_data     (io_rvv2lsu_0_bits_idx_bits_data),
-    .io_vectorData_bits_vregfile_valid    (io_rvv2lsu_0_bits_vregfile_valid),
-    .io_vectorData_bits_vregfile_bits_data (io_rvv2lsu_0_bits_vregfile_bits_data),
-    .io_vectorData_bits_mask_valid        (io_rvv2lsu_0_bits_mask_valid),
-    .io_vectorData_bits_mask_bits         (io_rvv2lsu_0_bits_mask_bits),
-    .io_busReq_ready                      (io_tlul_a_ready),
-    .io_busReq_valid                      (io_tlul_a_valid),
-    .io_busReq_bits_txid                  (txid),
-    .io_busReq_bits_req_rowAddr           (row),
-    .io_busReq_bits_req_offset            (offset),
-    .io_busReq_bits_req_size              (bytes),
-    .io_busReq_bits_req_write             (write_request),
-    .io_busReq_bits_req_wdata             (io_tlul_a_bits_data),
-    .io_busReq_bits_req_wmask             (io_tlul_a_bits_mask),
-    .io_busResp_valid                     (io_tlul_d_valid & ~(io_tlul_d_bits_source[3])),
-    .io_busResp_bits_txid                 (io_tlul_d_bits_source[2:0]),
-    .io_busResp_bits_rdata                (io_tlul_d_bits_data),
-    .io_busResp_bits_fault                (io_tlul_d_bits_error),
-    .io_intWriteback_valid                (io_rd_valid),
-    .io_intWriteback_bits_addr            (io_rd_bits_addr),
-    .io_intWriteback_bits_data            (io_rd_bits_data),
-    .io_floatWriteback_valid              (io_rd_flt_valid),
-    .io_floatWriteback_bits_addr          (io_rd_flt_bits_addr),
-    .io_floatWriteback_bits_data          (io_rd_flt_bits_data),
-    .io_vectorWriteback_ready             (io_lsu2rvv_0_ready),
-    .io_vectorWriteback_valid             (io_lsu2rvv_0_valid),
-    .io_vectorWriteback_bits_addr         (io_lsu2rvv_0_bits_addr),
-    .io_vectorWriteback_bits_data         (io_lsu2rvv_0_bits_data),
-    .io_vectorWriteback_bits_last         (io_lsu2rvv_0_bits_last),
-    .io_vectorWriteback_bits_ff_tail_index (io_lsu2rvv_0_bits_ff_tail_index),
-    .io_vmeData_ready                     (io_vme2lsu_ready),
-    .io_vmeData_valid                     (io_vme2lsu_valid),
-    .io_vmeData_bits_data                 (io_vme2lsu_bits_data),
-    .io_vmeWriteback_ready                (io_lsu2vme_ready),
-    .io_vmeWriteback_valid                (io_lsu2vme_valid),
-    .io_vmeWriteback_bits_data            (io_lsu2vme_bits_data),
-    .io_pc                                (io_storeComplete_bits),
-    .io_active                            (slot_active),
-    .io_storeComplete                     (io_storeComplete_valid),
-    .io_fault_valid                       (slot_fault),
-    .io_fault_bits_write                  (io_fault_bits_write),
-    .io_fault_bits_addr                   (io_fault_bits_addr),
-    .io_fault_bits_epc                    (io_fault_bits_epc),
-    .io_fault_bits_vstart_valid           (io_fault_bits_vstart_valid),
-    .io_fault_bits_vstart_bits            (io_fault_bits_vstart_bits),
-    .io_vlUpdate_valid                    (vl_change),
-    .io_vlUpdate_bits                     (new_vl),
-    .io_ffActive                          (slot_ff)
+    .clock_i                                (clock_i),
+    .reset_i                                (reset_i),
+    .io_uop_ready_o                         (slot_ready),
+    .io_uop_valid_i                         (dispatch),
+    .io_uop_bits_store_i                    (head_store),
+    .io_uop_bits_rd_i                       (head_rd),
+    .io_uop_bits_op_i                       (head_op),
+    .io_uop_bits_pc_i                       (head_pc),
+    .io_uop_bits_addr_i                     (head_addr),
+    .io_uop_bits_data_i                     (head_data),
+    .io_uop_bits_elemWidth_i                (head_elemWidth),
+    .io_uop_bits_sew_i                      (head_sew),
+    .io_uop_bits_emul_data_i                (head_emul_data),
+    .io_uop_bits_emul_data_orig_i           (head_emul_data_orig),
+    .io_uop_bits_nfields_i                  (head_nfields),
+    .io_uop_bits_strict_i                   (head_strict),
+    .io_uop_bits_masked_i                   (head_masked),
+    .io_uop_bits_faultOnlyFirst_i           (head_faultOnlyFirst),
+    .io_uop_bits_startCell_i                (head_startCell),
+    .io_uop_bits_endCell_i                  (head_endCell),
+    .io_uop_bits_unreachableCell_i          (head_unreachableCell),
+    .io_uop_bits_initAsConstStride_i        (head_initAsConstStride),
+    .io_uop_bits_bytesPerSegment_i          (head_bytesPerSegment),
+    .io_vectorData_ready_o                  (io_rvv2lsu_0_ready_o),
+    .io_vectorData_valid_i                  (io_rvv2lsu_0_valid_i),
+    .io_vectorData_bits_idx_valid_i         (io_rvv2lsu_0_bits_idx_valid_i),
+    .io_vectorData_bits_idx_bits_data_i     (io_rvv2lsu_0_bits_idx_bits_data_i),
+    .io_vectorData_bits_vregfile_valid_i    (io_rvv2lsu_0_bits_vregfile_valid_i),
+    .io_vectorData_bits_vregfile_bits_data_i (io_rvv2lsu_0_bits_vregfile_bits_data_i),
+    .io_vectorData_bits_mask_valid_i        (io_rvv2lsu_0_bits_mask_valid_i),
+    .io_vectorData_bits_mask_bits_i         (io_rvv2lsu_0_bits_mask_bits_i),
+    .io_busReq_ready_i                      (io_tlul_a_ready_i),
+    .io_busReq_valid_o                      (io_tlul_a_valid_o),
+    .io_busReq_bits_txid_o                  (txid),
+    .io_busReq_bits_req_rowAddr_o           (row),
+    .io_busReq_bits_req_offset_o            (offset),
+    .io_busReq_bits_req_size_o              (bytes),
+    .io_busReq_bits_req_write_o             (write_request),
+    .io_busReq_bits_req_wdata_o             (io_tlul_a_bits_data_o),
+    .io_busReq_bits_req_wmask_o             (io_tlul_a_bits_mask_o),
+    .io_busResp_valid_i                     (io_tlul_d_valid_i & ~(io_tlul_d_bits_source_i[3])),
+    .io_busResp_bits_txid_i                 (io_tlul_d_bits_source_i[2:0]),
+    .io_busResp_bits_rdata_i                (io_tlul_d_bits_data_i),
+    .io_busResp_bits_fault_i                (io_tlul_d_bits_error_i),
+    .io_intWriteback_valid_o                (io_rd_valid_o),
+    .io_intWriteback_bits_addr_o            (io_rd_bits_addr_o),
+    .io_intWriteback_bits_data_o            (io_rd_bits_data_o),
+    .io_floatWriteback_valid_o              (io_rd_flt_valid_o),
+    .io_floatWriteback_bits_addr_o          (io_rd_flt_bits_addr_o),
+    .io_floatWriteback_bits_data_o          (io_rd_flt_bits_data_o),
+    .io_vectorWriteback_ready_i             (io_lsu2rvv_0_ready_i),
+    .io_vectorWriteback_valid_o             (io_lsu2rvv_0_valid_o),
+    .io_vectorWriteback_bits_addr_o         (io_lsu2rvv_0_bits_addr_o),
+    .io_vectorWriteback_bits_data_o         (io_lsu2rvv_0_bits_data_o),
+    .io_vectorWriteback_bits_last_o         (io_lsu2rvv_0_bits_last_o),
+    .io_vectorWriteback_bits_ff_tail_index_o (io_lsu2rvv_0_bits_ff_tail_index_o),
+    .io_vmeData_ready_o                     (io_vme2lsu_ready_o),
+    .io_vmeData_valid_i                     (io_vme2lsu_valid_i),
+    .io_vmeData_bits_data_i                 (io_vme2lsu_bits_data_i),
+    .io_vmeWriteback_ready_i                (io_lsu2vme_ready_i),
+    .io_vmeWriteback_valid_o                (io_lsu2vme_valid_o),
+    .io_vmeWriteback_bits_data_o            (io_lsu2vme_bits_data_o),
+    .io_pc_o                                (io_storeComplete_bits_o),
+    .io_active_o                            (slot_active),
+    .io_storeComplete_o                     (io_storeComplete_valid_o),
+    .io_fault_valid_o                       (slot_fault),
+    .io_fault_bits_write_o                  (io_fault_bits_write_o),
+    .io_fault_bits_addr_o                   (io_fault_bits_addr_o),
+    .io_fault_bits_epc_o                    (io_fault_bits_epc_o),
+    .io_fault_bits_vstart_valid_o           (io_fault_bits_vstart_valid_o),
+    .io_fault_bits_vstart_bits_o            (io_fault_bits_vstart_bits_o),
+    .io_vlUpdate_valid_o                    (vl_change),
+    .io_vlUpdate_bits_o                     (new_vl),
+    .io_ffActive_o                          (slot_ff)
   );
 endmodule

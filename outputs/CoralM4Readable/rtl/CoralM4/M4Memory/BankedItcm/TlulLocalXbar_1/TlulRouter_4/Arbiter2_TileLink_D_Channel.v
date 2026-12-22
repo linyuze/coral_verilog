@@ -3,79 +3,79 @@
 module Arbiter2_TileLink_D_Channel (
 
   // in_0
-  output wire            io_in_0_ready,
-  input  wire            io_in_0_valid,
-  input  wire [2:0]      io_in_0_bits_opcode,
-  input  wire [2:0]      io_in_0_bits_param,
-  input  wire [3:0]      io_in_0_bits_size,
-  input  wire [5:0]      io_in_0_bits_source,
-  input  wire            io_in_0_bits_sink,
-  input  wire [127:0]    io_in_0_bits_data,
-  input  wire            io_in_0_bits_error,
+  output wire            io_in_0_ready_o,  // 输出 in 就绪
+  input  wire            io_in_0_valid_i,  // 输入 in 有效
+  input  wire [2:0]      io_in_0_bits_opcode_i,  // 输入 in 位域 操作码
+  input  wire [2:0]      io_in_0_bits_param_i,  // 输入 in 位域 param
+  input  wire [3:0]      io_in_0_bits_size_i,  // 输入 in 位域 长度
+  input  wire [5:0]      io_in_0_bits_source_i,  // 输入 in 位域 源
+  input  wire            io_in_0_bits_sink_i,  // 输入 in 位域 sink
+  input  wire [127:0]    io_in_0_bits_data_i,  // 输入 in 位域 数据
+  input  wire            io_in_0_bits_error_i,  // 输入 in 位域 错误
 
   // in_1
-  output wire            io_in_1_ready,
-  input  wire            io_in_1_valid,
-  input  wire [2:0]      io_in_1_bits_opcode,
-  input  wire [3:0]      io_in_1_bits_size,
-  input  wire [5:0]      io_in_1_bits_source,
-  input  wire            io_in_1_bits_error,
+  output wire            io_in_1_ready_o,  // 输出 in 就绪
+  input  wire            io_in_1_valid_i,  // 输入 in 有效
+  input  wire [2:0]      io_in_1_bits_opcode_i,  // 输入 in 位域 操作码
+  input  wire [3:0]      io_in_1_bits_size_i,  // 输入 in 位域 长度
+  input  wire [5:0]      io_in_1_bits_source_i,  // 输入 in 位域 源
+  input  wire            io_in_1_bits_error_i,  // 输入 in 位域 错误
 
   // out
-  input  wire            io_out_ready,
-  output wire            io_out_valid,
-  output wire [2:0]      io_out_bits_opcode,
-  output wire [2:0]      io_out_bits_param,
-  output wire [3:0]      io_out_bits_size,
-  output wire [5:0]      io_out_bits_source,
-  output wire            io_out_bits_sink,
-  output wire [127:0]    io_out_bits_data,
-  output wire            io_out_bits_error
+  input  wire            io_out_ready_i,  // 输入 out 就绪
+  output wire            io_out_valid_o,  // 输出 out 有效
+  output wire [2:0]      io_out_bits_opcode_o,  // 输出 out 位域 操作码
+  output wire [2:0]      io_out_bits_param_o,  // 输出 out 位域 param
+  output wire [3:0]      io_out_bits_size_o,  // 输出 out 位域 长度
+  output wire [5:0]      io_out_bits_source_o,  // 输出 out 位域 源
+  output wire            io_out_bits_sink_o,  // 输出 out 位域 sink
+  output wire [127:0]    io_out_bits_data_o,  // 输出 out 位域 数据
+  output wire            io_out_bits_error_o  // 输出 out 位域 错误
 );
 
   // 01 自低编号向高编号传递许可。只有排在前面的请求会阻挡本路。
   wire [2:0] eligible;
   assign eligible[0] = 1'b1;
-  assign eligible[1] = eligible[0] & ~io_in_0_valid;
-  assign eligible[2] = eligible[1] & ~io_in_1_valid;
-  assign io_out_valid = ~eligible[2];
+  assign eligible[1] = eligible[0] & ~io_in_0_valid_i;
+  assign eligible[2] = eligible[1] & ~io_in_1_valid_i;
+  assign io_out_valid_o = ~eligible[2];
 
-  assign io_in_0_ready = eligible[0] & io_out_ready;
-  assign io_in_1_ready = eligible[1] & io_out_ready;
+  assign io_in_0_ready_o = eligible[0] & io_out_ready_i;
+  assign io_in_1_ready_o = eligible[1] & io_out_ready_i;
 
   // 空闲时沿用末路载荷，此时 valid 为零。
   wire  selected =
-      io_in_0_valid ? 1'd0 :
+      io_in_0_valid_i ? 1'd0 :
                       1'd1;
 
   // 02 先把各来源补成相同格式，再用一个选择信号切换整笔事务。
   wire [145:0] payload_0 = {
-      io_in_0_bits_opcode,
-      io_in_0_bits_param,
-      io_in_0_bits_size,
-      io_in_0_bits_source,
-      io_in_0_bits_sink,
-      io_in_0_bits_data,
-      io_in_0_bits_error
+      io_in_0_bits_opcode_i,
+      io_in_0_bits_param_i,
+      io_in_0_bits_size_i,
+      io_in_0_bits_source_i,
+      io_in_0_bits_sink_i,
+      io_in_0_bits_data_i,
+      io_in_0_bits_error_i
   };
   wire [145:0] payload_1 = {
-      io_in_1_bits_opcode,
+      io_in_1_bits_opcode_i,
       3'd0,
-      io_in_1_bits_size,
-      io_in_1_bits_source,
+      io_in_1_bits_size_i,
+      io_in_1_bits_source_i,
       1'd0,
       128'd0,
-      io_in_1_bits_error
+      io_in_1_bits_error_i
   };
 
   assign {
-      io_out_bits_opcode,
-      io_out_bits_param,
-      io_out_bits_size,
-      io_out_bits_source,
-      io_out_bits_sink,
-      io_out_bits_data,
-      io_out_bits_error
+      io_out_bits_opcode_o,
+      io_out_bits_param_o,
+      io_out_bits_size_o,
+      io_out_bits_source_o,
+      io_out_bits_sink_o,
+      io_out_bits_data_o,
+      io_out_bits_error_o
   } =
       (selected == 0) ? payload_0 :
                         payload_1;

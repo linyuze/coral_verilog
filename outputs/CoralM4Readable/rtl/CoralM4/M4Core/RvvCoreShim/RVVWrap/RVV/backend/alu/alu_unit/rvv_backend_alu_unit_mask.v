@@ -2,16 +2,16 @@
 // 直接子实例  barrel_shifter ×1
 // CoralNPU M4 | rvv_backend_alu_unit_mask | SV → Verilog
 module rvv_backend_alu_unit_mask (
-	alu_uop_valid,
-	alu_uop,
-	result_valid,
-	result
+	alu_uop_valid_i,
+	alu_uop_i,
+	result_valid_o,
+	result_o
 );
 	reg _sv2v_0;
-	input wire alu_uop_valid;
-	input wire [596:0] alu_uop;
-	output reg result_valid;
-	output reg [260:0] result;
+	input wire alu_uop_valid_i;  // 输入 算术逻辑单元 uop 有效
+	input wire [596:0] alu_uop_i;  // 输入 算术逻辑单元 uop
+	output reg result_valid_o;  // 输出 有效
+	output reg [260:0] result_o;  // 输出 result
 	wire [3:0] rob_entry;
 	wire [5:0] uop_funct6;
 	wire [2:0] uop_funct3;
@@ -51,20 +51,20 @@ module rvv_backend_alu_unit_mask (
 	wire [127:0] result_data_vid32;
 	genvar _gv_j_10;
 	genvar _gv_h_1;
-	assign rob_entry = alu_uop[564-:4];
-	assign uop_funct6 = alu_uop[560-:6];
-	assign uop_funct3 = alu_uop[554-:3];
-	assign vstart = alu_uop[550-:7];
-	assign vl = alu_uop[543-:8];
-	assign v0_data = alu_uop[532-:128];
-	assign vd_data = alu_uop[403-:128];
-	assign vd_eew = alu_uop[274-:3];
-	assign vs1_opcode = alu_uop[271-:5];
-	assign vs1_data = alu_uop[266-:128];
-	assign rs1_data = alu_uop[170:139];
-	assign vs2_data = alu_uop[136-:128];
-	assign vs2_eew = alu_uop[7-:3];
-	assign uop_index = alu_uop[2-:3];
+	assign rob_entry = alu_uop_i[564-:4];
+	assign uop_funct6 = alu_uop_i[560-:6];
+	assign uop_funct3 = alu_uop_i[554-:3];
+	assign vstart = alu_uop_i[550-:7];
+	assign vl = alu_uop_i[543-:8];
+	assign v0_data = alu_uop_i[532-:128];
+	assign vd_data = alu_uop_i[403-:128];
+	assign vd_eew = alu_uop_i[274-:3];
+	assign vs1_opcode = alu_uop_i[271-:5];
+	assign vs1_data = alu_uop_i[266-:128];
+	assign rs1_data = alu_uop_i[170:139];
+	assign vs2_data = alu_uop_i[136-:128];
+	assign vs2_eew = alu_uop_i[7-:3];
+	assign uop_index = alu_uop_i[2-:3];
 	generate
 		for (_gv_j_10 = 0; _gv_j_10 < 128; _gv_j_10 = _gv_j_10 + 1) begin : genblk1
 			localparam j = _gv_j_10;
@@ -96,22 +96,22 @@ module rvv_backend_alu_unit_mask (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result_valid = 'b0;
+		result_valid_o = 'b0;
 		case (uop_funct3)
 			OPIVV, OPIVX, OPIVI:
 				case (uop_funct6[5-:6])
-					VAND, VOR, VXOR: result_valid = alu_uop_valid;
+					VAND, VOR, VXOR: result_valid_o = alu_uop_valid_i;
 				endcase
 			OPMVV:
 				case (uop_funct6[5-:6])
-					VMANDN, VMAND, VMOR, VMXOR, VMORN, VMNAND, VMNOR, VMXNOR: result_valid = alu_uop_valid;
+					VMANDN, VMAND, VMOR, VMXOR, VMORN, VMNAND, VMNOR, VMXNOR: result_valid_o = alu_uop_valid_i;
 					VWRXUNARY0:
 						case (vs1_opcode)
-							VFIRST: result_valid = alu_uop_valid;
+							VFIRST: result_valid_o = alu_uop_valid_i;
 						endcase
 					VMUNARY0:
 						case (vs1_opcode)
-							VMSBF, VMSOF, VMSIF, VID: result_valid = alu_uop_valid;
+							VMSBF, VMSOF, VMSIF, VID: result_valid_o = alu_uop_valid_i;
 						endcase
 				endcase
 		endcase
@@ -153,7 +153,7 @@ module rvv_backend_alu_unit_mask (
 					VWRXUNARY0:
 						case (vs1_opcode)
 							VFIRST:
-								if (alu_uop[535] == 1'b1)
+								if (alu_uop_i[535] == 1'b1)
 									src2_data = vs2_data & tail_mask;
 								else
 									src2_data = (vs2_data & tail_mask) & v0_data;
@@ -161,7 +161,7 @@ module rvv_backend_alu_unit_mask (
 					VMUNARY0:
 						case (vs1_opcode)
 							VMSBF, VMSOF, VMSIF:
-								if (alu_uop[535] == 1'b1)
+								if (alu_uop_i[535] == 1'b1)
 									src2_data = vs2_data & tail_mask;
 								else
 									src2_data = (vs2_data & tail_mask) & v0_data;
@@ -183,7 +183,7 @@ module rvv_backend_alu_unit_mask (
 	assign result_data_vmsif = (src2_data == 0 ? {128 {1'b1}} : result_vmsif);
 	assign result_data_vmsbf = (src2_data == 0 ? {128 {1'b1}} : {1'b0, result_vmsif[127:1]});
 	function automatic signed [127:0] sv2v_cast_128_signed;
-		input reg signed [127:0] inp;
+		input reg signed [127:0] inp;  // 输入 inp
 		sv2v_cast_128_signed = inp;
 	endfunction
 	always @(*) begin
@@ -200,7 +200,7 @@ module rvv_backend_alu_unit_mask (
 		end
 	end
 	function automatic [7:0] sv2v_cast_8;
-		input reg [7:0] inp;
+		input reg [7:0] inp;  // 输入 inp
 		sv2v_cast_8 = inp;
 	endfunction
 	generate
@@ -210,7 +210,7 @@ module rvv_backend_alu_unit_mask (
 		end
 	endgenerate
 	function automatic [15:0] sv2v_cast_16;
-		input reg [15:0] inp;
+		input reg [15:0] inp;  // 输入 inp
 		sv2v_cast_16 = inp;
 	endfunction
 	generate
@@ -220,7 +220,7 @@ module rvv_backend_alu_unit_mask (
 		end
 	endgenerate
 	function automatic [31:0] sv2v_cast_32;
-		input reg [31:0] inp;
+		input reg [31:0] inp;  // 输入 inp
 		sv2v_cast_32 = inp;
 	endfunction
 	generate
@@ -270,41 +270,41 @@ module rvv_backend_alu_unit_mask (
 		endcase
 	end
 	barrel_shifter #(.DATA_WIDTH(128)) u_prestart(
-		.din(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
-		.shift_amount(vstart[6:0]),
-		.shift_mode(2'b00),
-		.dout(vstart_elements_tmp)
+		.din_i(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
+		.shift_amount_i(vstart[6:0]),
+		.shift_mode_i(2'b00),
+		.dout_o(vstart_elements_tmp)
 	);
 	assign vstart_elements = ~vstart_elements_tmp;
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result[260-:32] = alu_uop[596-:32];
-		result[228-:4] = rob_entry;
-		result[224-:128] = result_data;
-		result[96] = result_valid;
-		result[95-:16] = 'b0;
-		result[79-:80] = 'b0;
+		result_o[260-:32] = alu_uop_i[596-:32];
+		result_o[228-:4] = rob_entry;
+		result_o[224-:128] = result_data;
+		result_o[96] = result_valid_o;
+		result_o[95-:16] = 'b0;
+		result_o[79-:80] = 'b0;
 		case (uop_funct3)
 			OPIVV, OPIVX, OPIVI:
 				case (uop_funct6[5-:6])
-					VAND, VOR, VXOR: result[224-:128] = result_data;
+					VAND, VOR, VXOR: result_o[224-:128] = result_data;
 				endcase
 			OPMVV:
 				case (uop_funct6[5-:6])
-					VMANDN, VMAND, VMOR, VMXOR, VMORN, VMNAND, VMNOR, VMXNOR: result[224-:128] = ((result_data & ~vstart_elements) & tail_mask) | (vd_data & (vstart_elements | ~tail_mask));
+					VMANDN, VMAND, VMOR, VMXOR, VMORN, VMNAND, VMNOR, VMXNOR: result_o[224-:128] = ((result_data & ~vstart_elements) & tail_mask) | (vd_data & (vstart_elements | ~tail_mask));
 					VWRXUNARY0:
 						case (vs1_opcode)
-							VFIRST: result[224-:128] = result_data;
+							VFIRST: result_o[224-:128] = result_data;
 						endcase
 					VMUNARY0:
 						case (vs1_opcode)
 							VMSBF, VMSOF, VMSIF:
-								if (alu_uop[535] == 1'b1)
-									result[224-:128] = (result_data & tail_mask) | (vd_data & ~tail_mask);
+								if (alu_uop_i[535] == 1'b1)
+									result_o[224-:128] = (result_data & tail_mask) | (vd_data & ~tail_mask);
 								else
-									result[224-:128] = ((result_data & v0_data) & tail_mask) | (vd_data & ~(v0_data & tail_mask));
-							VID: result[224-:128] = result_data;
+									result_o[224-:128] = ((result_data & v0_data) & tail_mask) | (vd_data & ~(v0_data & tail_mask));
+							VID: result_o[224-:128] = result_data;
 						endcase
 				endcase
 		endcase

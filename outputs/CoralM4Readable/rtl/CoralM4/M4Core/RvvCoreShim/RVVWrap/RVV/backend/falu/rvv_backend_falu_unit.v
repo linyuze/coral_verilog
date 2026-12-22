@@ -2,34 +2,34 @@
 // 直接子实例  15 个，按下方实例名查找
 // CoralNPU M4 | rvv_backend_falu_unit | SV → Verilog
 module rvv_backend_falu_unit (
-	clk,
-	rst_n,
-	falu_uop_vld,
-	falu_uop,
-	falu_type,
-	falu_uop_addmul_rdy,
-	falu_uop_cmp_rdy,
-	falu_uop_cvt_rdy,
-	falu_uop_tbl_rdy,
-	trap_flush_rvv,
-	falu_result_vld,
-	falu_result,
-	falu_result_rdy
+	clk_i,
+	rst_n_i,
+	falu_uop_vld_i,
+	falu_uop_i,
+	falu_type_i,
+	falu_uop_addmul_rdy_o,
+	falu_uop_cmp_rdy_o,
+	falu_uop_cvt_rdy_o,
+	falu_uop_tbl_rdy_o,
+	trap_flush_rvv_i,
+	falu_result_vld_o,
+	falu_result_o,
+	falu_result_rdy_i
 );
 	reg _sv2v_0;
-	input wire clk;
-	input wire rst_n;
-	input wire falu_uop_vld;
-	input wire [533:0] falu_uop;
-	input wire [3:0] falu_type;
-	output wire falu_uop_addmul_rdy;
-	output wire falu_uop_cmp_rdy;
-	output wire falu_uop_cvt_rdy;
-	output wire falu_uop_tbl_rdy;
-	input wire trap_flush_rvv;
-	output wire falu_result_vld;
-	output reg [260:0] falu_result;
-	input wire falu_result_rdy;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire falu_uop_vld_i;  // 输入 falu uop vld
+	input wire [533:0] falu_uop_i;  // 输入 falu uop
+	input wire [3:0] falu_type_i;  // 输入 falu type
+	output wire falu_uop_addmul_rdy_o;  // 输出 falu uop rdy
+	output wire falu_uop_cmp_rdy_o;  // 输出 falu uop cmp rdy
+	output wire falu_uop_cvt_rdy_o;  // 输出 falu uop cvt rdy
+	output wire falu_uop_tbl_rdy_o;  // 输出 falu uop tbl rdy
+	input wire trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
+	output wire falu_result_vld_o;  // 输出 falu vld
+	output reg [260:0] falu_result_o;  // 输出 falu
+	input wire falu_result_rdy_i;  // 输入 falu rdy
 	wire addmul_vld;
 	wire allcmp_vld;
 	wire cvt_vld;
@@ -103,10 +103,10 @@ module rvv_backend_falu_unit (
 	reg [79:0] cmp_fexp;
 	reg [79:0] allcmp_fexp;
 	genvar _gv_i_57;
-	assign addmul_vld = falu_uop_vld & falu_type[0];
-	assign allcmp_vld = falu_uop_vld & falu_type[1];
-	assign cvt_vld = falu_uop_vld & falu_type[2];
-	assign tbl_vld = falu_uop_vld & falu_type[3];
+	assign addmul_vld = falu_uop_vld_i & falu_type_i[0];
+	assign allcmp_vld = falu_uop_vld_i & falu_type_i[1];
+	assign cvt_vld = falu_uop_vld_i & falu_type_i[2];
+	assign tbl_vld = falu_uop_vld_i & falu_type_i[3];
 	localparam VFNCVTBF16 = 5'b11101;
 	localparam VFNCVTRTZXF = 5'b10111;
 	localparam VFNCVTRTZXUF = 5'b10110;
@@ -117,8 +117,8 @@ module rvv_backend_falu_unit (
 		if (_sv2v_0)
 			;
 		vd_eew = 3'd4;
-		if (falu_uop[497-:6] == VFUNARY0)
-			case (falu_uop[431-:5])
+		if (falu_uop_i[497-:6] == VFUNARY0)
+			case (falu_uop_i[431-:5])
 				VFNCVTBF16, VFNCVTXUF, VFNCVTXF, VFNCVTRTZXUF, VFNCVTRTZXF: vd_eew = 3'd3;
 			endcase
 	end
@@ -131,48 +131,48 @@ module rvv_backend_falu_unit (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		src1 = falu_uop[426-:128];
-		src2 = falu_uop[297-:128];
-		src3 = falu_uop[165-:128];
+		src1 = falu_uop_i[426-:128];
+		src2 = falu_uop_i[297-:128];
+		src3 = falu_uop_i[165-:128];
 		addmul_NaNboxing = 1'sb1;
-		case (falu_uop[491-:3])
+		case (falu_uop_i[491-:3])
 			OPFVF: begin
-				src1 = {4 {falu_uop[36-:32]}};
-				if (falu_uop[497-:6] == VFWMACCBF16) begin : sv2v_autoblock_1
+				src1 = {4 {falu_uop_i[36-:32]}};
+				if (falu_uop_i[497-:6] == VFWMACCBF16) begin : sv2v_autoblock_1
 					reg signed [31:0] i;
 					for (i = 0; i < 4; i = i + 1)
 						begin
 							addmul_NaNboxing[((i * 5) + 4) * 3] = {4 {&src1[31:16]}};
-							if (falu_uop[0])
-								src2[i * 32+:32] = {16'b1111111111111111, falu_uop[234 + (i * 16)+:16]};
+							if (falu_uop_i[0])
+								src2[i * 32+:32] = {16'b1111111111111111, falu_uop_i[234 + (i * 16)+:16]};
 							else
-								src2[i * 32+:32] = {16'b1111111111111111, falu_uop[170 + (i * 16)+:16]};
+								src2[i * 32+:32] = {16'b1111111111111111, falu_uop_i[170 + (i * 16)+:16]};
 						end
 				end
 			end
 			OPFVV:
-				case (falu_uop[497-:6])
+				case (falu_uop_i[497-:6])
 					VFUNARY0:
-						case (falu_uop[431-:5])
+						case (falu_uop_i[431-:5])
 							VFWCVTBF16, VFWCVTFXU, VFWCVTFX: begin : sv2v_autoblock_2
 								reg signed [31:0] i;
 								for (i = 0; i < 4; i = i + 1)
-									if (falu_uop[0])
-										src2[i * 32+:32] = {16'b1111111111111111, falu_uop[234 + (i * 16)+:16]};
+									if (falu_uop_i[0])
+										src2[i * 32+:32] = {16'b1111111111111111, falu_uop_i[234 + (i * 16)+:16]};
 									else
-										src2[i * 32+:32] = {16'b1111111111111111, falu_uop[170 + (i * 16)+:16]};
+										src2[i * 32+:32] = {16'b1111111111111111, falu_uop_i[170 + (i * 16)+:16]};
 							end
 						endcase
 					VFWMACCBF16: begin : sv2v_autoblock_3
 						reg signed [31:0] i;
 						for (i = 0; i < 4; i = i + 1)
-							if (falu_uop[0]) begin
-								src1[i * 32+:32] = {16'b1111111111111111, falu_uop[363 + (i * 16)+:16]};
-								src2[i * 32+:32] = {16'b1111111111111111, falu_uop[234 + (i * 16)+:16]};
+							if (falu_uop_i[0]) begin
+								src1[i * 32+:32] = {16'b1111111111111111, falu_uop_i[363 + (i * 16)+:16]};
+								src2[i * 32+:32] = {16'b1111111111111111, falu_uop_i[234 + (i * 16)+:16]};
 							end
 							else begin
-								src1[i * 32+:32] = {16'b1111111111111111, falu_uop[299 + (i * 16)+:16]};
-								src2[i * 32+:32] = {16'b1111111111111111, falu_uop[170 + (i * 16)+:16]};
+								src1[i * 32+:32] = {16'b1111111111111111, falu_uop_i[299 + (i * 16)+:16]};
+								src2[i * 32+:32] = {16'b1111111111111111, falu_uop_i[170 + (i * 16)+:16]};
 							end
 					end
 				endcase
@@ -209,15 +209,15 @@ module rvv_backend_falu_unit (
 	localparam VMFLT = 6'b011011;
 	localparam VMFNE = 6'b011100;
 	function automatic [3:0] sv2v_cast_4CD2E;
-		input reg [3:0] inp;
+		input reg [3:0] inp;  // 输入 inp
 		sv2v_cast_4CD2E = inp;
 	endfunction
 	function automatic [2:0] sv2v_cast_5D882;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_5D882 = inp;
 	endfunction
 	function automatic [1:0] sv2v_cast_CDB06;
-		input reg [1:0] inp;
+		input reg [1:0] inp;  // 输入 inp
 		sv2v_cast_CDB06 = inp;
 	endfunction
 	always @(*) begin
@@ -228,7 +228,7 @@ module rvv_backend_falu_unit (
 			for (i = 0; i < 4; i = i + 1)
 				op_i[32 * (i * 3)+:96] = {src3[i * 32+:32], src2[i * 32+:32], src1[i * 32+:32]};
 		end
-		rnd_mod_i = falu_uop[467-:3];
+		rnd_mod_i = falu_uop_i[467-:3];
 		op_type = sv2v_cast_4CD2E(0);
 		op_mod = 1'b0;
 		src_fmt = sv2v_cast_5D882('d0);
@@ -237,7 +237,7 @@ module rvv_backend_falu_unit (
 		int_fmt = sv2v_cast_CDB06(2);
 		case (1'b1)
 			addmul_vld:
-				case (falu_uop[497-:6])
+				case (falu_uop_i[497-:6])
 					VFADD: begin
 						op_type = sv2v_cast_4CD2E(2);
 						begin : sv2v_autoblock_5
@@ -317,7 +317,7 @@ module rvv_backend_falu_unit (
 					end
 				endcase
 			allcmp_vld:
-				case (falu_uop[497-:6])
+				case (falu_uop_i[497-:6])
 					VMFEQ: begin
 						op_type = sv2v_cast_4CD2E(8);
 						rnd_mod_i = 3'b010;
@@ -390,7 +390,7 @@ module rvv_backend_falu_unit (
 					end
 				endcase
 			cvt_vld:
-				case (falu_uop[431-:5])
+				case (falu_uop_i[431-:5])
 					VFCVT_XUFV: begin
 						op_type = sv2v_cast_4CD2E(11);
 						op_mod = 1'b1;
@@ -452,19 +452,19 @@ module rvv_backend_falu_unit (
 				endcase
 		endcase
 	end
-	assign tag_fma[35-:32] = falu_uop[533-:32];
-	assign tag_fcmp[40-:32] = falu_uop[533-:32];
-	assign tag_fcvt[39-:32] = falu_uop[533-:32];
-	assign tag_ftbl[35-:32] = falu_uop[533-:32];
-	assign tag_fma[3-:4] = falu_uop[501-:4];
-	assign tag_fcmp[8-:4] = falu_uop[501-:4];
-	assign tag_fcmp[4] = falu_uop[488-:5] == 5'd12;
-	assign tag_fcmp[3-:3] = falu_uop[2-:3];
-	assign tag_fcmp[0] = falu_uop[3];
-	assign tag_fcvt[7-:4] = falu_uop[501-:4];
+	assign tag_fma[35-:32] = falu_uop_i[533-:32];
+	assign tag_fcmp[40-:32] = falu_uop_i[533-:32];
+	assign tag_fcvt[39-:32] = falu_uop_i[533-:32];
+	assign tag_ftbl[35-:32] = falu_uop_i[533-:32];
+	assign tag_fma[3-:4] = falu_uop_i[501-:4];
+	assign tag_fcmp[8-:4] = falu_uop_i[501-:4];
+	assign tag_fcmp[4] = falu_uop_i[488-:5] == 5'd12;
+	assign tag_fcmp[3-:3] = falu_uop_i[2-:3];
+	assign tag_fcmp[0] = falu_uop_i[3];
+	assign tag_fcvt[7-:4] = falu_uop_i[501-:4];
 	assign tag_fcvt[3-:3] = vd_eew;
-	assign tag_fcvt[0] = falu_uop[0];
-	assign tag_ftbl[3-:4] = falu_uop[501-:4];
+	assign tag_fcvt[0] = falu_uop_i[0];
+	assign tag_ftbl[3-:4] = falu_uop_i[501-:4];
 	localparam [0:0] sv2v_uu_addmul_ext_mask_i_0 = 1'sb0;
 	localparam [0:0] sv2v_uu_addmul_ext_aux_i_0 = 1'sb0;
 	localparam [31:0] sv2v_uu_addmul_NumPipeRegs = 4;
@@ -475,8 +475,8 @@ module rvv_backend_falu_unit (
 		.NumPipeRegs(4),
 		.PipeConfig(2'd3)
 	) addmul(
-		.clk_i(clk),
-		.rst_ni(rst_n),
+		.clk_i(clk_i),
+		.rst_ni_i(rst_n_i),
 		.operands_i(op_i[0+:96]),
 		.is_boxed_i(addmul_NaNboxing[0+:15]),
 		.rnd_mode_i(rnd_mod_i),
@@ -489,8 +489,8 @@ module rvv_backend_falu_unit (
 		.mask_i(sv2v_uu_addmul_ext_mask_i_0),
 		.aux_i(sv2v_uu_addmul_ext_aux_i_0),
 		.in_valid_i(addmul_vld),
-		.in_ready_o(falu_uop_addmul_rdy),
-		.flush_i(trap_flush_rvv),
+		.in_ready_o(falu_uop_addmul_rdy_o),
+		.flush_i(trap_flush_rvv_i),
 		.result_o(addmul_result[0+:32]),
 		.status_o(addmul_status_o[0+:5]),
 		.extension_bit_o(),
@@ -514,8 +514,8 @@ module rvv_backend_falu_unit (
 		.NumPipeRegs(4),
 		.PipeConfig(2'd3)
 	) allcmp(
-		.clk_i(clk),
-		.rst_ni(rst_n),
+		.clk_i(clk_i),
+		.rst_ni_i(rst_n_i),
 		.operands_i({op_i[32+:32], op_i[0+:32]}),
 		.is_boxed_i(sv2v_uu_allcmp_ext_is_boxed_i_1),
 		.rnd_mode_i(rnd_mod_i),
@@ -525,8 +525,8 @@ module rvv_backend_falu_unit (
 		.mask_i(sv2v_uu_allcmp_ext_mask_i_0),
 		.aux_i(sv2v_uu_allcmp_ext_aux_i_0),
 		.in_valid_i(allcmp_vld),
-		.in_ready_o(falu_uop_cmp_rdy),
-		.flush_i(trap_flush_rvv),
+		.in_ready_o(falu_uop_cmp_rdy_o),
+		.flush_i(trap_flush_rvv_i),
 		.result_o(allcmp_unit_res[0+:32]),
 		.status_o(allcmp_status_o[0+:5]),
 		.extension_bit_o(),
@@ -555,8 +555,8 @@ module rvv_backend_falu_unit (
 		.NumPipeRegs(4),
 		.PipeConfig(2'd3)
 	) cvt(
-		.clk_i(clk),
-		.rst_ni(rst_n),
+		.clk_i(clk_i),
+		.rst_ni_i(rst_n_i),
 		.operands_i(src2[0+:32]),
 		.is_boxed_i(sv2v_uu_cvt_ext_is_boxed_i_1),
 		.rnd_mode_i(rnd_mod_i),
@@ -569,8 +569,8 @@ module rvv_backend_falu_unit (
 		.mask_i(sv2v_uu_cvt_ext_mask_i_0),
 		.aux_i(sv2v_uu_cvt_ext_aux_i_0),
 		.in_valid_i(cvt_vld),
-		.in_ready_o(falu_uop_cvt_rdy),
-		.flush_i(trap_flush_rvv),
+		.in_ready_o(falu_uop_cvt_rdy_o),
+		.flush_i(trap_flush_rvv_i),
 		.result_o(cvt_result[0+:32]),
 		.status_o(cvt_status_o[0+:5]),
 		.extension_bit_o(),
@@ -584,15 +584,15 @@ module rvv_backend_falu_unit (
 		.early_out_valid_o()
 	);
 	rvv_backend_sqrt7_rec7_70A14 tbl(
-		.clk(clk),
-		.rst_n(rst_n),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
 		.operand_i(src2[0+:32]),
-		.vs1_i(falu_uop[431-:5]),
-		.rnd_mode_i(falu_uop[467-:3]),
+		.vs1_i(falu_uop_i[431-:5]),
+		.rnd_mode_i(falu_uop_i[467-:3]),
 		.tag_i(tag_ftbl),
 		.in_valid_i(tbl_vld),
-		.in_ready_o(falu_uop_tbl_rdy),
-		.flush_i(trap_flush_rvv),
+		.in_ready_o(falu_uop_tbl_rdy_o),
+		.flush_i(trap_flush_rvv_i),
 		.result_o(tbl_result[0+:32]),
 		.tbl_status_o(tbl_status_o[0+:5]),
 		.tag_o(tbl_tag_o),
@@ -613,8 +613,8 @@ module rvv_backend_falu_unit (
 				.NumPipeRegs(4),
 				.PipeConfig(2'd3)
 			) addmul(
-				.clk_i(clk),
-				.rst_ni(rst_n),
+				.clk_i(clk_i),
+				.rst_ni_i(rst_n_i),
 				.operands_i(op_i[32 * (i * 3)+:96]),
 				.is_boxed_i(addmul_NaNboxing[3 * (i * 5)+:15]),
 				.rnd_mode_i(rnd_mod_i),
@@ -628,7 +628,7 @@ module rvv_backend_falu_unit (
 				.aux_i(sv2v_uu_addmul_ext_aux_i_0),
 				.in_valid_i(addmul_vld),
 				.in_ready_o(),
-				.flush_i(trap_flush_rvv),
+				.flush_i(trap_flush_rvv_i),
 				.result_o(addmul_result[i * 32+:32]),
 				.status_o(addmul_status_o[i * 5+:5]),
 				.extension_bit_o(),
@@ -653,8 +653,8 @@ module rvv_backend_falu_unit (
 				.NumPipeRegs(4),
 				.PipeConfig(2'd3)
 			) allcmp(
-				.clk_i(clk),
-				.rst_ni(rst_n),
+				.clk_i(clk_i),
+				.rst_ni_i(rst_n_i),
 				.operands_i({op_i[((i * 3) + 1) * 32+:32], op_i[(i * 3) * 32+:32]}),
 				.is_boxed_i(sv2v_uu_allcmp_ext_is_boxed_i_1),
 				.rnd_mode_i(rnd_mod_i),
@@ -665,7 +665,7 @@ module rvv_backend_falu_unit (
 				.aux_i(sv2v_uu_allcmp_ext_aux_i_0),
 				.in_valid_i(allcmp_vld),
 				.in_ready_o(),
-				.flush_i(trap_flush_rvv),
+				.flush_i(trap_flush_rvv_i),
 				.result_o(allcmp_unit_res[i * 32+:32]),
 				.status_o(allcmp_status_o[i * 5+:5]),
 				.extension_bit_o(),
@@ -695,8 +695,8 @@ module rvv_backend_falu_unit (
 				.NumPipeRegs(4),
 				.PipeConfig(2'd3)
 			) cvt(
-				.clk_i(clk),
-				.rst_ni(rst_n),
+				.clk_i(clk_i),
+				.rst_ni_i(rst_n_i),
 				.operands_i(src2[i * 32+:32]),
 				.is_boxed_i(sv2v_uu_cvt_ext_is_boxed_i_1),
 				.rnd_mode_i(rnd_mod_i),
@@ -710,7 +710,7 @@ module rvv_backend_falu_unit (
 				.aux_i(sv2v_uu_cvt_ext_aux_i_0),
 				.in_valid_i(cvt_vld),
 				.in_ready_o(),
-				.flush_i(trap_flush_rvv),
+				.flush_i(trap_flush_rvv_i),
 				.result_o(cvt_result[i * 32+:32]),
 				.status_o(cvt_status_o[i * 5+:5]),
 				.extension_bit_o(),
@@ -725,15 +725,15 @@ module rvv_backend_falu_unit (
 			);
 			localparam [0:0] sv2v_uu_tbl_ext_tag_i_0 = 1'sb0;
 			rvv_backend_sqrt7_rec7 tbl(
-				.clk(clk),
-				.rst_n(rst_n),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
 				.operand_i(src2[i * 32+:32]),
-				.vs1_i(falu_uop[431-:5]),
-				.rnd_mode_i(falu_uop[467-:3]),
+				.vs1_i(falu_uop_i[431-:5]),
+				.rnd_mode_i(falu_uop_i[467-:3]),
 				.tag_i(sv2v_uu_tbl_ext_tag_i_0),
 				.in_valid_i(tbl_vld),
 				.in_ready_o(),
-				.flush_i(trap_flush_rvv),
+				.flush_i(trap_flush_rvv_i),
 				.result_o(tbl_result[i * 32+:32]),
 				.tbl_status_o(tbl_status_o[i * 5+:5]),
 				.tag_o(),
@@ -742,32 +742,32 @@ module rvv_backend_falu_unit (
 			);
 		end
 	endgenerate
-	assign info_vld[0] = falu_uop_vld & (falu_uop[488-:5] == 5'd12);
-	assign info_vld[1] = falu_uop_vld & (falu_uop[488-:5] == 5'd11);
+	assign info_vld[0] = falu_uop_vld_i & (falu_uop_i[488-:5] == 5'd12);
+	assign info_vld[1] = falu_uop_vld_i & (falu_uop_i[488-:5] == 5'd11);
 	assign info_rdy[4] = allcmp_result_rdy_tmp;
-	assign cmp_info[175-:7] = falu_uop[483-:7];
-	assign cmp_info[168-:8] = falu_uop[476-:8];
-	assign cmp_info[160] = falu_uop[468];
-	assign cmp_info[159-:32] = (falu_uop[432] ? falu_uop[464-:32] : {32 {1'sb1}});
-	assign cmp_info[127-:128] = falu_uop[165-:128];
+	assign cmp_info[175-:7] = falu_uop_i[483-:7];
+	assign cmp_info[168-:8] = falu_uop_i[476-:8];
+	assign cmp_info[160] = falu_uop_i[468];
+	assign cmp_info[159-:32] = (falu_uop_i[432] ? falu_uop_i[464-:32] : {32 {1'sb1}});
+	assign cmp_info[127-:128] = falu_uop_i[165-:128];
 	generate
 		for (_gv_i_57 = 0; _gv_i_57 < 4; _gv_i_57 = _gv_i_57 + 1) begin : genblk2
 			localparam i = _gv_i_57;
 			assign info_rdy[i] = !(|info_vld[(i + 1) * 2+:2]) || info_rdy[i + 1];
 			cdffr_21D0E fcmp_vld_pipe(
-				.q(info_vld[(i + 1) * 2+:2]),
-				.clk(clk),
-				.rst_n(rst_n),
-				.c(trap_flush_rvv),
-				.e(info_rdy[i]),
-				.d(info_vld[i * 2+:2])
+				.q_o(info_vld[(i + 1) * 2+:2]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.c_i(trap_flush_rvv_i),
+				.e_i(info_rdy[i]),
+				.d_i(info_vld[i * 2+:2])
 			);
 			edff_612E3 fcmp_info_pipe(
-				.q(cmp_info[(i + 1) * 176+:176]),
-				.clk(clk),
-				.rst_n(rst_n),
-				.e(info_vld[i * 2] & info_rdy[i]),
-				.d(cmp_info[i * 176+:176])
+				.q_o(cmp_info[(i + 1) * 176+:176]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.e_i(info_vld[i * 2] & info_rdy[i]),
+				.d_i(cmp_info[i * 176+:176])
 			);
 		end
 	endgenerate
@@ -796,36 +796,36 @@ module rvv_backend_falu_unit (
 			localparam i = _gv_i_57;
 			assign cmp_en[i] = ((allcmp_result_vld_tmp & allcmp_tag_o[4]) & !allcmp_tag_o[0]) & (allcmp_tag_o[3-:3] == i);
 			cdffr_617CC fcmp_res(
-				.q(cmp_d1[i * 4+:4]),
-				.clk(clk),
-				.rst_n(rst_n),
-				.c((((allcmp_result_vld_tmp & allcmp_tag_o[4]) & allcmp_tag_o[0]) & allcmp_result_rdy_tmp) | trap_flush_rvv),
-				.e(cmp_en[i]),
-				.d(cmp[i * 4+:4])
+				.q_o(cmp_d1[i * 4+:4]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.c_i((((allcmp_result_vld_tmp & allcmp_tag_o[4]) & allcmp_tag_o[0]) & allcmp_result_rdy_tmp) | trap_flush_rvv_i),
+				.e_i(cmp_en[i]),
+				.d_i(cmp[i * 4+:4])
 			);
 			cdffr_793AE fcmp_exp(
-				.q(cmp_status_d1[5 * (i * 4)+:20]),
-				.clk(clk),
-				.rst_n(rst_n),
-				.c((((allcmp_result_vld_tmp & allcmp_tag_o[4]) & allcmp_tag_o[0]) & allcmp_result_rdy_tmp) | trap_flush_rvv),
-				.e(cmp_en[i]),
-				.d(cmp_status[5 * (i * 4)+:20])
+				.q_o(cmp_status_d1[5 * (i * 4)+:20]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.c_i((((allcmp_result_vld_tmp & allcmp_tag_o[4]) & allcmp_tag_o[0]) & allcmp_result_rdy_tmp) | trap_flush_rvv_i),
+				.e_i(cmp_en[i]),
+				.d_i(cmp_status[5 * (i * 4)+:20])
 			);
 		end
 	endgenerate
 	assign cmp_res_tmp = {96'sd0, cmp[31:28], cmp[27:0] | cmp_d1};
 	assign cmp_fexp_tmp = {480'sd0, cmp_status[140+:20], cmp_status[0+:140] | cmp_status_d1};
 	barrel_shifter #(.DATA_WIDTH(128)) u_prestart(
-		.din(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
-		.shift_amount(cmp_info[879-:7]),
-		.shift_mode(2'b00),
-		.dout(vstart_elements_tmp)
+		.din_i(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
+		.shift_amount_i(cmp_info[879-:7]),
+		.shift_mode_i(2'b00),
+		.dout_o(vstart_elements_tmp)
 	);
 	barrel_shifter #(.DATA_WIDTH(128)) u_tail(
-		.din(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
-		.shift_amount(cmp_info[871-:7]),
-		.shift_mode(2'b00),
-		.dout(tail_elements_tmp)
+		.din_i(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
+		.shift_amount_i(cmp_info[871-:7]),
+		.shift_mode_i(2'b00),
+		.dout_o(tail_elements_tmp)
 	);
 	assign vstart_elements = ~vstart_elements_tmp;
 	assign tail_elements = (cmp_info[872] ? 'b0 : tail_elements_tmp);
@@ -901,15 +901,15 @@ module rvv_backend_falu_unit (
 	localparam sv2v_uu_arb2rob_REQ_NUM = 4;
 	localparam [3:0] sv2v_uu_arb2rob_ext_reqData_0 = 1'sb0;
 	arb_round_robin #(.REQ_NUM(4)) arb2rob(
-		.clk(clk),
-		.rst_n(rst_n),
-		.req(result_vld),
-		.reqData(sv2v_uu_arb2rob_ext_reqData_0),
-		.grant(arb_rdy),
-		.grantData()
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.req_i(result_vld),
+		.reqData_i(sv2v_uu_arb2rob_ext_reqData_0),
+		.grant_o(arb_rdy),
+		.grantData_o()
 	);
-	assign result_vld = (falu_result_rdy ? {tbl_result_vld, cvt_result_vld, allcmp_result_vld, addmul_result_vld} : 'b0);
-	assign falu_result_vld = |result_vld;
+	assign result_vld = (falu_result_rdy_i ? {tbl_result_vld, cvt_result_vld, allcmp_result_vld, addmul_result_vld} : 'b0);
+	assign falu_result_vld_o = |result_vld;
 	assign addmul_result_rdy = arb_rdy[0];
 	assign allcmp_result_rdy = arb_rdy[1];
 	assign cvt_result_rdy = arb_rdy[2];
@@ -917,67 +917,67 @@ module rvv_backend_falu_unit (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		falu_result = 'b0;
+		falu_result_o = 'b0;
 		case (1'b1)
 			arb_rdy[3]: begin
-				falu_result[260-:32] = tbl_tag_o[35-:32];
-				falu_result[228-:4] = tbl_tag_o[3-:4];
-				falu_result[96] = 'b1;
-				falu_result[95-:16] = 'b0;
-				falu_result[224-:128] = tbl_result;
+				falu_result_o[260-:32] = tbl_tag_o[35-:32];
+				falu_result_o[228-:4] = tbl_tag_o[3-:4];
+				falu_result_o[96] = 'b1;
+				falu_result_o[95-:16] = 'b0;
+				falu_result_o[224-:128] = tbl_result;
 				begin : sv2v_autoblock_21
 					reg signed [31:0] i;
 					for (i = 0; i < 4; i = i + 1)
-						falu_result[0 + (5 * (4 * i))+:20] = {4 {tbl_status_o[i * 5+:5]}};
+						falu_result_o[0 + (5 * (4 * i))+:20] = {4 {tbl_status_o[i * 5+:5]}};
 				end
 			end
 			arb_rdy[2]: begin
-				falu_result[260-:32] = cvt_tag_o[39-:32];
-				falu_result[228-:4] = cvt_tag_o[7-:4];
-				falu_result[96] = 'b1;
-				falu_result[95-:16] = 'b0;
+				falu_result_o[260-:32] = cvt_tag_o[39-:32];
+				falu_result_o[228-:4] = cvt_tag_o[7-:4];
+				falu_result_o[96] = 'b1;
+				falu_result_o[95-:16] = 'b0;
 				begin : sv2v_autoblock_22
 					reg signed [31:0] i;
 					for (i = 0; i < 4; i = i + 1)
 						case (cvt_tag_o[3-:3])
 							3'd3:
 								if (cvt_tag_o[0]) begin
-									falu_result[161 + (i * 16)+:16] = cvt_result[i * 32+:16];
-									falu_result[97 + (i * 16)+:16] = 'b0;
-									falu_result[0 + (5 * (8 + (2 * i)))+:10] = {2 {cvt_status_o[i * 5+:5]}};
-									falu_result[0 + (5 * (2 * i))+:10] = 'b0;
+									falu_result_o[161 + (i * 16)+:16] = cvt_result[i * 32+:16];
+									falu_result_o[97 + (i * 16)+:16] = 'b0;
+									falu_result_o[0 + (5 * (8 + (2 * i)))+:10] = {2 {cvt_status_o[i * 5+:5]}};
+									falu_result_o[0 + (5 * (2 * i))+:10] = 'b0;
 								end
 								else begin
-									falu_result[161 + (i * 16)+:16] = 'b0;
-									falu_result[97 + (i * 16)+:16] = cvt_result[i * 32+:16];
-									falu_result[0 + (5 * (8 + (2 * i)))+:10] = 'b0;
-									falu_result[0 + (5 * (2 * i))+:10] = {2 {cvt_status_o[i * 5+:5]}};
+									falu_result_o[161 + (i * 16)+:16] = 'b0;
+									falu_result_o[97 + (i * 16)+:16] = cvt_result[i * 32+:16];
+									falu_result_o[0 + (5 * (8 + (2 * i)))+:10] = 'b0;
+									falu_result_o[0 + (5 * (2 * i))+:10] = {2 {cvt_status_o[i * 5+:5]}};
 								end
 							default: begin
-								falu_result[97 + (i * 32)+:32] = cvt_result[i * 32+:32];
-								falu_result[0 + (5 * (4 * i))+:20] = {4 {cvt_status_o[i * 5+:5]}};
+								falu_result_o[97 + (i * 32)+:32] = cvt_result[i * 32+:32];
+								falu_result_o[0 + (5 * (4 * i))+:20] = {4 {cvt_status_o[i * 5+:5]}};
 							end
 						endcase
 				end
 			end
 			arb_rdy[1]: begin
-				falu_result[260-:32] = allcmp_tag_o[40-:32];
-				falu_result[228-:4] = allcmp_tag_o[8-:4];
-				falu_result[96] = 'b1;
-				falu_result[95-:16] = 'b0;
-				falu_result[224-:128] = allcmp_result;
-				falu_result[79-:80] = allcmp_fexp;
+				falu_result_o[260-:32] = allcmp_tag_o[40-:32];
+				falu_result_o[228-:4] = allcmp_tag_o[8-:4];
+				falu_result_o[96] = 'b1;
+				falu_result_o[95-:16] = 'b0;
+				falu_result_o[224-:128] = allcmp_result;
+				falu_result_o[79-:80] = allcmp_fexp;
 			end
 			arb_rdy[0]: begin
-				falu_result[260-:32] = addmul_tag_o[35-:32];
-				falu_result[228-:4] = addmul_tag_o[3-:4];
-				falu_result[96] = 'b1;
-				falu_result[95-:16] = 'b0;
-				falu_result[224-:128] = addmul_result;
+				falu_result_o[260-:32] = addmul_tag_o[35-:32];
+				falu_result_o[228-:4] = addmul_tag_o[3-:4];
+				falu_result_o[96] = 'b1;
+				falu_result_o[95-:16] = 'b0;
+				falu_result_o[224-:128] = addmul_result;
 				begin : sv2v_autoblock_23
 					reg signed [31:0] i;
 					for (i = 0; i < 4; i = i + 1)
-						falu_result[0 + (5 * (4 * i))+:20] = {4 {addmul_status_o[i * 5+:5]}};
+						falu_result_o[0 + (5 * (4 * i))+:20] = {4 {addmul_status_o[i * 5+:5]}};
 				end
 			end
 		endcase

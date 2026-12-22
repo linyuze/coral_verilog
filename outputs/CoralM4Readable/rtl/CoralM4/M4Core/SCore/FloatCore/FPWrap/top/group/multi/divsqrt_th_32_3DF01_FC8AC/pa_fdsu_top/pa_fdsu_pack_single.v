@@ -1,44 +1,44 @@
 // CoralNPU M4 | pa_fdsu_pack_single | SV → Verilog
 module pa_fdsu_pack_single (
-	fdsu_ex4_denorm_to_tiny_frac,
-	fdsu_ex4_frac,
-	fdsu_ex4_nx,
-	fdsu_ex4_potnt_norm,
-	fdsu_ex4_result_nor,
-	fdsu_frbus_data,
-	fdsu_frbus_fflags,
-	fdsu_frbus_freg,
-	fdsu_yy_expnt_rst,
-	fdsu_yy_of,
-	fdsu_yy_of_rm_lfn,
-	fdsu_yy_potnt_of,
-	fdsu_yy_potnt_uf,
-	fdsu_yy_result_inf,
-	fdsu_yy_result_lfn,
-	fdsu_yy_result_sign,
-	fdsu_yy_rslt_denorm,
-	fdsu_yy_uf,
-	fdsu_yy_wb_freg
+	fdsu_ex4_denorm_to_tiny_frac_i,
+	fdsu_ex4_frac_i,
+	fdsu_ex4_nx_i,
+	fdsu_ex4_potnt_norm_i,
+	fdsu_ex4_result_nor_i,
+	fdsu_frbus_data_o,
+	fdsu_frbus_fflags_o,
+	fdsu_frbus_freg_o,
+	fdsu_yy_expnt_rst_i,
+	fdsu_yy_of_i,
+	fdsu_yy_of_rm_lfn_i,
+	fdsu_yy_potnt_of_i,
+	fdsu_yy_potnt_uf_i,
+	fdsu_yy_result_inf_i,
+	fdsu_yy_result_lfn_i,
+	fdsu_yy_result_sign_i,
+	fdsu_yy_rslt_denorm_i,
+	fdsu_yy_uf_i,
+	fdsu_yy_wb_freg_i
 );
-	input wire fdsu_ex4_denorm_to_tiny_frac;
-	input wire [25:0] fdsu_ex4_frac;
-	input wire fdsu_ex4_nx;
-	input wire [1:0] fdsu_ex4_potnt_norm;
-	input wire fdsu_ex4_result_nor;
-	input wire [9:0] fdsu_yy_expnt_rst;
-	input wire fdsu_yy_of;
-	input wire fdsu_yy_of_rm_lfn;
-	input wire fdsu_yy_potnt_of;
-	input wire fdsu_yy_potnt_uf;
-	input wire fdsu_yy_result_inf;
-	input wire fdsu_yy_result_lfn;
-	input wire fdsu_yy_result_sign;
-	input wire fdsu_yy_rslt_denorm;
-	input wire fdsu_yy_uf;
-	input wire [4:0] fdsu_yy_wb_freg;
-	output wire [31:0] fdsu_frbus_data;
-	output wire [4:0] fdsu_frbus_fflags;
-	output wire [4:0] fdsu_frbus_freg;
+	input wire fdsu_ex4_denorm_to_tiny_frac_i;  // 输入 fdsu ex to tiny frac
+	input wire [25:0] fdsu_ex4_frac_i;  // 输入 fdsu ex frac
+	input wire fdsu_ex4_nx_i;  // 输入 fdsu ex nx
+	input wire [1:0] fdsu_ex4_potnt_norm_i;  // 输入 fdsu ex potnt norm
+	input wire fdsu_ex4_result_nor_i;  // 输入 fdsu ex nor
+	input wire [9:0] fdsu_yy_expnt_rst_i;  // 输入 fdsu yy expnt 复位
+	input wire fdsu_yy_of_i;  // 输入 fdsu yy of
+	input wire fdsu_yy_of_rm_lfn_i;  // 输入 fdsu yy of rm lfn
+	input wire fdsu_yy_potnt_of_i;  // 输入 fdsu yy potnt of
+	input wire fdsu_yy_potnt_uf_i;  // 输入 fdsu yy potnt uf
+	input wire fdsu_yy_result_inf_i;  // 输入 fdsu yy inf
+	input wire fdsu_yy_result_lfn_i;  // 输入 fdsu yy lfn
+	input wire fdsu_yy_result_sign_i;  // 输入 fdsu yy 符号
+	input wire fdsu_yy_rslt_denorm_i;  // 输入 fdsu yy rslt
+	input wire fdsu_yy_uf_i;  // 输入 fdsu yy uf
+	input wire [4:0] fdsu_yy_wb_freg_i;  // 输入 fdsu yy wb 浮点寄存器堆
+	output wire [31:0] fdsu_frbus_data_o;  // 输出 fdsu frbus 数据
+	output wire [4:0] fdsu_frbus_fflags_o;  // 输出 fdsu frbus
+	output wire [4:0] fdsu_frbus_freg_o;  // 输出 fdsu frbus 浮点寄存器堆
 	reg [22:0] ex4_frac_23;
 	reg [31:0] ex4_result;
 	reg [22:0] ex4_single_denorm_frac;
@@ -72,19 +72,19 @@ module pa_fdsu_pack_single (
 	wire fdsu_ex4_result_sign;
 	wire fdsu_ex4_rslt_denorm;
 	wire fdsu_ex4_uf;
-	assign fdsu_ex4_result_sign = fdsu_yy_result_sign;
-	assign fdsu_ex4_of_rst_lfn = fdsu_yy_of_rm_lfn;
-	assign fdsu_ex4_result_inf = fdsu_yy_result_inf;
-	assign fdsu_ex4_result_lfn = fdsu_yy_result_lfn;
-	assign fdsu_ex4_of = fdsu_yy_of;
-	assign fdsu_ex4_uf = fdsu_yy_uf;
-	assign fdsu_ex4_potnt_of = fdsu_yy_potnt_of;
-	assign fdsu_ex4_potnt_uf = fdsu_yy_potnt_uf;
+	assign fdsu_ex4_result_sign = fdsu_yy_result_sign_i;
+	assign fdsu_ex4_of_rst_lfn = fdsu_yy_of_rm_lfn_i;
+	assign fdsu_ex4_result_inf = fdsu_yy_result_inf_i;
+	assign fdsu_ex4_result_lfn = fdsu_yy_result_lfn_i;
+	assign fdsu_ex4_of = fdsu_yy_of_i;
+	assign fdsu_ex4_uf = fdsu_yy_uf_i;
+	assign fdsu_ex4_potnt_of = fdsu_yy_potnt_of_i;
+	assign fdsu_ex4_potnt_uf = fdsu_yy_potnt_uf_i;
 	assign fdsu_ex4_nv = 1'b0;
 	assign fdsu_ex4_dz = 1'b0;
-	assign fdsu_ex4_expnt_rst[9:0] = fdsu_yy_expnt_rst[9:0];
-	assign fdsu_ex4_rslt_denorm = fdsu_yy_rslt_denorm;
-	assign ex4_frac[25:0] = fdsu_ex4_frac[25:0];
+	assign fdsu_ex4_expnt_rst[9:0] = fdsu_yy_expnt_rst_i[9:0];
+	assign fdsu_ex4_rslt_denorm = fdsu_yy_rslt_denorm_i;
+	assign ex4_frac[25:0] = fdsu_ex4_frac_i[25:0];
 	always @(ex4_frac[25:24])
 		casez (ex4_frac[25:24])
 			2'b00: expnt_add_op1[9:0] = 10'h1ff;
@@ -93,7 +93,7 @@ module pa_fdsu_pack_single (
 			default: expnt_add_op1[9:0] = 10'b0000000000;
 		endcase
 	assign ex4_expnt_rst[9:0] = fdsu_ex4_expnt_rst[9:0] + expnt_add_op1[9:0];
-	always @(fdsu_ex4_expnt_rst[9:0] or fdsu_ex4_denorm_to_tiny_frac or ex4_frac[25:1])
+	always @(fdsu_ex4_expnt_rst[9:0] or fdsu_ex4_denorm_to_tiny_frac_i or ex4_frac[25:1])
 		case (fdsu_ex4_expnt_rst[9:0])
 			10'h001: ex4_single_denorm_frac[22:0] = {ex4_frac[23:1]};
 			10'h000: ex4_single_denorm_frac[22:0] = {ex4_frac[24:2]};
@@ -119,12 +119,12 @@ module pa_fdsu_pack_single (
 			10'h3ec: ex4_single_denorm_frac[22:0] = {19'b0000000000000000000, ex4_frac[25:22]};
 			10'h3eb: ex4_single_denorm_frac[22:0] = {20'b00000000000000000000, ex4_frac[25:23]};
 			10'h3ea: ex4_single_denorm_frac[22:0] = {21'b000000000000000000000, ex4_frac[25:24]};
-			default: ex4_single_denorm_frac[22:0] = (fdsu_ex4_denorm_to_tiny_frac ? 23'b00000000000000000000001 : 23'b00000000000000000000000);
+			default: ex4_single_denorm_frac[22:0] = (fdsu_ex4_denorm_to_tiny_frac_i ? 23'b00000000000000000000001 : 23'b00000000000000000000000);
 		endcase
-	assign ex4_denorm_potnt_norm = (fdsu_ex4_potnt_norm[1] && ex4_frac[24]) || (fdsu_ex4_potnt_norm[0] && ex4_frac[25]);
+	assign ex4_denorm_potnt_norm = (fdsu_ex4_potnt_norm_i[1] && ex4_frac[24]) || (fdsu_ex4_potnt_norm_i[0] && ex4_frac[25]);
 	assign ex4_rslt_denorm = fdsu_ex4_rslt_denorm && !ex4_denorm_potnt_norm;
 	assign ex4_denorm_result[31:0] = {fdsu_ex4_result_sign, 8'h00, ex4_single_denorm_frac[22:0]};
-	assign ex4_rst_nor = fdsu_ex4_result_nor;
+	assign ex4_rst_nor = fdsu_ex4_result_nor_i;
 	assign ex4_of_plus = (fdsu_ex4_potnt_of && |ex4_frac[25:24]) && ex4_rst_nor;
 	assign ex4_uf_plus = (fdsu_ex4_potnt_uf && ~|ex4_frac[25:24]) && ex4_rst_nor;
 	assign ex4_result_lfn = (ex4_of_plus && fdsu_ex4_of_rst_lfn) || fdsu_ex4_result_lfn;
@@ -139,8 +139,8 @@ module pa_fdsu_pack_single (
 			default: ex4_frac_23[22:0] = 23'b00000000000000000000000;
 		endcase
 	assign ex4_rst_norm[31:0] = {fdsu_ex4_result_sign, ex4_expnt_rst[7:0], ex4_frac_23[22:0]};
-	assign ex4_cor_uf = ((fdsu_ex4_uf || ex4_denorm_potnt_norm) || ex4_uf_plus) && fdsu_ex4_nx;
-	assign ex4_cor_nx = (fdsu_ex4_nx || fdsu_ex4_of) || ex4_of_plus;
+	assign ex4_cor_uf = ((fdsu_ex4_uf || ex4_denorm_potnt_norm) || ex4_uf_plus) && fdsu_ex4_nx_i;
+	assign ex4_cor_nx = (fdsu_ex4_nx_i || fdsu_ex4_of) || ex4_of_plus;
 	assign ex4_expt[4:0] = {fdsu_ex4_nv, fdsu_ex4_dz, fdsu_ex4_of | ex4_of_plus, ex4_cor_uf, ex4_cor_nx};
 	assign ex4_final_rst_norm = (!ex4_result_inf && !ex4_result_lfn) && !ex4_rslt_denorm;
 	always @(ex4_denorm_result[31:0] or ex4_result_lfn or ex4_result_inf or ex4_final_rst_norm or ex4_rst_norm[31:0] or ex4_rst_lfn[31:0] or ex4_rst_inf[31:0] or ex4_rslt_denorm)
@@ -151,7 +151,7 @@ module pa_fdsu_pack_single (
 			4'b0001: ex4_result[31:0] = ex4_rst_norm[31:0];
 			default: ex4_result[31:0] = 32'b00000000000000000000000000000000;
 		endcase
-	assign fdsu_frbus_freg[4:0] = fdsu_yy_wb_freg[4:0];
-	assign fdsu_frbus_data[31:0] = ex4_result[31:0];
-	assign fdsu_frbus_fflags[4:0] = ex4_expt[4:0];
+	assign fdsu_frbus_freg_o[4:0] = fdsu_yy_wb_freg_i[4:0];
+	assign fdsu_frbus_data_o[31:0] = ex4_result[31:0];
+	assign fdsu_frbus_fflags_o[4:0] = ex4_expt[4:0];
 endmodule

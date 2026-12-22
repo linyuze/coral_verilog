@@ -3,8 +3,8 @@
 // 直接子实例  Aligner_A2951 ×1
 // CoralNPU M4 | RvvFrontEnd_B8E96 | SV → Verilog
 module RvvFrontEnd_B8E96 (
-	clk,
-	rstn,
+	clk_i,
+	rstn_i,
 	vstart_i,
 	vstart_valid_i,
 	vxrm_i,
@@ -28,8 +28,8 @@ module RvvFrontEnd_B8E96 (
 	queue_capacity_o,
 	trap_valid_o,
 	trap_data_o,
-	config_state_valid,
-	config_state,
+	config_state_valid_o,
+	config_state_o,
 	vme_mtype_valid_o,
 	vme_mtype_data_o,
 	vme_mtype_tag_o
@@ -38,36 +38,36 @@ module RvvFrontEnd_B8E96 (
 	parameter N = 4;
 	parameter CAPACITYBITS = $clog2((2 * N) + 1);
 	parameter REDUCE_LMUL = 1;
-	input clk;
-	input rstn;
-	input wire [6:0] vstart_i;
-	input wire vstart_valid_i;
-	input wire [1:0] vxrm_i;
-	input wire [0:0] vxsat_i;
-	input wire [2:0] frm_i;
-	input wire flush_i;
-	input wire lsu_vl_update_valid_i;
-	input wire [7:0] lsu_vl_update_data_i;
-	input wire [N - 1:0] inst_valid_i;
-	input wire [(N * 63) - 1:0] inst_data_i;
-	output wire [N - 1:0] inst_ready_o;
-	input wire [(2 * N) - 1:0] reg_read_valid_i;
-	input wire [((2 * N) * 32) - 1:0] reg_read_data_i;
-	input wire [(N * 32) - 1:0] freg_read_data_i;
-	output reg [N - 1:0] reg_write_valid_o;
-	output reg [(N * 5) - 1:0] reg_write_addr_o;
-	output reg [(N * 32) - 1:0] reg_write_data_o;
-	output wire [N - 1:0] cmd_valid_o;
-	output wire [(N * 148) - 1:0] cmd_data_o;
-	input wire [CAPACITYBITS - 1:0] queue_capacity_i;
-	output wire [CAPACITYBITS - 1:0] queue_capacity_o;
-	output wire trap_valid_o;
-	output wire [62:0] trap_data_o;
-	output wire config_state_valid;
-	output wire [52:0] config_state;
-	output reg [N - 1:0] vme_mtype_valid_o;
-	output reg [(N * 32) - 1:0] vme_mtype_data_o;
-	output reg [(N * 4) - 1:0] vme_mtype_tag_o;
+	input clk_i;  // 输入 时钟
+	input rstn_i;  // 输入 复位
+	input wire [6:0] vstart_i;  // 输入 vstart
+	input wire vstart_valid_i;  // 输入 有效
+	input wire [1:0] vxrm_i;  // 输入 vxrm
+	input wire [0:0] vxsat_i;  // 输入 vxsat
+	input wire [2:0] frm_i;  // 输入 frm
+	input wire flush_i;  // 输入 冲刷
+	input wire lsu_vl_update_valid_i;  // 输入 访存单元 vl 有效
+	input wire [7:0] lsu_vl_update_data_i;  // 输入 访存单元 vl 数据
+	input wire [N - 1:0] inst_valid_i;  // 输入 指令 有效
+	input wire [(N * 63) - 1:0] inst_data_i;  // 输入 指令 数据
+	output wire [N - 1:0] inst_ready_o;  // 输出 指令 就绪
+	input wire [(2 * N) - 1:0] reg_read_valid_i;  // 输入 reg 读 有效
+	input wire [((2 * N) * 32) - 1:0] reg_read_data_i;  // 输入 reg 读 数据
+	input wire [(N * 32) - 1:0] freg_read_data_i;  // 输入 浮点寄存器堆 读 数据
+	output reg [N - 1:0] reg_write_valid_o;  // 输出 reg 写 有效
+	output reg [(N * 5) - 1:0] reg_write_addr_o;  // 输出 reg 写 地址
+	output reg [(N * 32) - 1:0] reg_write_data_o;  // 输出 reg 写 数据
+	output wire [N - 1:0] cmd_valid_o;  // 输出 cmd 有效
+	output wire [(N * 148) - 1:0] cmd_data_o;  // 输出 cmd 数据
+	input wire [CAPACITYBITS - 1:0] queue_capacity_i;  // 输入 队列
+	output wire [CAPACITYBITS - 1:0] queue_capacity_o;  // 输出 队列
+	output wire trap_valid_o;  // 输出 陷阱 有效
+	output wire [62:0] trap_data_o;  // 输出 陷阱 数据
+	output wire config_state_valid_o;  // 输出 配置 state 有效
+	output wire [52:0] config_state_o;  // 输出 配置 state
+	output reg [N - 1:0] vme_mtype_valid_o;  // 输出 矩阵单元 mtype 有效
+	output reg [(N * 32) - 1:0] vme_mtype_data_o;  // 输出 矩阵单元 mtype 数据
+	output reg [(N * 4) - 1:0] vme_mtype_tag_o;  // 输出 矩阵单元 mtype 标签
 	localparam COUNTBITS = $clog2(N + 1);
 	wire vill;
 	reg [52:0] config_state_q;
@@ -85,12 +85,12 @@ module RvvFrontEnd_B8E96 (
 				config_state_reduction = config_state_reduction & !valid_inst_q[i];
 		end
 	end
-	assign config_state_valid = config_state_reduction;
-	assign config_state = config_state_q;
+	assign config_state_valid_o = config_state_reduction;
+	assign config_state_o = config_state_q;
 	reg [CAPACITYBITS - 1:0] queue_capacity;
 	assign queue_capacity_o = queue_capacity;
 	function automatic [CAPACITYBITS - 1:0] sv2v_cast_1BDC1;
-		input reg [CAPACITYBITS - 1:0] inp;
+		input reg [CAPACITYBITS - 1:0] inp;  // 输入 inp
 		sv2v_cast_1BDC1 = inp;
 	endfunction
 	always @(*) begin
@@ -108,7 +108,7 @@ module RvvFrontEnd_B8E96 (
 	reg inst_accepted [N - 1:0];
 	reg [COUNTBITS - 1:0] valid_inst_count_d;
 	function automatic [COUNTBITS - 1:0] sv2v_cast_D8083;
-		input reg [COUNTBITS - 1:0] inp;
+		input reg [COUNTBITS - 1:0] inp;  // 输入 inp
 		sv2v_cast_D8083 = inp;
 	endfunction
 	always @(*) begin
@@ -124,8 +124,8 @@ module RvvFrontEnd_B8E96 (
 				end
 		end
 	end
-	always @(posedge clk or negedge rstn)
-		if (!rstn) begin
+	always @(posedge clk_i or negedge rstn_i)
+		if (!rstn_i) begin
 			begin : sv2v_autoblock_3
 				reg signed [31:0] i;
 				for (i = 0; i < N; i = i + 1)
@@ -149,7 +149,7 @@ module RvvFrontEnd_B8E96 (
 			end
 			valid_inst_count_q <= valid_inst_count_d;
 		end
-	always @(posedge clk) begin : sv2v_autoblock_6
+	always @(posedge clk_i) begin : sv2v_autoblock_6
 		reg signed [31:0] i;
 		for (i = 0; i < N; i = i + 1)
 			inst_q[i] <= (inst_accepted[i] ? inst_data_i[i * 63+:63] : inst_q[i]);
@@ -166,9 +166,9 @@ module RvvFrontEnd_B8E96 (
 	reg is_msettn [N - 1:0];
 	reg is_msettype [N - 1:0];
 	function automatic [2:0] compute_reduced_lmul;
-		input reg [2:0] sew;
-		input reg [7:0] vl;
-		input reg [2:0] default_lmul;
+		input reg [2:0] sew;  // 输入 sew
+		input reg [7:0] vl;  // 输入 vl
+		input reg [2:0] default_lmul;  // 输入 lmul
 		reg [7:0] vl_m1;
 		begin
 			compute_reduced_lmul = default_lmul;
@@ -218,7 +218,7 @@ module RvvFrontEnd_B8E96 (
 		end
 	endfunction
 	function automatic [2:0] sv2v_cast_3;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_3 = inp;
 	endfunction
 	always @(*) begin
@@ -512,8 +512,8 @@ module RvvFrontEnd_B8E96 (
 	reg [(N * 63) - 1:0] unaligned_trap_data;
 	reg [N - 1:0] is_whole_reg;
 	reg [52:0] next_config_state;
-	always @(posedge clk or negedge rstn)
-		if (!rstn) begin
+	always @(posedge clk_i or negedge rstn_i)
+		if (!rstn_i) begin
 			config_state_q[52] <= 1;
 			config_state_q[51-:8] <= 0;
 			config_state_q[43-:7] <= 0;
@@ -542,52 +542,52 @@ module RvvFrontEnd_B8E96 (
 				config_state_q[43-:7] <= vstart_i;
 		end
 	function automatic [1:0] rvv_emul_shift;
-		input reg signed [4:0] emul_log2;
+		input reg signed [4:0] emul_log2;  // 输入 emul log
 		rvv_emul_shift = (emul_log2 <= 5'sd0 ? 2'd0 : (emul_log2 >= 5'sd3 ? 2'd3 : emul_log2[1:0]));
 	endfunction
 	function automatic [2:0] rvv_align_mask;
-		input reg [1:0] shift;
+		input reg [1:0] shift;  // 输入 shift
 		rvv_align_mask = (4'd1 << shift) - 4'd1;
 	endfunction
 	function automatic rvv_reg_aligned;
-		input reg [4:0] reg_idx;
-		input reg [1:0] shift;
+		input reg [4:0] reg_idx;  // 输入 reg 索引
+		input reg [1:0] shift;  // 输入 shift
 		rvv_reg_aligned = (reg_idx[2:0] & rvv_align_mask(shift)) == 3'd0;
 	endfunction
 	function automatic rvv_same_group;
-		input reg [4:0] reg_a;
-		input reg [4:0] reg_b;
-		input reg [1:0] shift;
+		input reg [4:0] reg_a;  // 输入 reg a
+		input reg [4:0] reg_b;  // 输入 reg b
+		input reg [1:0] shift;  // 输入 shift
 		rvv_same_group = ((reg_a ^ reg_b) & ~{2'b00, rvv_align_mask(shift)}) == 5'd0;
 	endfunction
 	function automatic rvv_no_group_overlap;
-		input reg [4:0] reg_a;
-		input reg [1:0] shift_a;
-		input reg [4:0] reg_b;
-		input reg [1:0] shift_b;
+		input reg [4:0] reg_a;  // 输入 reg a
+		input reg [1:0] shift_a;  // 输入 shift a
+		input reg [4:0] reg_b;  // 输入 reg b
+		input reg [1:0] shift_b;  // 输入 shift b
 		rvv_no_group_overlap = !rvv_same_group(reg_a, reg_b, (shift_a > shift_b ? shift_a : shift_b));
 	endfunction
 	function automatic rvv_narrow_overlap_ok;
-		input reg [4:0] vd;
-		input reg [4:0] src;
-		input reg [1:0] shift_src;
+		input reg [4:0] vd;  // 输入 vd
+		input reg [4:0] src;  // 输入 源
+		input reg [1:0] shift_src;  // 输入 shift 源
 		rvv_narrow_overlap_ok = !rvv_same_group(vd, src, shift_src) || rvv_reg_aligned(vd, shift_src);
 	endfunction
 	function automatic rvv_widen_2to1_overlap_ok;
-		input reg [4:0] vd;
-		input reg [1:0] shift_vd;
-		input reg [4:0] src;
-		input reg signed [4:0] emul_src_log2;
+		input reg [4:0] vd;  // 输入 vd
+		input reg [1:0] shift_vd;  // 输入 shift vd
+		input reg [4:0] src;  // 输入 源
+		input reg signed [4:0] emul_src_log2;  // 输入 emul 源 log
 		rvv_widen_2to1_overlap_ok = !rvv_same_group(vd, src, shift_vd) || ((emul_src_log2 >= 5'sd0) && ((src[2:0] & rvv_align_mask(shift_vd)) == (3'd1 << (shift_vd - 2'd1))));
 	endfunction
 	function automatic rvv_widen_4to1_overlap_ok;
-		input reg [4:0] vd;
-		input reg [1:0] shift_vd;
-		input reg [4:0] src;
+		input reg [4:0] vd;  // 输入 vd
+		input reg [1:0] shift_vd;  // 输入 shift vd
+		input reg [4:0] src;  // 输入 源
 		rvv_widen_4to1_overlap_ok = (!rvv_same_group(vd, src, shift_vd) || ((shift_vd == 2'd2) && (src[1:0] == 2'd3))) || ((shift_vd == 2'd3) && (src[2:0] == 3'd6));
 	endfunction
 	function automatic rvv_emul_valid;
-		input reg signed [4:0] emul_log2;
+		input reg signed [4:0] emul_log2;  // 输入 emul log
 		rvv_emul_valid = (emul_log2 >= -5'sd2) && (emul_log2 <= 5'sd3);
 	endfunction
 	localparam OPFVF = 3'b101;
@@ -598,9 +598,9 @@ module RvvFrontEnd_B8E96 (
 	localparam OPMVV = 3'b010;
 	localparam OPMVX = 3'b110;
 	function automatic rvv_alu_is_legal_dynamic;
-		input reg [24:0] bits;
-		input reg [52:0] arch_state;
-		input reg [6:0] vstart;
+		input reg [24:0] bits;  // 输入 位域
+		input reg [52:0] arch_state;  // 输入 arch state
+		input reg [6:0] vstart;  // 输入 vstart
 											reg eew_mt_16;
 											reg eew_mt_32;
 
@@ -1003,10 +1003,10 @@ module RvvFrontEnd_B8E96 (
 		end
 	end
 	Aligner_A2951 #(.N(N)) cmd_aligner(
-		.valid_in(unaligned_cmd_valid),
-		.data_in(unaligned_cmd_data),
-		.valid_out(cmd_valid_o),
-		.data_out(cmd_data_o)
+		.valid_in_i(unaligned_cmd_valid),
+		.data_in_i(unaligned_cmd_data),
+		.valid_out_o(cmd_valid_o),
+		.data_out_o(cmd_data_o)
 	);
 	// 同拍多条指令异常时，最低编号的指令最早。高编号先赋值，低编号覆盖。
     // 默认异常码为 2。每个组合出口都有默认值，无需为循环退出保留状态。

@@ -3,130 +3,130 @@
 // 5 行 × 1 列。每行一个主机路由器，每列一个存储体仲裁器。
 // 沿 h0_bank0_a 看请求，沿 h0_bank0_d 反向看应答。
 module TlulLocalXbar_1 (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // tl_h_0_a
-  output wire            io_tl_h_0_a_ready,
-  input  wire            io_tl_h_0_a_valid,
-  input  wire [2:0]      io_tl_h_0_a_bits_opcode,
-  input  wire [3:0]      io_tl_h_0_a_bits_size,
-  input  wire [5:0]      io_tl_h_0_a_bits_source,
-  input  wire [31:0]     io_tl_h_0_a_bits_address,
-  input  wire [15:0]     io_tl_h_0_a_bits_mask,
-  input  wire [127:0]    io_tl_h_0_a_bits_data,
+  output wire            io_tl_h_0_a_ready_o,  // 输出 tl h a 就绪
+  input  wire            io_tl_h_0_a_valid_i,  // 输入 tl h a 有效
+  input  wire [2:0]      io_tl_h_0_a_bits_opcode_i,  // 输入 tl h a 位域 操作码
+  input  wire [3:0]      io_tl_h_0_a_bits_size_i,  // 输入 tl h a 位域 长度
+  input  wire [5:0]      io_tl_h_0_a_bits_source_i,  // 输入 tl h a 位域 源
+  input  wire [31:0]     io_tl_h_0_a_bits_address_i,  // 输入 tl h a 位域 地址
+  input  wire [15:0]     io_tl_h_0_a_bits_mask_i,  // 输入 tl h a 位域 掩码
+  input  wire [127:0]    io_tl_h_0_a_bits_data_i,  // 输入 tl h a 位域 数据
 
   // tl_h_0_d
-  input  wire            io_tl_h_0_d_ready,
-  output wire            io_tl_h_0_d_valid,
-  output wire [2:0]      io_tl_h_0_d_bits_opcode,
-  output wire [2:0]      io_tl_h_0_d_bits_param,
-  output wire [3:0]      io_tl_h_0_d_bits_size,
-  output wire [5:0]      io_tl_h_0_d_bits_source,
-  output wire            io_tl_h_0_d_bits_sink,
-  output wire [127:0]    io_tl_h_0_d_bits_data,
-  output wire            io_tl_h_0_d_bits_error,
+  input  wire            io_tl_h_0_d_ready_i,  // 输入 tl h d 就绪
+  output wire            io_tl_h_0_d_valid_o,  // 输出 tl h d 有效
+  output wire [2:0]      io_tl_h_0_d_bits_opcode_o,  // 输出 tl h d 位域 操作码
+  output wire [2:0]      io_tl_h_0_d_bits_param_o,  // 输出 tl h d 位域 param
+  output wire [3:0]      io_tl_h_0_d_bits_size_o,  // 输出 tl h d 位域 长度
+  output wire [5:0]      io_tl_h_0_d_bits_source_o,  // 输出 tl h d 位域 源
+  output wire            io_tl_h_0_d_bits_sink_o,  // 输出 tl h d 位域 sink
+  output wire [127:0]    io_tl_h_0_d_bits_data_o,  // 输出 tl h d 位域 数据
+  output wire            io_tl_h_0_d_bits_error_o,  // 输出 tl h d 位域 错误
 
   // tl_h_1_a
-  output wire            io_tl_h_1_a_ready,
-  input  wire            io_tl_h_1_a_valid,
-  input  wire [2:0]      io_tl_h_1_a_bits_opcode,
-  input  wire [3:0]      io_tl_h_1_a_bits_size,
-  input  wire [5:0]      io_tl_h_1_a_bits_source,
-  input  wire [31:0]     io_tl_h_1_a_bits_address,
-  input  wire [15:0]     io_tl_h_1_a_bits_mask,
-  input  wire [127:0]    io_tl_h_1_a_bits_data,
+  output wire            io_tl_h_1_a_ready_o,  // 输出 tl h a 就绪
+  input  wire            io_tl_h_1_a_valid_i,  // 输入 tl h a 有效
+  input  wire [2:0]      io_tl_h_1_a_bits_opcode_i,  // 输入 tl h a 位域 操作码
+  input  wire [3:0]      io_tl_h_1_a_bits_size_i,  // 输入 tl h a 位域 长度
+  input  wire [5:0]      io_tl_h_1_a_bits_source_i,  // 输入 tl h a 位域 源
+  input  wire [31:0]     io_tl_h_1_a_bits_address_i,  // 输入 tl h a 位域 地址
+  input  wire [15:0]     io_tl_h_1_a_bits_mask_i,  // 输入 tl h a 位域 掩码
+  input  wire [127:0]    io_tl_h_1_a_bits_data_i,  // 输入 tl h a 位域 数据
 
   // tl_h_1_d
-  input  wire            io_tl_h_1_d_ready,
-  output wire            io_tl_h_1_d_valid,
-  output wire [2:0]      io_tl_h_1_d_bits_opcode,
-  output wire [2:0]      io_tl_h_1_d_bits_param,
-  output wire [3:0]      io_tl_h_1_d_bits_size,
-  output wire [5:0]      io_tl_h_1_d_bits_source,
-  output wire            io_tl_h_1_d_bits_sink,
-  output wire [127:0]    io_tl_h_1_d_bits_data,
-  output wire            io_tl_h_1_d_bits_error,
+  input  wire            io_tl_h_1_d_ready_i,  // 输入 tl h d 就绪
+  output wire            io_tl_h_1_d_valid_o,  // 输出 tl h d 有效
+  output wire [2:0]      io_tl_h_1_d_bits_opcode_o,  // 输出 tl h d 位域 操作码
+  output wire [2:0]      io_tl_h_1_d_bits_param_o,  // 输出 tl h d 位域 param
+  output wire [3:0]      io_tl_h_1_d_bits_size_o,  // 输出 tl h d 位域 长度
+  output wire [5:0]      io_tl_h_1_d_bits_source_o,  // 输出 tl h d 位域 源
+  output wire            io_tl_h_1_d_bits_sink_o,  // 输出 tl h d 位域 sink
+  output wire [127:0]    io_tl_h_1_d_bits_data_o,  // 输出 tl h d 位域 数据
+  output wire            io_tl_h_1_d_bits_error_o,  // 输出 tl h d 位域 错误
 
   // tl_h_2_a
-  output wire            io_tl_h_2_a_ready,
-  input  wire            io_tl_h_2_a_valid,
-  input  wire [5:0]      io_tl_h_2_a_bits_source,
-  input  wire [31:0]     io_tl_h_2_a_bits_address,
+  output wire            io_tl_h_2_a_ready_o,  // 输出 tl h a 就绪
+  input  wire            io_tl_h_2_a_valid_i,  // 输入 tl h a 有效
+  input  wire [5:0]      io_tl_h_2_a_bits_source_i,  // 输入 tl h a 位域 源
+  input  wire [31:0]     io_tl_h_2_a_bits_address_i,  // 输入 tl h a 位域 地址
 
   // tl_h_2_d
-  input  wire            io_tl_h_2_d_ready,
-  output wire            io_tl_h_2_d_valid,
-  output wire [2:0]      io_tl_h_2_d_bits_opcode,
-  output wire [2:0]      io_tl_h_2_d_bits_param,
-  output wire [3:0]      io_tl_h_2_d_bits_size,
-  output wire [5:0]      io_tl_h_2_d_bits_source,
-  output wire            io_tl_h_2_d_bits_sink,
-  output wire [127:0]    io_tl_h_2_d_bits_data,
-  output wire            io_tl_h_2_d_bits_error,
+  input  wire            io_tl_h_2_d_ready_i,  // 输入 tl h d 就绪
+  output wire            io_tl_h_2_d_valid_o,  // 输出 tl h d 有效
+  output wire [2:0]      io_tl_h_2_d_bits_opcode_o,  // 输出 tl h d 位域 操作码
+  output wire [2:0]      io_tl_h_2_d_bits_param_o,  // 输出 tl h d 位域 param
+  output wire [3:0]      io_tl_h_2_d_bits_size_o,  // 输出 tl h d 位域 长度
+  output wire [5:0]      io_tl_h_2_d_bits_source_o,  // 输出 tl h d 位域 源
+  output wire            io_tl_h_2_d_bits_sink_o,  // 输出 tl h d 位域 sink
+  output wire [127:0]    io_tl_h_2_d_bits_data_o,  // 输出 tl h d 位域 数据
+  output wire            io_tl_h_2_d_bits_error_o,  // 输出 tl h d 位域 错误
 
   // tl_h_3_a
-  output wire            io_tl_h_3_a_ready,
-  input  wire            io_tl_h_3_a_valid,
-  input  wire [2:0]      io_tl_h_3_a_bits_opcode,
-  input  wire [3:0]      io_tl_h_3_a_bits_size,
-  input  wire [5:0]      io_tl_h_3_a_bits_source,
-  input  wire [31:0]     io_tl_h_3_a_bits_address,
-  input  wire [15:0]     io_tl_h_3_a_bits_mask,
-  input  wire [127:0]    io_tl_h_3_a_bits_data,
+  output wire            io_tl_h_3_a_ready_o,  // 输出 tl h a 就绪
+  input  wire            io_tl_h_3_a_valid_i,  // 输入 tl h a 有效
+  input  wire [2:0]      io_tl_h_3_a_bits_opcode_i,  // 输入 tl h a 位域 操作码
+  input  wire [3:0]      io_tl_h_3_a_bits_size_i,  // 输入 tl h a 位域 长度
+  input  wire [5:0]      io_tl_h_3_a_bits_source_i,  // 输入 tl h a 位域 源
+  input  wire [31:0]     io_tl_h_3_a_bits_address_i,  // 输入 tl h a 位域 地址
+  input  wire [15:0]     io_tl_h_3_a_bits_mask_i,  // 输入 tl h a 位域 掩码
+  input  wire [127:0]    io_tl_h_3_a_bits_data_i,  // 输入 tl h a 位域 数据
 
   // tl_h_3_d
-  input  wire            io_tl_h_3_d_ready,
-  output wire            io_tl_h_3_d_valid,
-  output wire [2:0]      io_tl_h_3_d_bits_opcode,
-  output wire [2:0]      io_tl_h_3_d_bits_param,
-  output wire [3:0]      io_tl_h_3_d_bits_size,
-  output wire [5:0]      io_tl_h_3_d_bits_source,
-  output wire            io_tl_h_3_d_bits_sink,
-  output wire [127:0]    io_tl_h_3_d_bits_data,
-  output wire            io_tl_h_3_d_bits_error,
+  input  wire            io_tl_h_3_d_ready_i,  // 输入 tl h d 就绪
+  output wire            io_tl_h_3_d_valid_o,  // 输出 tl h d 有效
+  output wire [2:0]      io_tl_h_3_d_bits_opcode_o,  // 输出 tl h d 位域 操作码
+  output wire [2:0]      io_tl_h_3_d_bits_param_o,  // 输出 tl h d 位域 param
+  output wire [3:0]      io_tl_h_3_d_bits_size_o,  // 输出 tl h d 位域 长度
+  output wire [5:0]      io_tl_h_3_d_bits_source_o,  // 输出 tl h d 位域 源
+  output wire            io_tl_h_3_d_bits_sink_o,  // 输出 tl h d 位域 sink
+  output wire [127:0]    io_tl_h_3_d_bits_data_o,  // 输出 tl h d 位域 数据
+  output wire            io_tl_h_3_d_bits_error_o,  // 输出 tl h d 位域 错误
 
   // tl_h_4_a
-  output wire            io_tl_h_4_a_ready,
-  input  wire            io_tl_h_4_a_valid,
-  input  wire [2:0]      io_tl_h_4_a_bits_opcode,
-  input  wire [3:0]      io_tl_h_4_a_bits_size,
-  input  wire [5:0]      io_tl_h_4_a_bits_source,
-  input  wire [31:0]     io_tl_h_4_a_bits_address,
-  input  wire [15:0]     io_tl_h_4_a_bits_mask,
-  input  wire [127:0]    io_tl_h_4_a_bits_data,
+  output wire            io_tl_h_4_a_ready_o,  // 输出 tl h a 就绪
+  input  wire            io_tl_h_4_a_valid_i,  // 输入 tl h a 有效
+  input  wire [2:0]      io_tl_h_4_a_bits_opcode_i,  // 输入 tl h a 位域 操作码
+  input  wire [3:0]      io_tl_h_4_a_bits_size_i,  // 输入 tl h a 位域 长度
+  input  wire [5:0]      io_tl_h_4_a_bits_source_i,  // 输入 tl h a 位域 源
+  input  wire [31:0]     io_tl_h_4_a_bits_address_i,  // 输入 tl h a 位域 地址
+  input  wire [15:0]     io_tl_h_4_a_bits_mask_i,  // 输入 tl h a 位域 掩码
+  input  wire [127:0]    io_tl_h_4_a_bits_data_i,  // 输入 tl h a 位域 数据
 
   // tl_h_4_d
-  input  wire            io_tl_h_4_d_ready,
-  output wire            io_tl_h_4_d_valid,
-  output wire [2:0]      io_tl_h_4_d_bits_opcode,
-  output wire [2:0]      io_tl_h_4_d_bits_param,
-  output wire [3:0]      io_tl_h_4_d_bits_size,
-  output wire [5:0]      io_tl_h_4_d_bits_source,
-  output wire            io_tl_h_4_d_bits_sink,
-  output wire [127:0]    io_tl_h_4_d_bits_data,
-  output wire            io_tl_h_4_d_bits_error,
+  input  wire            io_tl_h_4_d_ready_i,  // 输入 tl h d 就绪
+  output wire            io_tl_h_4_d_valid_o,  // 输出 tl h d 有效
+  output wire [2:0]      io_tl_h_4_d_bits_opcode_o,  // 输出 tl h d 位域 操作码
+  output wire [2:0]      io_tl_h_4_d_bits_param_o,  // 输出 tl h d 位域 param
+  output wire [3:0]      io_tl_h_4_d_bits_size_o,  // 输出 tl h d 位域 长度
+  output wire [5:0]      io_tl_h_4_d_bits_source_o,  // 输出 tl h d 位域 源
+  output wire            io_tl_h_4_d_bits_sink_o,  // 输出 tl h d 位域 sink
+  output wire [127:0]    io_tl_h_4_d_bits_data_o,  // 输出 tl h d 位域 数据
+  output wire            io_tl_h_4_d_bits_error_o,  // 输出 tl h d 位域 错误
 
   // tl_d_0_a
-  input  wire            io_tl_d_0_a_ready,
-  output wire            io_tl_d_0_a_valid,
-  output wire [2:0]      io_tl_d_0_a_bits_opcode,
-  output wire [3:0]      io_tl_d_0_a_bits_size,
-  output wire [8:0]      io_tl_d_0_a_bits_source,
-  output wire [31:0]     io_tl_d_0_a_bits_address,
-  output wire [15:0]     io_tl_d_0_a_bits_mask,
-  output wire [127:0]    io_tl_d_0_a_bits_data,
+  input  wire            io_tl_d_0_a_ready_i,  // 输入 tl d a 就绪
+  output wire            io_tl_d_0_a_valid_o,  // 输出 tl d a 有效
+  output wire [2:0]      io_tl_d_0_a_bits_opcode_o,  // 输出 tl d a 位域 操作码
+  output wire [3:0]      io_tl_d_0_a_bits_size_o,  // 输出 tl d a 位域 长度
+  output wire [8:0]      io_tl_d_0_a_bits_source_o,  // 输出 tl d a 位域 源
+  output wire [31:0]     io_tl_d_0_a_bits_address_o,  // 输出 tl d a 位域 地址
+  output wire [15:0]     io_tl_d_0_a_bits_mask_o,  // 输出 tl d a 位域 掩码
+  output wire [127:0]    io_tl_d_0_a_bits_data_o,  // 输出 tl d a 位域 数据
 
   // tl_d_0_d
-  output wire            io_tl_d_0_d_ready,
-  input  wire            io_tl_d_0_d_valid,
-  input  wire [2:0]      io_tl_d_0_d_bits_opcode,
-  input  wire [2:0]      io_tl_d_0_d_bits_param,
-  input  wire [3:0]      io_tl_d_0_d_bits_size,
-  input  wire [8:0]      io_tl_d_0_d_bits_source,
-  input  wire            io_tl_d_0_d_bits_sink,
-  input  wire [127:0]    io_tl_d_0_d_bits_data,
-  input  wire            io_tl_d_0_d_bits_error
+  output wire            io_tl_d_0_d_ready_o,  // 输出 tl d d 就绪
+  input  wire            io_tl_d_0_d_valid_i,  // 输入 tl d d 有效
+  input  wire [2:0]      io_tl_d_0_d_bits_opcode_i,  // 输入 tl d d 位域 操作码
+  input  wire [2:0]      io_tl_d_0_d_bits_param_i,  // 输入 tl d d 位域 param
+  input  wire [3:0]      io_tl_d_0_d_bits_size_i,  // 输入 tl d d 位域 长度
+  input  wire [8:0]      io_tl_d_0_d_bits_source_i,  // 输入 tl d d 位域 源
+  input  wire            io_tl_d_0_d_bits_sink_i,  // 输入 tl d d 位域 sink
+  input  wire [127:0]    io_tl_d_0_d_bits_data_i,  // 输入 tl d d 位域 数据
+  input  wire            io_tl_d_0_d_bits_error_i  // 输入 tl d d 位域 错误
 );
 
   // 主机 0 对应的一行。a 表示请求，d 表示应答。
@@ -222,309 +222,309 @@ module TlulLocalXbar_1 (
 
   // 行 0 · 地址译码
   TlulRouter_4 routers_0 (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_tl_h_a_ready            (io_tl_h_0_a_ready),
-    .io_tl_h_a_valid            (io_tl_h_0_a_valid),
-    .io_tl_h_a_bits_opcode      (io_tl_h_0_a_bits_opcode),
-    .io_tl_h_a_bits_size        (io_tl_h_0_a_bits_size),
-    .io_tl_h_a_bits_source      (io_tl_h_0_a_bits_source),
-    .io_tl_h_a_bits_address     (io_tl_h_0_a_bits_address),
-    .io_tl_h_a_bits_mask        (io_tl_h_0_a_bits_mask),
-    .io_tl_h_a_bits_data        (io_tl_h_0_a_bits_data),
-    .io_tl_h_d_ready            (io_tl_h_0_d_ready),
-    .io_tl_h_d_valid            (io_tl_h_0_d_valid),
-    .io_tl_h_d_bits_opcode      (io_tl_h_0_d_bits_opcode),
-    .io_tl_h_d_bits_param       (io_tl_h_0_d_bits_param),
-    .io_tl_h_d_bits_size        (io_tl_h_0_d_bits_size),
-    .io_tl_h_d_bits_source      (io_tl_h_0_d_bits_source),
-    .io_tl_h_d_bits_sink        (io_tl_h_0_d_bits_sink),
-    .io_tl_h_d_bits_data        (io_tl_h_0_d_bits_data),
-    .io_tl_h_d_bits_error       (io_tl_h_0_d_bits_error),
-    .io_tl_d_0_a_ready          (h0_bank0_a_ready),
-    .io_tl_d_0_a_valid          (h0_bank0_a_valid),
-    .io_tl_d_0_a_bits_opcode    (h0_bank0_a_bits_opcode),
-    .io_tl_d_0_a_bits_size      (h0_bank0_a_bits_size),
-    .io_tl_d_0_a_bits_source    (h0_bank0_a_bits_source),
-    .io_tl_d_0_a_bits_address   (h0_bank0_a_bits_address),
-    .io_tl_d_0_a_bits_mask      (h0_bank0_a_bits_mask),
-    .io_tl_d_0_a_bits_data      (h0_bank0_a_bits_data),
-    .io_tl_d_0_d_ready          (h0_bank0_d_ready),
-    .io_tl_d_0_d_valid          (h0_bank0_d_valid),
-    .io_tl_d_0_d_bits_opcode    (h0_bank0_d_bits_opcode),
-    .io_tl_d_0_d_bits_param     (h0_bank0_d_bits_param),
-    .io_tl_d_0_d_bits_size      (h0_bank0_d_bits_size),
-    .io_tl_d_0_d_bits_source    (h0_bank0_d_bits_source),
-    .io_tl_d_0_d_bits_sink      (h0_bank0_d_bits_sink),
-    .io_tl_d_0_d_bits_data      (h0_bank0_d_bits_data),
-    .io_tl_d_0_d_bits_error     (h0_bank0_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_tl_h_a_ready_o            (io_tl_h_0_a_ready_o),
+    .io_tl_h_a_valid_i            (io_tl_h_0_a_valid_i),
+    .io_tl_h_a_bits_opcode_i      (io_tl_h_0_a_bits_opcode_i),
+    .io_tl_h_a_bits_size_i        (io_tl_h_0_a_bits_size_i),
+    .io_tl_h_a_bits_source_i      (io_tl_h_0_a_bits_source_i),
+    .io_tl_h_a_bits_address_i     (io_tl_h_0_a_bits_address_i),
+    .io_tl_h_a_bits_mask_i        (io_tl_h_0_a_bits_mask_i),
+    .io_tl_h_a_bits_data_i        (io_tl_h_0_a_bits_data_i),
+    .io_tl_h_d_ready_i            (io_tl_h_0_d_ready_i),
+    .io_tl_h_d_valid_o            (io_tl_h_0_d_valid_o),
+    .io_tl_h_d_bits_opcode_o      (io_tl_h_0_d_bits_opcode_o),
+    .io_tl_h_d_bits_param_o       (io_tl_h_0_d_bits_param_o),
+    .io_tl_h_d_bits_size_o        (io_tl_h_0_d_bits_size_o),
+    .io_tl_h_d_bits_source_o      (io_tl_h_0_d_bits_source_o),
+    .io_tl_h_d_bits_sink_o        (io_tl_h_0_d_bits_sink_o),
+    .io_tl_h_d_bits_data_o        (io_tl_h_0_d_bits_data_o),
+    .io_tl_h_d_bits_error_o       (io_tl_h_0_d_bits_error_o),
+    .io_tl_d_0_a_ready_i          (h0_bank0_a_ready),
+    .io_tl_d_0_a_valid_o          (h0_bank0_a_valid),
+    .io_tl_d_0_a_bits_opcode_o    (h0_bank0_a_bits_opcode),
+    .io_tl_d_0_a_bits_size_o      (h0_bank0_a_bits_size),
+    .io_tl_d_0_a_bits_source_o    (h0_bank0_a_bits_source),
+    .io_tl_d_0_a_bits_address_o   (h0_bank0_a_bits_address),
+    .io_tl_d_0_a_bits_mask_o      (h0_bank0_a_bits_mask),
+    .io_tl_d_0_a_bits_data_o      (h0_bank0_a_bits_data),
+    .io_tl_d_0_d_ready_o          (h0_bank0_d_ready),
+    .io_tl_d_0_d_valid_i          (h0_bank0_d_valid),
+    .io_tl_d_0_d_bits_opcode_i    (h0_bank0_d_bits_opcode),
+    .io_tl_d_0_d_bits_param_i     (h0_bank0_d_bits_param),
+    .io_tl_d_0_d_bits_size_i      (h0_bank0_d_bits_size),
+    .io_tl_d_0_d_bits_source_i    (h0_bank0_d_bits_source),
+    .io_tl_d_0_d_bits_sink_i      (h0_bank0_d_bits_sink),
+    .io_tl_d_0_d_bits_data_i      (h0_bank0_d_bits_data),
+    .io_tl_d_0_d_bits_error_i     (h0_bank0_d_bits_error)
   );
 
   // 行 1 · 地址译码
   TlulRouter_4 routers_1 (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_tl_h_a_ready            (io_tl_h_1_a_ready),
-    .io_tl_h_a_valid            (io_tl_h_1_a_valid),
-    .io_tl_h_a_bits_opcode      (io_tl_h_1_a_bits_opcode),
-    .io_tl_h_a_bits_size        (io_tl_h_1_a_bits_size),
-    .io_tl_h_a_bits_source      (io_tl_h_1_a_bits_source),
-    .io_tl_h_a_bits_address     (io_tl_h_1_a_bits_address),
-    .io_tl_h_a_bits_mask        (io_tl_h_1_a_bits_mask),
-    .io_tl_h_a_bits_data        (io_tl_h_1_a_bits_data),
-    .io_tl_h_d_ready            (io_tl_h_1_d_ready),
-    .io_tl_h_d_valid            (io_tl_h_1_d_valid),
-    .io_tl_h_d_bits_opcode      (io_tl_h_1_d_bits_opcode),
-    .io_tl_h_d_bits_param       (io_tl_h_1_d_bits_param),
-    .io_tl_h_d_bits_size        (io_tl_h_1_d_bits_size),
-    .io_tl_h_d_bits_source      (io_tl_h_1_d_bits_source),
-    .io_tl_h_d_bits_sink        (io_tl_h_1_d_bits_sink),
-    .io_tl_h_d_bits_data        (io_tl_h_1_d_bits_data),
-    .io_tl_h_d_bits_error       (io_tl_h_1_d_bits_error),
-    .io_tl_d_0_a_ready          (h1_bank0_a_ready),
-    .io_tl_d_0_a_valid          (h1_bank0_a_valid),
-    .io_tl_d_0_a_bits_opcode    (h1_bank0_a_bits_opcode),
-    .io_tl_d_0_a_bits_size      (h1_bank0_a_bits_size),
-    .io_tl_d_0_a_bits_source    (h1_bank0_a_bits_source),
-    .io_tl_d_0_a_bits_address   (h1_bank0_a_bits_address),
-    .io_tl_d_0_a_bits_mask      (h1_bank0_a_bits_mask),
-    .io_tl_d_0_a_bits_data      (h1_bank0_a_bits_data),
-    .io_tl_d_0_d_ready          (h1_bank0_d_ready),
-    .io_tl_d_0_d_valid          (h1_bank0_d_valid),
-    .io_tl_d_0_d_bits_opcode    (h1_bank0_d_bits_opcode),
-    .io_tl_d_0_d_bits_param     (h1_bank0_d_bits_param),
-    .io_tl_d_0_d_bits_size      (h1_bank0_d_bits_size),
-    .io_tl_d_0_d_bits_source    (h1_bank0_d_bits_source),
-    .io_tl_d_0_d_bits_sink      (h1_bank0_d_bits_sink),
-    .io_tl_d_0_d_bits_data      (h1_bank0_d_bits_data),
-    .io_tl_d_0_d_bits_error     (h1_bank0_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_tl_h_a_ready_o            (io_tl_h_1_a_ready_o),
+    .io_tl_h_a_valid_i            (io_tl_h_1_a_valid_i),
+    .io_tl_h_a_bits_opcode_i      (io_tl_h_1_a_bits_opcode_i),
+    .io_tl_h_a_bits_size_i        (io_tl_h_1_a_bits_size_i),
+    .io_tl_h_a_bits_source_i      (io_tl_h_1_a_bits_source_i),
+    .io_tl_h_a_bits_address_i     (io_tl_h_1_a_bits_address_i),
+    .io_tl_h_a_bits_mask_i        (io_tl_h_1_a_bits_mask_i),
+    .io_tl_h_a_bits_data_i        (io_tl_h_1_a_bits_data_i),
+    .io_tl_h_d_ready_i            (io_tl_h_1_d_ready_i),
+    .io_tl_h_d_valid_o            (io_tl_h_1_d_valid_o),
+    .io_tl_h_d_bits_opcode_o      (io_tl_h_1_d_bits_opcode_o),
+    .io_tl_h_d_bits_param_o       (io_tl_h_1_d_bits_param_o),
+    .io_tl_h_d_bits_size_o        (io_tl_h_1_d_bits_size_o),
+    .io_tl_h_d_bits_source_o      (io_tl_h_1_d_bits_source_o),
+    .io_tl_h_d_bits_sink_o        (io_tl_h_1_d_bits_sink_o),
+    .io_tl_h_d_bits_data_o        (io_tl_h_1_d_bits_data_o),
+    .io_tl_h_d_bits_error_o       (io_tl_h_1_d_bits_error_o),
+    .io_tl_d_0_a_ready_i          (h1_bank0_a_ready),
+    .io_tl_d_0_a_valid_o          (h1_bank0_a_valid),
+    .io_tl_d_0_a_bits_opcode_o    (h1_bank0_a_bits_opcode),
+    .io_tl_d_0_a_bits_size_o      (h1_bank0_a_bits_size),
+    .io_tl_d_0_a_bits_source_o    (h1_bank0_a_bits_source),
+    .io_tl_d_0_a_bits_address_o   (h1_bank0_a_bits_address),
+    .io_tl_d_0_a_bits_mask_o      (h1_bank0_a_bits_mask),
+    .io_tl_d_0_a_bits_data_o      (h1_bank0_a_bits_data),
+    .io_tl_d_0_d_ready_o          (h1_bank0_d_ready),
+    .io_tl_d_0_d_valid_i          (h1_bank0_d_valid),
+    .io_tl_d_0_d_bits_opcode_i    (h1_bank0_d_bits_opcode),
+    .io_tl_d_0_d_bits_param_i     (h1_bank0_d_bits_param),
+    .io_tl_d_0_d_bits_size_i      (h1_bank0_d_bits_size),
+    .io_tl_d_0_d_bits_source_i    (h1_bank0_d_bits_source),
+    .io_tl_d_0_d_bits_sink_i      (h1_bank0_d_bits_sink),
+    .io_tl_d_0_d_bits_data_i      (h1_bank0_d_bits_data),
+    .io_tl_d_0_d_bits_error_i     (h1_bank0_d_bits_error)
   );
 
   // 行 2 · 取指固定读取整行 16 字节
   TlulRouter_4 routers_2 (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_tl_h_a_ready            (io_tl_h_2_a_ready),
-    .io_tl_h_a_valid            (io_tl_h_2_a_valid),
-    .io_tl_h_a_bits_opcode      (3'd4),
-    .io_tl_h_a_bits_size        (4'd4),
-    .io_tl_h_a_bits_source      (io_tl_h_2_a_bits_source),
-    .io_tl_h_a_bits_address     (io_tl_h_2_a_bits_address),
-    .io_tl_h_a_bits_mask        (16'hffff),
-    .io_tl_h_a_bits_data        (128'd0),
-    .io_tl_h_d_ready            (io_tl_h_2_d_ready),
-    .io_tl_h_d_valid            (io_tl_h_2_d_valid),
-    .io_tl_h_d_bits_opcode      (io_tl_h_2_d_bits_opcode),
-    .io_tl_h_d_bits_param       (io_tl_h_2_d_bits_param),
-    .io_tl_h_d_bits_size        (io_tl_h_2_d_bits_size),
-    .io_tl_h_d_bits_source      (io_tl_h_2_d_bits_source),
-    .io_tl_h_d_bits_sink        (io_tl_h_2_d_bits_sink),
-    .io_tl_h_d_bits_data        (io_tl_h_2_d_bits_data),
-    .io_tl_h_d_bits_error       (io_tl_h_2_d_bits_error),
-    .io_tl_d_0_a_ready          (h2_bank0_a_ready),
-    .io_tl_d_0_a_valid          (h2_bank0_a_valid),
-    .io_tl_d_0_a_bits_opcode    (h2_bank0_a_bits_opcode),
-    .io_tl_d_0_a_bits_size      (h2_bank0_a_bits_size),
-    .io_tl_d_0_a_bits_source    (h2_bank0_a_bits_source),
-    .io_tl_d_0_a_bits_address   (h2_bank0_a_bits_address),
-    .io_tl_d_0_a_bits_mask      (h2_bank0_a_bits_mask),
-    .io_tl_d_0_a_bits_data      (h2_bank0_a_bits_data),
-    .io_tl_d_0_d_ready          (h2_bank0_d_ready),
-    .io_tl_d_0_d_valid          (h2_bank0_d_valid),
-    .io_tl_d_0_d_bits_opcode    (h2_bank0_d_bits_opcode),
-    .io_tl_d_0_d_bits_param     (h2_bank0_d_bits_param),
-    .io_tl_d_0_d_bits_size      (h2_bank0_d_bits_size),
-    .io_tl_d_0_d_bits_source    (h2_bank0_d_bits_source),
-    .io_tl_d_0_d_bits_sink      (h2_bank0_d_bits_sink),
-    .io_tl_d_0_d_bits_data      (h2_bank0_d_bits_data),
-    .io_tl_d_0_d_bits_error     (h2_bank0_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_tl_h_a_ready_o            (io_tl_h_2_a_ready_o),
+    .io_tl_h_a_valid_i            (io_tl_h_2_a_valid_i),
+    .io_tl_h_a_bits_opcode_i      (3'd4),
+    .io_tl_h_a_bits_size_i        (4'd4),
+    .io_tl_h_a_bits_source_i      (io_tl_h_2_a_bits_source_i),
+    .io_tl_h_a_bits_address_i     (io_tl_h_2_a_bits_address_i),
+    .io_tl_h_a_bits_mask_i        (16'hffff),
+    .io_tl_h_a_bits_data_i        (128'd0),
+    .io_tl_h_d_ready_i            (io_tl_h_2_d_ready_i),
+    .io_tl_h_d_valid_o            (io_tl_h_2_d_valid_o),
+    .io_tl_h_d_bits_opcode_o      (io_tl_h_2_d_bits_opcode_o),
+    .io_tl_h_d_bits_param_o       (io_tl_h_2_d_bits_param_o),
+    .io_tl_h_d_bits_size_o        (io_tl_h_2_d_bits_size_o),
+    .io_tl_h_d_bits_source_o      (io_tl_h_2_d_bits_source_o),
+    .io_tl_h_d_bits_sink_o        (io_tl_h_2_d_bits_sink_o),
+    .io_tl_h_d_bits_data_o        (io_tl_h_2_d_bits_data_o),
+    .io_tl_h_d_bits_error_o       (io_tl_h_2_d_bits_error_o),
+    .io_tl_d_0_a_ready_i          (h2_bank0_a_ready),
+    .io_tl_d_0_a_valid_o          (h2_bank0_a_valid),
+    .io_tl_d_0_a_bits_opcode_o    (h2_bank0_a_bits_opcode),
+    .io_tl_d_0_a_bits_size_o      (h2_bank0_a_bits_size),
+    .io_tl_d_0_a_bits_source_o    (h2_bank0_a_bits_source),
+    .io_tl_d_0_a_bits_address_o   (h2_bank0_a_bits_address),
+    .io_tl_d_0_a_bits_mask_o      (h2_bank0_a_bits_mask),
+    .io_tl_d_0_a_bits_data_o      (h2_bank0_a_bits_data),
+    .io_tl_d_0_d_ready_o          (h2_bank0_d_ready),
+    .io_tl_d_0_d_valid_i          (h2_bank0_d_valid),
+    .io_tl_d_0_d_bits_opcode_i    (h2_bank0_d_bits_opcode),
+    .io_tl_d_0_d_bits_param_i     (h2_bank0_d_bits_param),
+    .io_tl_d_0_d_bits_size_i      (h2_bank0_d_bits_size),
+    .io_tl_d_0_d_bits_source_i    (h2_bank0_d_bits_source),
+    .io_tl_d_0_d_bits_sink_i      (h2_bank0_d_bits_sink),
+    .io_tl_d_0_d_bits_data_i      (h2_bank0_d_bits_data),
+    .io_tl_d_0_d_bits_error_i     (h2_bank0_d_bits_error)
   );
 
   // 行 3 · 地址译码
   TlulRouter_4 routers_3 (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_tl_h_a_ready            (io_tl_h_3_a_ready),
-    .io_tl_h_a_valid            (io_tl_h_3_a_valid),
-    .io_tl_h_a_bits_opcode      (io_tl_h_3_a_bits_opcode),
-    .io_tl_h_a_bits_size        (io_tl_h_3_a_bits_size),
-    .io_tl_h_a_bits_source      (io_tl_h_3_a_bits_source),
-    .io_tl_h_a_bits_address     (io_tl_h_3_a_bits_address),
-    .io_tl_h_a_bits_mask        (io_tl_h_3_a_bits_mask),
-    .io_tl_h_a_bits_data        (io_tl_h_3_a_bits_data),
-    .io_tl_h_d_ready            (io_tl_h_3_d_ready),
-    .io_tl_h_d_valid            (io_tl_h_3_d_valid),
-    .io_tl_h_d_bits_opcode      (io_tl_h_3_d_bits_opcode),
-    .io_tl_h_d_bits_param       (io_tl_h_3_d_bits_param),
-    .io_tl_h_d_bits_size        (io_tl_h_3_d_bits_size),
-    .io_tl_h_d_bits_source      (io_tl_h_3_d_bits_source),
-    .io_tl_h_d_bits_sink        (io_tl_h_3_d_bits_sink),
-    .io_tl_h_d_bits_data        (io_tl_h_3_d_bits_data),
-    .io_tl_h_d_bits_error       (io_tl_h_3_d_bits_error),
-    .io_tl_d_0_a_ready          (h3_bank0_a_ready),
-    .io_tl_d_0_a_valid          (h3_bank0_a_valid),
-    .io_tl_d_0_a_bits_opcode    (h3_bank0_a_bits_opcode),
-    .io_tl_d_0_a_bits_size      (h3_bank0_a_bits_size),
-    .io_tl_d_0_a_bits_source    (h3_bank0_a_bits_source),
-    .io_tl_d_0_a_bits_address   (h3_bank0_a_bits_address),
-    .io_tl_d_0_a_bits_mask      (h3_bank0_a_bits_mask),
-    .io_tl_d_0_a_bits_data      (h3_bank0_a_bits_data),
-    .io_tl_d_0_d_ready          (h3_bank0_d_ready),
-    .io_tl_d_0_d_valid          (h3_bank0_d_valid),
-    .io_tl_d_0_d_bits_opcode    (h3_bank0_d_bits_opcode),
-    .io_tl_d_0_d_bits_param     (h3_bank0_d_bits_param),
-    .io_tl_d_0_d_bits_size      (h3_bank0_d_bits_size),
-    .io_tl_d_0_d_bits_source    (h3_bank0_d_bits_source),
-    .io_tl_d_0_d_bits_sink      (h3_bank0_d_bits_sink),
-    .io_tl_d_0_d_bits_data      (h3_bank0_d_bits_data),
-    .io_tl_d_0_d_bits_error     (h3_bank0_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_tl_h_a_ready_o            (io_tl_h_3_a_ready_o),
+    .io_tl_h_a_valid_i            (io_tl_h_3_a_valid_i),
+    .io_tl_h_a_bits_opcode_i      (io_tl_h_3_a_bits_opcode_i),
+    .io_tl_h_a_bits_size_i        (io_tl_h_3_a_bits_size_i),
+    .io_tl_h_a_bits_source_i      (io_tl_h_3_a_bits_source_i),
+    .io_tl_h_a_bits_address_i     (io_tl_h_3_a_bits_address_i),
+    .io_tl_h_a_bits_mask_i        (io_tl_h_3_a_bits_mask_i),
+    .io_tl_h_a_bits_data_i        (io_tl_h_3_a_bits_data_i),
+    .io_tl_h_d_ready_i            (io_tl_h_3_d_ready_i),
+    .io_tl_h_d_valid_o            (io_tl_h_3_d_valid_o),
+    .io_tl_h_d_bits_opcode_o      (io_tl_h_3_d_bits_opcode_o),
+    .io_tl_h_d_bits_param_o       (io_tl_h_3_d_bits_param_o),
+    .io_tl_h_d_bits_size_o        (io_tl_h_3_d_bits_size_o),
+    .io_tl_h_d_bits_source_o      (io_tl_h_3_d_bits_source_o),
+    .io_tl_h_d_bits_sink_o        (io_tl_h_3_d_bits_sink_o),
+    .io_tl_h_d_bits_data_o        (io_tl_h_3_d_bits_data_o),
+    .io_tl_h_d_bits_error_o       (io_tl_h_3_d_bits_error_o),
+    .io_tl_d_0_a_ready_i          (h3_bank0_a_ready),
+    .io_tl_d_0_a_valid_o          (h3_bank0_a_valid),
+    .io_tl_d_0_a_bits_opcode_o    (h3_bank0_a_bits_opcode),
+    .io_tl_d_0_a_bits_size_o      (h3_bank0_a_bits_size),
+    .io_tl_d_0_a_bits_source_o    (h3_bank0_a_bits_source),
+    .io_tl_d_0_a_bits_address_o   (h3_bank0_a_bits_address),
+    .io_tl_d_0_a_bits_mask_o      (h3_bank0_a_bits_mask),
+    .io_tl_d_0_a_bits_data_o      (h3_bank0_a_bits_data),
+    .io_tl_d_0_d_ready_o          (h3_bank0_d_ready),
+    .io_tl_d_0_d_valid_i          (h3_bank0_d_valid),
+    .io_tl_d_0_d_bits_opcode_i    (h3_bank0_d_bits_opcode),
+    .io_tl_d_0_d_bits_param_i     (h3_bank0_d_bits_param),
+    .io_tl_d_0_d_bits_size_i      (h3_bank0_d_bits_size),
+    .io_tl_d_0_d_bits_source_i    (h3_bank0_d_bits_source),
+    .io_tl_d_0_d_bits_sink_i      (h3_bank0_d_bits_sink),
+    .io_tl_d_0_d_bits_data_i      (h3_bank0_d_bits_data),
+    .io_tl_d_0_d_bits_error_i     (h3_bank0_d_bits_error)
   );
 
   // 行 4 · 地址译码
   TlulRouter_4 routers_4 (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_tl_h_a_ready            (io_tl_h_4_a_ready),
-    .io_tl_h_a_valid            (io_tl_h_4_a_valid),
-    .io_tl_h_a_bits_opcode      (io_tl_h_4_a_bits_opcode),
-    .io_tl_h_a_bits_size        (io_tl_h_4_a_bits_size),
-    .io_tl_h_a_bits_source      (io_tl_h_4_a_bits_source),
-    .io_tl_h_a_bits_address     (io_tl_h_4_a_bits_address),
-    .io_tl_h_a_bits_mask        (io_tl_h_4_a_bits_mask),
-    .io_tl_h_a_bits_data        (io_tl_h_4_a_bits_data),
-    .io_tl_h_d_ready            (io_tl_h_4_d_ready),
-    .io_tl_h_d_valid            (io_tl_h_4_d_valid),
-    .io_tl_h_d_bits_opcode      (io_tl_h_4_d_bits_opcode),
-    .io_tl_h_d_bits_param       (io_tl_h_4_d_bits_param),
-    .io_tl_h_d_bits_size        (io_tl_h_4_d_bits_size),
-    .io_tl_h_d_bits_source      (io_tl_h_4_d_bits_source),
-    .io_tl_h_d_bits_sink        (io_tl_h_4_d_bits_sink),
-    .io_tl_h_d_bits_data        (io_tl_h_4_d_bits_data),
-    .io_tl_h_d_bits_error       (io_tl_h_4_d_bits_error),
-    .io_tl_d_0_a_ready          (h4_bank0_a_ready),
-    .io_tl_d_0_a_valid          (h4_bank0_a_valid),
-    .io_tl_d_0_a_bits_opcode    (h4_bank0_a_bits_opcode),
-    .io_tl_d_0_a_bits_size      (h4_bank0_a_bits_size),
-    .io_tl_d_0_a_bits_source    (h4_bank0_a_bits_source),
-    .io_tl_d_0_a_bits_address   (h4_bank0_a_bits_address),
-    .io_tl_d_0_a_bits_mask      (h4_bank0_a_bits_mask),
-    .io_tl_d_0_a_bits_data      (h4_bank0_a_bits_data),
-    .io_tl_d_0_d_ready          (h4_bank0_d_ready),
-    .io_tl_d_0_d_valid          (h4_bank0_d_valid),
-    .io_tl_d_0_d_bits_opcode    (h4_bank0_d_bits_opcode),
-    .io_tl_d_0_d_bits_param     (h4_bank0_d_bits_param),
-    .io_tl_d_0_d_bits_size      (h4_bank0_d_bits_size),
-    .io_tl_d_0_d_bits_source    (h4_bank0_d_bits_source),
-    .io_tl_d_0_d_bits_sink      (h4_bank0_d_bits_sink),
-    .io_tl_d_0_d_bits_data      (h4_bank0_d_bits_data),
-    .io_tl_d_0_d_bits_error     (h4_bank0_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_tl_h_a_ready_o            (io_tl_h_4_a_ready_o),
+    .io_tl_h_a_valid_i            (io_tl_h_4_a_valid_i),
+    .io_tl_h_a_bits_opcode_i      (io_tl_h_4_a_bits_opcode_i),
+    .io_tl_h_a_bits_size_i        (io_tl_h_4_a_bits_size_i),
+    .io_tl_h_a_bits_source_i      (io_tl_h_4_a_bits_source_i),
+    .io_tl_h_a_bits_address_i     (io_tl_h_4_a_bits_address_i),
+    .io_tl_h_a_bits_mask_i        (io_tl_h_4_a_bits_mask_i),
+    .io_tl_h_a_bits_data_i        (io_tl_h_4_a_bits_data_i),
+    .io_tl_h_d_ready_i            (io_tl_h_4_d_ready_i),
+    .io_tl_h_d_valid_o            (io_tl_h_4_d_valid_o),
+    .io_tl_h_d_bits_opcode_o      (io_tl_h_4_d_bits_opcode_o),
+    .io_tl_h_d_bits_param_o       (io_tl_h_4_d_bits_param_o),
+    .io_tl_h_d_bits_size_o        (io_tl_h_4_d_bits_size_o),
+    .io_tl_h_d_bits_source_o      (io_tl_h_4_d_bits_source_o),
+    .io_tl_h_d_bits_sink_o        (io_tl_h_4_d_bits_sink_o),
+    .io_tl_h_d_bits_data_o        (io_tl_h_4_d_bits_data_o),
+    .io_tl_h_d_bits_error_o       (io_tl_h_4_d_bits_error_o),
+    .io_tl_d_0_a_ready_i          (h4_bank0_a_ready),
+    .io_tl_d_0_a_valid_o          (h4_bank0_a_valid),
+    .io_tl_d_0_a_bits_opcode_o    (h4_bank0_a_bits_opcode),
+    .io_tl_d_0_a_bits_size_o      (h4_bank0_a_bits_size),
+    .io_tl_d_0_a_bits_source_o    (h4_bank0_a_bits_source),
+    .io_tl_d_0_a_bits_address_o   (h4_bank0_a_bits_address),
+    .io_tl_d_0_a_bits_mask_o      (h4_bank0_a_bits_mask),
+    .io_tl_d_0_a_bits_data_o      (h4_bank0_a_bits_data),
+    .io_tl_d_0_d_ready_o          (h4_bank0_d_ready),
+    .io_tl_d_0_d_valid_i          (h4_bank0_d_valid),
+    .io_tl_d_0_d_bits_opcode_i    (h4_bank0_d_bits_opcode),
+    .io_tl_d_0_d_bits_param_i     (h4_bank0_d_bits_param),
+    .io_tl_d_0_d_bits_size_i      (h4_bank0_d_bits_size),
+    .io_tl_d_0_d_bits_source_i    (h4_bank0_d_bits_source),
+    .io_tl_d_0_d_bits_sink_i      (h4_bank0_d_bits_sink),
+    .io_tl_d_0_d_bits_data_i      (h4_bank0_d_bits_data),
+    .io_tl_d_0_d_bits_error_i     (h4_bank0_d_bits_error)
   );
 
   // 列 0 · 同一存储体的主机竞争
   TlulArbiter_2 arbiters_0 (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_tl_h_0_a_ready          (h0_bank0_a_ready),
-    .io_tl_h_0_a_valid          (h0_bank0_a_valid),
-    .io_tl_h_0_a_bits_opcode    (h0_bank0_a_bits_opcode),
-    .io_tl_h_0_a_bits_size      (h0_bank0_a_bits_size),
-    .io_tl_h_0_a_bits_source    (h0_bank0_a_bits_source),
-    .io_tl_h_0_a_bits_address   (h0_bank0_a_bits_address),
-    .io_tl_h_0_a_bits_mask      (h0_bank0_a_bits_mask),
-    .io_tl_h_0_a_bits_data      (h0_bank0_a_bits_data),
-    .io_tl_h_0_d_ready          (h0_bank0_d_ready),
-    .io_tl_h_0_d_valid          (h0_bank0_d_valid),
-    .io_tl_h_0_d_bits_opcode    (h0_bank0_d_bits_opcode),
-    .io_tl_h_0_d_bits_param     (h0_bank0_d_bits_param),
-    .io_tl_h_0_d_bits_size      (h0_bank0_d_bits_size),
-    .io_tl_h_0_d_bits_source    (h0_bank0_d_bits_source),
-    .io_tl_h_0_d_bits_sink      (h0_bank0_d_bits_sink),
-    .io_tl_h_0_d_bits_data      (h0_bank0_d_bits_data),
-    .io_tl_h_0_d_bits_error     (h0_bank0_d_bits_error),
-    .io_tl_h_1_a_ready          (h1_bank0_a_ready),
-    .io_tl_h_1_a_valid          (h1_bank0_a_valid),
-    .io_tl_h_1_a_bits_opcode    (h1_bank0_a_bits_opcode),
-    .io_tl_h_1_a_bits_size      (h1_bank0_a_bits_size),
-    .io_tl_h_1_a_bits_source    (h1_bank0_a_bits_source),
-    .io_tl_h_1_a_bits_address   (h1_bank0_a_bits_address),
-    .io_tl_h_1_a_bits_mask      (h1_bank0_a_bits_mask),
-    .io_tl_h_1_a_bits_data      (h1_bank0_a_bits_data),
-    .io_tl_h_1_d_ready          (h1_bank0_d_ready),
-    .io_tl_h_1_d_valid          (h1_bank0_d_valid),
-    .io_tl_h_1_d_bits_opcode    (h1_bank0_d_bits_opcode),
-    .io_tl_h_1_d_bits_param     (h1_bank0_d_bits_param),
-    .io_tl_h_1_d_bits_size      (h1_bank0_d_bits_size),
-    .io_tl_h_1_d_bits_source    (h1_bank0_d_bits_source),
-    .io_tl_h_1_d_bits_sink      (h1_bank0_d_bits_sink),
-    .io_tl_h_1_d_bits_data      (h1_bank0_d_bits_data),
-    .io_tl_h_1_d_bits_error     (h1_bank0_d_bits_error),
-    .io_tl_h_2_a_ready          (h2_bank0_a_ready),
-    .io_tl_h_2_a_valid          (h2_bank0_a_valid),
-    .io_tl_h_2_a_bits_opcode    (h2_bank0_a_bits_opcode),
-    .io_tl_h_2_a_bits_size      (h2_bank0_a_bits_size),
-    .io_tl_h_2_a_bits_source    (h2_bank0_a_bits_source),
-    .io_tl_h_2_a_bits_address   (h2_bank0_a_bits_address),
-    .io_tl_h_2_a_bits_mask      (h2_bank0_a_bits_mask),
-    .io_tl_h_2_a_bits_data      (h2_bank0_a_bits_data),
-    .io_tl_h_2_d_ready          (h2_bank0_d_ready),
-    .io_tl_h_2_d_valid          (h2_bank0_d_valid),
-    .io_tl_h_2_d_bits_opcode    (h2_bank0_d_bits_opcode),
-    .io_tl_h_2_d_bits_param     (h2_bank0_d_bits_param),
-    .io_tl_h_2_d_bits_size      (h2_bank0_d_bits_size),
-    .io_tl_h_2_d_bits_source    (h2_bank0_d_bits_source),
-    .io_tl_h_2_d_bits_sink      (h2_bank0_d_bits_sink),
-    .io_tl_h_2_d_bits_data      (h2_bank0_d_bits_data),
-    .io_tl_h_2_d_bits_error     (h2_bank0_d_bits_error),
-    .io_tl_h_3_a_ready          (h3_bank0_a_ready),
-    .io_tl_h_3_a_valid          (h3_bank0_a_valid),
-    .io_tl_h_3_a_bits_opcode    (h3_bank0_a_bits_opcode),
-    .io_tl_h_3_a_bits_size      (h3_bank0_a_bits_size),
-    .io_tl_h_3_a_bits_source    (h3_bank0_a_bits_source),
-    .io_tl_h_3_a_bits_address   (h3_bank0_a_bits_address),
-    .io_tl_h_3_a_bits_mask      (h3_bank0_a_bits_mask),
-    .io_tl_h_3_a_bits_data      (h3_bank0_a_bits_data),
-    .io_tl_h_3_d_ready          (h3_bank0_d_ready),
-    .io_tl_h_3_d_valid          (h3_bank0_d_valid),
-    .io_tl_h_3_d_bits_opcode    (h3_bank0_d_bits_opcode),
-    .io_tl_h_3_d_bits_param     (h3_bank0_d_bits_param),
-    .io_tl_h_3_d_bits_size      (h3_bank0_d_bits_size),
-    .io_tl_h_3_d_bits_source    (h3_bank0_d_bits_source),
-    .io_tl_h_3_d_bits_sink      (h3_bank0_d_bits_sink),
-    .io_tl_h_3_d_bits_data      (h3_bank0_d_bits_data),
-    .io_tl_h_3_d_bits_error     (h3_bank0_d_bits_error),
-    .io_tl_h_4_a_ready          (h4_bank0_a_ready),
-    .io_tl_h_4_a_valid          (h4_bank0_a_valid),
-    .io_tl_h_4_a_bits_opcode    (h4_bank0_a_bits_opcode),
-    .io_tl_h_4_a_bits_size      (h4_bank0_a_bits_size),
-    .io_tl_h_4_a_bits_source    (h4_bank0_a_bits_source),
-    .io_tl_h_4_a_bits_address   (h4_bank0_a_bits_address),
-    .io_tl_h_4_a_bits_mask      (h4_bank0_a_bits_mask),
-    .io_tl_h_4_a_bits_data      (h4_bank0_a_bits_data),
-    .io_tl_h_4_d_ready          (h4_bank0_d_ready),
-    .io_tl_h_4_d_valid          (h4_bank0_d_valid),
-    .io_tl_h_4_d_bits_opcode    (h4_bank0_d_bits_opcode),
-    .io_tl_h_4_d_bits_param     (h4_bank0_d_bits_param),
-    .io_tl_h_4_d_bits_size      (h4_bank0_d_bits_size),
-    .io_tl_h_4_d_bits_source    (h4_bank0_d_bits_source),
-    .io_tl_h_4_d_bits_sink      (h4_bank0_d_bits_sink),
-    .io_tl_h_4_d_bits_data      (h4_bank0_d_bits_data),
-    .io_tl_h_4_d_bits_error     (h4_bank0_d_bits_error),
-    .io_tl_d_a_ready            (io_tl_d_0_a_ready),
-    .io_tl_d_a_valid            (io_tl_d_0_a_valid),
-    .io_tl_d_a_bits_opcode      (io_tl_d_0_a_bits_opcode),
-    .io_tl_d_a_bits_size        (io_tl_d_0_a_bits_size),
-    .io_tl_d_a_bits_source      (io_tl_d_0_a_bits_source),
-    .io_tl_d_a_bits_address     (io_tl_d_0_a_bits_address),
-    .io_tl_d_a_bits_mask        (io_tl_d_0_a_bits_mask),
-    .io_tl_d_a_bits_data        (io_tl_d_0_a_bits_data),
-    .io_tl_d_d_ready            (io_tl_d_0_d_ready),
-    .io_tl_d_d_valid            (io_tl_d_0_d_valid),
-    .io_tl_d_d_bits_opcode      (io_tl_d_0_d_bits_opcode),
-    .io_tl_d_d_bits_param       (io_tl_d_0_d_bits_param),
-    .io_tl_d_d_bits_size        (io_tl_d_0_d_bits_size),
-    .io_tl_d_d_bits_source      (io_tl_d_0_d_bits_source),
-    .io_tl_d_d_bits_sink        (io_tl_d_0_d_bits_sink),
-    .io_tl_d_d_bits_data        (io_tl_d_0_d_bits_data),
-    .io_tl_d_d_bits_error       (io_tl_d_0_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_tl_h_0_a_ready_o          (h0_bank0_a_ready),
+    .io_tl_h_0_a_valid_i          (h0_bank0_a_valid),
+    .io_tl_h_0_a_bits_opcode_i    (h0_bank0_a_bits_opcode),
+    .io_tl_h_0_a_bits_size_i      (h0_bank0_a_bits_size),
+    .io_tl_h_0_a_bits_source_i    (h0_bank0_a_bits_source),
+    .io_tl_h_0_a_bits_address_i   (h0_bank0_a_bits_address),
+    .io_tl_h_0_a_bits_mask_i      (h0_bank0_a_bits_mask),
+    .io_tl_h_0_a_bits_data_i      (h0_bank0_a_bits_data),
+    .io_tl_h_0_d_ready_i          (h0_bank0_d_ready),
+    .io_tl_h_0_d_valid_o          (h0_bank0_d_valid),
+    .io_tl_h_0_d_bits_opcode_o    (h0_bank0_d_bits_opcode),
+    .io_tl_h_0_d_bits_param_o     (h0_bank0_d_bits_param),
+    .io_tl_h_0_d_bits_size_o      (h0_bank0_d_bits_size),
+    .io_tl_h_0_d_bits_source_o    (h0_bank0_d_bits_source),
+    .io_tl_h_0_d_bits_sink_o      (h0_bank0_d_bits_sink),
+    .io_tl_h_0_d_bits_data_o      (h0_bank0_d_bits_data),
+    .io_tl_h_0_d_bits_error_o     (h0_bank0_d_bits_error),
+    .io_tl_h_1_a_ready_o          (h1_bank0_a_ready),
+    .io_tl_h_1_a_valid_i          (h1_bank0_a_valid),
+    .io_tl_h_1_a_bits_opcode_i    (h1_bank0_a_bits_opcode),
+    .io_tl_h_1_a_bits_size_i      (h1_bank0_a_bits_size),
+    .io_tl_h_1_a_bits_source_i    (h1_bank0_a_bits_source),
+    .io_tl_h_1_a_bits_address_i   (h1_bank0_a_bits_address),
+    .io_tl_h_1_a_bits_mask_i      (h1_bank0_a_bits_mask),
+    .io_tl_h_1_a_bits_data_i      (h1_bank0_a_bits_data),
+    .io_tl_h_1_d_ready_i          (h1_bank0_d_ready),
+    .io_tl_h_1_d_valid_o          (h1_bank0_d_valid),
+    .io_tl_h_1_d_bits_opcode_o    (h1_bank0_d_bits_opcode),
+    .io_tl_h_1_d_bits_param_o     (h1_bank0_d_bits_param),
+    .io_tl_h_1_d_bits_size_o      (h1_bank0_d_bits_size),
+    .io_tl_h_1_d_bits_source_o    (h1_bank0_d_bits_source),
+    .io_tl_h_1_d_bits_sink_o      (h1_bank0_d_bits_sink),
+    .io_tl_h_1_d_bits_data_o      (h1_bank0_d_bits_data),
+    .io_tl_h_1_d_bits_error_o     (h1_bank0_d_bits_error),
+    .io_tl_h_2_a_ready_o          (h2_bank0_a_ready),
+    .io_tl_h_2_a_valid_i          (h2_bank0_a_valid),
+    .io_tl_h_2_a_bits_opcode_i    (h2_bank0_a_bits_opcode),
+    .io_tl_h_2_a_bits_size_i      (h2_bank0_a_bits_size),
+    .io_tl_h_2_a_bits_source_i    (h2_bank0_a_bits_source),
+    .io_tl_h_2_a_bits_address_i   (h2_bank0_a_bits_address),
+    .io_tl_h_2_a_bits_mask_i      (h2_bank0_a_bits_mask),
+    .io_tl_h_2_a_bits_data_i      (h2_bank0_a_bits_data),
+    .io_tl_h_2_d_ready_i          (h2_bank0_d_ready),
+    .io_tl_h_2_d_valid_o          (h2_bank0_d_valid),
+    .io_tl_h_2_d_bits_opcode_o    (h2_bank0_d_bits_opcode),
+    .io_tl_h_2_d_bits_param_o     (h2_bank0_d_bits_param),
+    .io_tl_h_2_d_bits_size_o      (h2_bank0_d_bits_size),
+    .io_tl_h_2_d_bits_source_o    (h2_bank0_d_bits_source),
+    .io_tl_h_2_d_bits_sink_o      (h2_bank0_d_bits_sink),
+    .io_tl_h_2_d_bits_data_o      (h2_bank0_d_bits_data),
+    .io_tl_h_2_d_bits_error_o     (h2_bank0_d_bits_error),
+    .io_tl_h_3_a_ready_o          (h3_bank0_a_ready),
+    .io_tl_h_3_a_valid_i          (h3_bank0_a_valid),
+    .io_tl_h_3_a_bits_opcode_i    (h3_bank0_a_bits_opcode),
+    .io_tl_h_3_a_bits_size_i      (h3_bank0_a_bits_size),
+    .io_tl_h_3_a_bits_source_i    (h3_bank0_a_bits_source),
+    .io_tl_h_3_a_bits_address_i   (h3_bank0_a_bits_address),
+    .io_tl_h_3_a_bits_mask_i      (h3_bank0_a_bits_mask),
+    .io_tl_h_3_a_bits_data_i      (h3_bank0_a_bits_data),
+    .io_tl_h_3_d_ready_i          (h3_bank0_d_ready),
+    .io_tl_h_3_d_valid_o          (h3_bank0_d_valid),
+    .io_tl_h_3_d_bits_opcode_o    (h3_bank0_d_bits_opcode),
+    .io_tl_h_3_d_bits_param_o     (h3_bank0_d_bits_param),
+    .io_tl_h_3_d_bits_size_o      (h3_bank0_d_bits_size),
+    .io_tl_h_3_d_bits_source_o    (h3_bank0_d_bits_source),
+    .io_tl_h_3_d_bits_sink_o      (h3_bank0_d_bits_sink),
+    .io_tl_h_3_d_bits_data_o      (h3_bank0_d_bits_data),
+    .io_tl_h_3_d_bits_error_o     (h3_bank0_d_bits_error),
+    .io_tl_h_4_a_ready_o          (h4_bank0_a_ready),
+    .io_tl_h_4_a_valid_i          (h4_bank0_a_valid),
+    .io_tl_h_4_a_bits_opcode_i    (h4_bank0_a_bits_opcode),
+    .io_tl_h_4_a_bits_size_i      (h4_bank0_a_bits_size),
+    .io_tl_h_4_a_bits_source_i    (h4_bank0_a_bits_source),
+    .io_tl_h_4_a_bits_address_i   (h4_bank0_a_bits_address),
+    .io_tl_h_4_a_bits_mask_i      (h4_bank0_a_bits_mask),
+    .io_tl_h_4_a_bits_data_i      (h4_bank0_a_bits_data),
+    .io_tl_h_4_d_ready_i          (h4_bank0_d_ready),
+    .io_tl_h_4_d_valid_o          (h4_bank0_d_valid),
+    .io_tl_h_4_d_bits_opcode_o    (h4_bank0_d_bits_opcode),
+    .io_tl_h_4_d_bits_param_o     (h4_bank0_d_bits_param),
+    .io_tl_h_4_d_bits_size_o      (h4_bank0_d_bits_size),
+    .io_tl_h_4_d_bits_source_o    (h4_bank0_d_bits_source),
+    .io_tl_h_4_d_bits_sink_o      (h4_bank0_d_bits_sink),
+    .io_tl_h_4_d_bits_data_o      (h4_bank0_d_bits_data),
+    .io_tl_h_4_d_bits_error_o     (h4_bank0_d_bits_error),
+    .io_tl_d_a_ready_i            (io_tl_d_0_a_ready_i),
+    .io_tl_d_a_valid_o            (io_tl_d_0_a_valid_o),
+    .io_tl_d_a_bits_opcode_o      (io_tl_d_0_a_bits_opcode_o),
+    .io_tl_d_a_bits_size_o        (io_tl_d_0_a_bits_size_o),
+    .io_tl_d_a_bits_source_o      (io_tl_d_0_a_bits_source_o),
+    .io_tl_d_a_bits_address_o     (io_tl_d_0_a_bits_address_o),
+    .io_tl_d_a_bits_mask_o        (io_tl_d_0_a_bits_mask_o),
+    .io_tl_d_a_bits_data_o        (io_tl_d_0_a_bits_data_o),
+    .io_tl_d_d_ready_o            (io_tl_d_0_d_ready_o),
+    .io_tl_d_d_valid_i            (io_tl_d_0_d_valid_i),
+    .io_tl_d_d_bits_opcode_i      (io_tl_d_0_d_bits_opcode_i),
+    .io_tl_d_d_bits_param_i       (io_tl_d_0_d_bits_param_i),
+    .io_tl_d_d_bits_size_i        (io_tl_d_0_d_bits_size_i),
+    .io_tl_d_d_bits_source_i      (io_tl_d_0_d_bits_source_i),
+    .io_tl_d_d_bits_sink_i        (io_tl_d_0_d_bits_sink_i),
+    .io_tl_d_d_bits_data_i        (io_tl_d_0_d_bits_data_i),
+    .io_tl_d_d_bits_error_i       (io_tl_d_0_d_bits_error_i)
   );
 endmodule

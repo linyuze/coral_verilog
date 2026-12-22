@@ -1,32 +1,32 @@
 // CoralNPU M4 | ct_vfdsu_srt_radix16_bound_table | SV → Verilog
 module ct_vfdsu_srt_radix16_bound_table (
-	bound_sel,
-	digit_bound_1,
-	digit_bound_2,
-	digit_bound_3,
-	digit_bound_4,
-	digit_bound_5,
-	digit_bound_6,
-	digit_bound_7,
-	digit_bound_8,
-	digit_bound_9,
-	sqrt_first_round,
-	sqrt_secd_round,
-	sqrt_secd_round_sign
+	bound_sel_i,
+	digit_bound_1_o,
+	digit_bound_2_o,
+	digit_bound_3_o,
+	digit_bound_4_o,
+	digit_bound_5_o,
+	digit_bound_6_o,
+	digit_bound_7_o,
+	digit_bound_8_o,
+	digit_bound_9_o,
+	sqrt_first_round_i,
+	sqrt_secd_round_i,
+	sqrt_secd_round_sign_i
 );
-	input wire [6:0] bound_sel;
-	input wire sqrt_first_round;
-	input wire sqrt_secd_round;
-	input wire sqrt_secd_round_sign;
-	output wire [11:0] digit_bound_1;
-	output wire [11:0] digit_bound_2;
-	output wire [11:0] digit_bound_3;
-	output wire [11:0] digit_bound_4;
-	output wire [11:0] digit_bound_5;
-	output wire [11:0] digit_bound_6;
-	output wire [11:0] digit_bound_7;
-	output wire [11:0] digit_bound_8;
-	output wire [11:0] digit_bound_9;
+	input wire [6:0] bound_sel_i;  // 输入 bound 选择
+	input wire sqrt_first_round_i;  // 输入 开方 first round
+	input wire sqrt_secd_round_i;  // 输入 开方 secd round
+	input wire sqrt_secd_round_sign_i;  // 输入 开方 secd round 符号
+	output wire [11:0] digit_bound_1_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_2_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_3_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_4_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_5_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_6_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_7_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_8_o;  // 输出 digit bound
+	output wire [11:0] digit_bound_9_o;  // 输出 digit bound
 	reg [11:0] ori_digit_bound_1;
 	reg [11:0] ori_digit_bound_2;
 	reg [11:0] ori_digit_bound_3;
@@ -63,8 +63,8 @@ module ct_vfdsu_srt_radix16_bound_table (
 	wire [11:0] sqrt_digit_bound2_7;
 	wire [11:0] sqrt_digit_bound2_8;
 	wire [11:0] sqrt_digit_bound2_9;
-	always @(bound_sel[6:0])
-		case (bound_sel[6:0])
+	always @(bound_sel_i[6:0])
+		case (bound_sel_i[6:0])
 			7'h40: begin
 				ori_digit_bound_1[11:0] = 12'h01b;
 				ori_digit_bound_2[11:0] = 12'h05c;
@@ -792,8 +792,8 @@ module ct_vfdsu_srt_radix16_bound_table (
 				ori_digit_bound_9[11:0] = {12 {1'bx}};
 			end
 		endcase
-	always @(bound_sel[6:0])
-		case (bound_sel[6:0])
+	always @(bound_sel_i[6:0])
+		case (bound_sel_i[6:0])
 			7'h40: begin
 				sqrt_digit_boundp2_1[11:0] = 12'h021;
 				sqrt_digit_boundp2_2[11:0] = 12'h062;
@@ -861,8 +861,8 @@ module ct_vfdsu_srt_radix16_bound_table (
 				sqrt_digit_boundp2_9[11:0] = {12 {1'bx}};
 			end
 		endcase
-	always @(bound_sel[6:0])
-		case (bound_sel[6:0])
+	always @(bound_sel_i[6:0])
+		case (bound_sel_i[6:0])
 			7'h40: begin
 				sqrt_digit_boundm2_1[11:0] = 12'h020;
 				sqrt_digit_boundm2_2[11:0] = 12'h05f;
@@ -930,22 +930,22 @@ module ct_vfdsu_srt_radix16_bound_table (
 				sqrt_digit_boundm2_9[11:0] = {12 {1'bx}};
 			end
 		endcase
-	assign sqrt_digit_bound2_1[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_1[11:0] : sqrt_digit_boundp2_1[11:0]);
-	assign sqrt_digit_bound2_2[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_2[11:0] : sqrt_digit_boundp2_2[11:0]);
-	assign sqrt_digit_bound2_3[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_3[11:0] : sqrt_digit_boundp2_3[11:0]);
-	assign sqrt_digit_bound2_4[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_4[11:0] : sqrt_digit_boundp2_4[11:0]);
-	assign sqrt_digit_bound2_5[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_5[11:0] : sqrt_digit_boundp2_5[11:0]);
-	assign sqrt_digit_bound2_6[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_6[11:0] : sqrt_digit_boundp2_6[11:0]);
-	assign sqrt_digit_bound2_7[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_7[11:0] : sqrt_digit_boundp2_7[11:0]);
-	assign sqrt_digit_bound2_8[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_8[11:0] : sqrt_digit_boundp2_8[11:0]);
-	assign sqrt_digit_bound2_9[11:0] = (sqrt_secd_round_sign ? sqrt_digit_boundm2_9[11:0] : sqrt_digit_boundp2_9[11:0]);
-	assign digit_bound_1[11:0] = (sqrt_first_round ? 12'h002 : (sqrt_secd_round ? sqrt_digit_bound2_1[11:0] : ori_digit_bound_1[11:0]));
-	assign digit_bound_2[11:0] = (sqrt_first_round ? 12'h010 : (sqrt_secd_round ? sqrt_digit_bound2_2[11:0] : ori_digit_bound_2[11:0]));
-	assign digit_bound_3[11:0] = (sqrt_first_round ? 12'h035 : (sqrt_secd_round ? sqrt_digit_bound2_3[11:0] : ori_digit_bound_3[11:0]));
-	assign digit_bound_4[11:0] = (sqrt_first_round ? 12'h05f : (sqrt_secd_round ? sqrt_digit_bound2_4[11:0] : ori_digit_bound_4[11:0]));
-	assign digit_bound_5[11:0] = (sqrt_first_round ? 12'h0a0 : (sqrt_secd_round ? sqrt_digit_bound2_5[11:0] : ori_digit_bound_5[11:0]));
-	assign digit_bound_6[11:0] = (sqrt_first_round ? 12'h0f0 : (sqrt_secd_round ? sqrt_digit_bound2_6[11:0] : ori_digit_bound_6[11:0]));
-	assign digit_bound_7[11:0] = (sqrt_first_round ? 12'h14f : (sqrt_secd_round ? sqrt_digit_bound2_7[11:0] : ori_digit_bound_7[11:0]));
-	assign digit_bound_8[11:0] = (sqrt_first_round ? 12'h1c2 : (sqrt_secd_round ? sqrt_digit_bound2_8[11:0] : ori_digit_bound_8[11:0]));
-	assign digit_bound_9[11:0] = (sqrt_first_round ? 12'h23a : (sqrt_secd_round ? sqrt_digit_bound2_9[11:0] : ori_digit_bound_9[11:0]));
+	assign sqrt_digit_bound2_1[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_1[11:0] : sqrt_digit_boundp2_1[11:0]);
+	assign sqrt_digit_bound2_2[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_2[11:0] : sqrt_digit_boundp2_2[11:0]);
+	assign sqrt_digit_bound2_3[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_3[11:0] : sqrt_digit_boundp2_3[11:0]);
+	assign sqrt_digit_bound2_4[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_4[11:0] : sqrt_digit_boundp2_4[11:0]);
+	assign sqrt_digit_bound2_5[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_5[11:0] : sqrt_digit_boundp2_5[11:0]);
+	assign sqrt_digit_bound2_6[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_6[11:0] : sqrt_digit_boundp2_6[11:0]);
+	assign sqrt_digit_bound2_7[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_7[11:0] : sqrt_digit_boundp2_7[11:0]);
+	assign sqrt_digit_bound2_8[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_8[11:0] : sqrt_digit_boundp2_8[11:0]);
+	assign sqrt_digit_bound2_9[11:0] = (sqrt_secd_round_sign_i ? sqrt_digit_boundm2_9[11:0] : sqrt_digit_boundp2_9[11:0]);
+	assign digit_bound_1_o[11:0] = (sqrt_first_round_i ? 12'h002 : (sqrt_secd_round_i ? sqrt_digit_bound2_1[11:0] : ori_digit_bound_1[11:0]));
+	assign digit_bound_2_o[11:0] = (sqrt_first_round_i ? 12'h010 : (sqrt_secd_round_i ? sqrt_digit_bound2_2[11:0] : ori_digit_bound_2[11:0]));
+	assign digit_bound_3_o[11:0] = (sqrt_first_round_i ? 12'h035 : (sqrt_secd_round_i ? sqrt_digit_bound2_3[11:0] : ori_digit_bound_3[11:0]));
+	assign digit_bound_4_o[11:0] = (sqrt_first_round_i ? 12'h05f : (sqrt_secd_round_i ? sqrt_digit_bound2_4[11:0] : ori_digit_bound_4[11:0]));
+	assign digit_bound_5_o[11:0] = (sqrt_first_round_i ? 12'h0a0 : (sqrt_secd_round_i ? sqrt_digit_bound2_5[11:0] : ori_digit_bound_5[11:0]));
+	assign digit_bound_6_o[11:0] = (sqrt_first_round_i ? 12'h0f0 : (sqrt_secd_round_i ? sqrt_digit_bound2_6[11:0] : ori_digit_bound_6[11:0]));
+	assign digit_bound_7_o[11:0] = (sqrt_first_round_i ? 12'h14f : (sqrt_secd_round_i ? sqrt_digit_bound2_7[11:0] : ori_digit_bound_7[11:0]));
+	assign digit_bound_8_o[11:0] = (sqrt_first_round_i ? 12'h1c2 : (sqrt_secd_round_i ? sqrt_digit_bound2_8[11:0] : ori_digit_bound_8[11:0]));
+	assign digit_bound_9_o[11:0] = (sqrt_first_round_i ? 12'h23a : (sqrt_secd_round_i ? sqrt_digit_bound2_9[11:0] : ori_digit_bound_9[11:0]));
 endmodule

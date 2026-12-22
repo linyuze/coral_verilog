@@ -2,66 +2,66 @@
 // 原始实现  hdl/chisel/src/common/Router.scala
 // 响应分发。source 低位记录发起人，未分配的编码不接收。
 module Router_4 (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // in
-  output wire            io_in_ready,
-  input  wire            io_in_valid,
-  input  wire [2:0]      io_in_bits_opcode,
-  input  wire [2:0]      io_in_bits_param,
-  input  wire [3:0]      io_in_bits_size,
-  input  wire [7:0]      io_in_bits_source,
-  input  wire            io_in_bits_sink,
-  input  wire [127:0]    io_in_bits_data,
-  input  wire            io_in_bits_error,
+  output wire            io_in_ready_o,  // 输出 in 就绪
+  input  wire            io_in_valid_i,  // 输入 in 有效
+  input  wire [2:0]      io_in_bits_opcode_i,  // 输入 in 位域 操作码
+  input  wire [2:0]      io_in_bits_param_i,  // 输入 in 位域 param
+  input  wire [3:0]      io_in_bits_size_i,  // 输入 in 位域 长度
+  input  wire [7:0]      io_in_bits_source_i,  // 输入 in 位域 源
+  input  wire            io_in_bits_sink_i,  // 输入 in 位域 sink
+  input  wire [127:0]    io_in_bits_data_i,  // 输入 in 位域 数据
+  input  wire            io_in_bits_error_i,  // 输入 in 位域 错误
 
   // out_0
-  input  wire            io_out_0_ready,
-  output wire            io_out_0_valid,
-  output wire [2:0]      io_out_0_bits_opcode,
-  output wire [2:0]      io_out_0_bits_param,
-  output wire [3:0]      io_out_0_bits_size,
-  output wire [7:0]      io_out_0_bits_source,
-  output wire            io_out_0_bits_sink,
-  output wire [127:0]    io_out_0_bits_data,
-  output wire            io_out_0_bits_error,
+  input  wire            io_out_0_ready_i,  // 输入 out 就绪
+  output wire            io_out_0_valid_o,  // 输出 out 有效
+  output wire [2:0]      io_out_0_bits_opcode_o,  // 输出 out 位域 操作码
+  output wire [2:0]      io_out_0_bits_param_o,  // 输出 out 位域 param
+  output wire [3:0]      io_out_0_bits_size_o,  // 输出 out 位域 长度
+  output wire [7:0]      io_out_0_bits_source_o,  // 输出 out 位域 源
+  output wire            io_out_0_bits_sink_o,  // 输出 out 位域 sink
+  output wire [127:0]    io_out_0_bits_data_o,  // 输出 out 位域 数据
+  output wire            io_out_0_bits_error_o,  // 输出 out 位域 错误
 
   // out_1
-  input  wire            io_out_1_ready,
-  output wire            io_out_1_valid,
-  output wire [2:0]      io_out_1_bits_opcode,
-  output wire [2:0]      io_out_1_bits_param,
-  output wire [3:0]      io_out_1_bits_size,
-  output wire [7:0]      io_out_1_bits_source,
-  output wire            io_out_1_bits_sink,
-  output wire [127:0]    io_out_1_bits_data,
-  output wire            io_out_1_bits_error,
+  input  wire            io_out_1_ready_i,  // 输入 out 就绪
+  output wire            io_out_1_valid_o,  // 输出 out 有效
+  output wire [2:0]      io_out_1_bits_opcode_o,  // 输出 out 位域 操作码
+  output wire [2:0]      io_out_1_bits_param_o,  // 输出 out 位域 param
+  output wire [3:0]      io_out_1_bits_size_o,  // 输出 out 位域 长度
+  output wire [7:0]      io_out_1_bits_source_o,  // 输出 out 位域 源
+  output wire            io_out_1_bits_sink_o,  // 输出 out 位域 sink
+  output wire [127:0]    io_out_1_bits_data_o,  // 输出 out 位域 数据
+  output wire            io_out_1_bits_error_o,  // 输出 out 位域 错误
 
   // out_2
-  input  wire            io_out_2_ready,
-  output wire            io_out_2_valid,
-  output wire [2:0]      io_out_2_bits_opcode,
-  output wire [2:0]      io_out_2_bits_param,
-  output wire [3:0]      io_out_2_bits_size,
-  output wire [7:0]      io_out_2_bits_source,
-  output wire            io_out_2_bits_sink,
-  output wire [127:0]    io_out_2_bits_data,
-  output wire            io_out_2_bits_error,
+  input  wire            io_out_2_ready_i,  // 输入 out 就绪
+  output wire            io_out_2_valid_o,  // 输出 out 有效
+  output wire [2:0]      io_out_2_bits_opcode_o,  // 输出 out 位域 操作码
+  output wire [2:0]      io_out_2_bits_param_o,  // 输出 out 位域 param
+  output wire [3:0]      io_out_2_bits_size_o,  // 输出 out 位域 长度
+  output wire [7:0]      io_out_2_bits_source_o,  // 输出 out 位域 源
+  output wire            io_out_2_bits_sink_o,  // 输出 out 位域 sink
+  output wire [127:0]    io_out_2_bits_data_o,  // 输出 out 位域 数据
+  output wire            io_out_2_bits_error_o,  // 输出 out 位域 错误
 
   // out_3
-  input  wire            io_out_3_ready,
-  output wire            io_out_3_valid,
-  output wire [2:0]      io_out_3_bits_opcode,
-  output wire [2:0]      io_out_3_bits_param,
-  output wire [3:0]      io_out_3_bits_size,
-  output wire [7:0]      io_out_3_bits_source,
-  output wire            io_out_3_bits_sink,
-  output wire [127:0]    io_out_3_bits_data,
-  output wire            io_out_3_bits_error
+  input  wire            io_out_3_ready_i,  // 输入 out 就绪
+  output wire            io_out_3_valid_o,  // 输出 out 有效
+  output wire [2:0]      io_out_3_bits_opcode_o,  // 输出 out 位域 操作码
+  output wire [2:0]      io_out_3_bits_param_o,  // 输出 out 位域 param
+  output wire [3:0]      io_out_3_bits_size_o,  // 输出 out 位域 长度
+  output wire [7:0]      io_out_3_bits_source_o,  // 输出 out 位域 源
+  output wire            io_out_3_bits_sink_o,  // 输出 out 位域 sink
+  output wire [127:0]    io_out_3_bits_data_o,  // 输出 out 位域 数据
+  output wire            io_out_3_bits_error_o  // 输出 out 位域 错误
 );
 
-  wire [1:0] origin = io_in_bits_source[1:0];
+  wire [1:0] origin = io_in_bits_source_i[1:0];
   wire [3:0] route;
   assign route[0] = origin == 2'd0;
   assign route[1] = origin == 2'd1;
@@ -69,45 +69,45 @@ module Router_4 (
   assign route[3] = origin == 2'd3;
 
   // 选中出口的 ready 决定入口是否可以前进。
-  assign io_in_ready = |(route & {io_out_3_ready, io_out_2_ready, io_out_1_ready, io_out_0_ready});
+  assign io_in_ready_o = |(route & {io_out_3_ready_i, io_out_2_ready_i, io_out_1_ready_i, io_out_0_ready_i});
 
   // 出口 0
-  assign io_out_0_valid = io_in_valid & route[0];
-  assign io_out_0_bits_opcode = io_in_bits_opcode;
-  assign io_out_0_bits_param = io_in_bits_param;
-  assign io_out_0_bits_size = io_in_bits_size;
-  assign io_out_0_bits_source = io_in_bits_source;
-  assign io_out_0_bits_sink = io_in_bits_sink;
-  assign io_out_0_bits_data = io_in_bits_data;
-  assign io_out_0_bits_error = io_in_bits_error;
+  assign io_out_0_valid_o = io_in_valid_i & route[0];
+  assign io_out_0_bits_opcode_o = io_in_bits_opcode_i;
+  assign io_out_0_bits_param_o = io_in_bits_param_i;
+  assign io_out_0_bits_size_o = io_in_bits_size_i;
+  assign io_out_0_bits_source_o = io_in_bits_source_i;
+  assign io_out_0_bits_sink_o = io_in_bits_sink_i;
+  assign io_out_0_bits_data_o = io_in_bits_data_i;
+  assign io_out_0_bits_error_o = io_in_bits_error_i;
 
   // 出口 1
-  assign io_out_1_valid = io_in_valid & route[1];
-  assign io_out_1_bits_opcode = io_in_bits_opcode;
-  assign io_out_1_bits_param = io_in_bits_param;
-  assign io_out_1_bits_size = io_in_bits_size;
-  assign io_out_1_bits_source = io_in_bits_source;
-  assign io_out_1_bits_sink = io_in_bits_sink;
-  assign io_out_1_bits_data = io_in_bits_data;
-  assign io_out_1_bits_error = io_in_bits_error;
+  assign io_out_1_valid_o = io_in_valid_i & route[1];
+  assign io_out_1_bits_opcode_o = io_in_bits_opcode_i;
+  assign io_out_1_bits_param_o = io_in_bits_param_i;
+  assign io_out_1_bits_size_o = io_in_bits_size_i;
+  assign io_out_1_bits_source_o = io_in_bits_source_i;
+  assign io_out_1_bits_sink_o = io_in_bits_sink_i;
+  assign io_out_1_bits_data_o = io_in_bits_data_i;
+  assign io_out_1_bits_error_o = io_in_bits_error_i;
 
   // 出口 2
-  assign io_out_2_valid = io_in_valid & route[2];
-  assign io_out_2_bits_opcode = io_in_bits_opcode;
-  assign io_out_2_bits_param = io_in_bits_param;
-  assign io_out_2_bits_size = io_in_bits_size;
-  assign io_out_2_bits_source = io_in_bits_source;
-  assign io_out_2_bits_sink = io_in_bits_sink;
-  assign io_out_2_bits_data = io_in_bits_data;
-  assign io_out_2_bits_error = io_in_bits_error;
+  assign io_out_2_valid_o = io_in_valid_i & route[2];
+  assign io_out_2_bits_opcode_o = io_in_bits_opcode_i;
+  assign io_out_2_bits_param_o = io_in_bits_param_i;
+  assign io_out_2_bits_size_o = io_in_bits_size_i;
+  assign io_out_2_bits_source_o = io_in_bits_source_i;
+  assign io_out_2_bits_sink_o = io_in_bits_sink_i;
+  assign io_out_2_bits_data_o = io_in_bits_data_i;
+  assign io_out_2_bits_error_o = io_in_bits_error_i;
 
   // 出口 3
-  assign io_out_3_valid = io_in_valid & route[3];
-  assign io_out_3_bits_opcode = io_in_bits_opcode;
-  assign io_out_3_bits_param = io_in_bits_param;
-  assign io_out_3_bits_size = io_in_bits_size;
-  assign io_out_3_bits_source = io_in_bits_source;
-  assign io_out_3_bits_sink = io_in_bits_sink;
-  assign io_out_3_bits_data = io_in_bits_data;
-  assign io_out_3_bits_error = io_in_bits_error;
+  assign io_out_3_valid_o = io_in_valid_i & route[3];
+  assign io_out_3_bits_opcode_o = io_in_bits_opcode_i;
+  assign io_out_3_bits_param_o = io_in_bits_param_i;
+  assign io_out_3_bits_size_o = io_in_bits_size_i;
+  assign io_out_3_bits_source_o = io_in_bits_source_i;
+  assign io_out_3_bits_sink_o = io_in_bits_sink_i;
+  assign io_out_3_bits_data_o = io_in_bits_data_i;
+  assign io_out_3_bits_error_o = io_in_bits_error_i;
 endmodule

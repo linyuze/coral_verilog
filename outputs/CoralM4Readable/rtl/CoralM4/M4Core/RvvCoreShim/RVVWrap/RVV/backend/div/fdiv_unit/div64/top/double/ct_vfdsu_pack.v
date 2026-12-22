@@ -1,60 +1,60 @@
 // CoralNPU M4 | ct_vfdsu_pack | SV → Verilog
 module ct_vfdsu_pack (
-	ex4_out_expt,
-	ex4_out_result,
-	vfdsu_ex4_denorm_to_tiny_frac,
-	vfdsu_ex4_double,
-	vfdsu_ex4_dz,
-	vfdsu_ex4_expnt_rst,
-	vfdsu_ex4_frac,
-	vfdsu_ex4_nv,
-	vfdsu_ex4_nx,
-	vfdsu_ex4_of,
-	vfdsu_ex4_of_rst_lfn,
-	vfdsu_ex4_potnt_norm,
-	vfdsu_ex4_potnt_of,
-	vfdsu_ex4_potnt_uf,
-	vfdsu_ex4_qnan_f,
-	vfdsu_ex4_qnan_sign,
-	vfdsu_ex4_result_inf,
-	vfdsu_ex4_result_lfn,
-	vfdsu_ex4_result_nor,
-	vfdsu_ex4_result_qnan,
-	vfdsu_ex4_result_sign,
-	vfdsu_ex4_result_zero,
-	vfdsu_ex4_rslt_denorm,
-	vfdsu_ex4_single,
-	vfdsu_ex4_half,
-	vfdsu_ex4_bfloat,
-	vfdsu_ex4_uf
+	ex4_out_expt_o,
+	ex4_out_result_o,
+	vfdsu_ex4_denorm_to_tiny_frac_i,
+	vfdsu_ex4_double_i,
+	vfdsu_ex4_dz_i,
+	vfdsu_ex4_expnt_rst_i,
+	vfdsu_ex4_frac_i,
+	vfdsu_ex4_nv_i,
+	vfdsu_ex4_nx_i,
+	vfdsu_ex4_of_i,
+	vfdsu_ex4_of_rst_lfn_i,
+	vfdsu_ex4_potnt_norm_i,
+	vfdsu_ex4_potnt_of_i,
+	vfdsu_ex4_potnt_uf_i,
+	vfdsu_ex4_qnan_f_i,
+	vfdsu_ex4_qnan_sign_i,
+	vfdsu_ex4_result_inf_i,
+	vfdsu_ex4_result_lfn_i,
+	vfdsu_ex4_result_nor_i,
+	vfdsu_ex4_result_qnan_i,
+	vfdsu_ex4_result_sign_i,
+	vfdsu_ex4_result_zero_i,
+	vfdsu_ex4_rslt_denorm_i,
+	vfdsu_ex4_single_i,
+	vfdsu_ex4_half_i,
+	vfdsu_ex4_bfloat_i,
+	vfdsu_ex4_uf_i
 );
-	input wire vfdsu_ex4_denorm_to_tiny_frac;
-	input wire vfdsu_ex4_double;
-	input wire vfdsu_ex4_dz;
-	input wire [12:0] vfdsu_ex4_expnt_rst;
-	input wire [54:0] vfdsu_ex4_frac;
-	input wire vfdsu_ex4_nv;
-	input wire vfdsu_ex4_nx;
-	input wire vfdsu_ex4_of;
-	input wire vfdsu_ex4_of_rst_lfn;
-	input wire [1:0] vfdsu_ex4_potnt_norm;
-	input wire vfdsu_ex4_potnt_of;
-	input wire vfdsu_ex4_potnt_uf;
-	input wire [51:0] vfdsu_ex4_qnan_f;
-	input wire vfdsu_ex4_qnan_sign;
-	input wire vfdsu_ex4_result_inf;
-	input wire vfdsu_ex4_result_lfn;
-	input wire vfdsu_ex4_result_nor;
-	input wire vfdsu_ex4_result_qnan;
-	input wire vfdsu_ex4_result_sign;
-	input wire vfdsu_ex4_result_zero;
-	input wire vfdsu_ex4_rslt_denorm;
-	input wire vfdsu_ex4_single;
-	input wire vfdsu_ex4_half;
-	input wire vfdsu_ex4_bfloat;
-	input wire vfdsu_ex4_uf;
-	output wire [4:0] ex4_out_expt;
-	output reg [63:0] ex4_out_result;
+	input wire vfdsu_ex4_denorm_to_tiny_frac_i;  // 输入 vfdsu ex to tiny frac
+	input wire vfdsu_ex4_double_i;  // 输入 vfdsu ex
+	input wire vfdsu_ex4_dz_i;  // 输入 vfdsu ex dz
+	input wire [12:0] vfdsu_ex4_expnt_rst_i;  // 输入 vfdsu ex expnt 复位
+	input wire [54:0] vfdsu_ex4_frac_i;  // 输入 vfdsu ex frac
+	input wire vfdsu_ex4_nv_i;  // 输入 vfdsu ex nv
+	input wire vfdsu_ex4_nx_i;  // 输入 vfdsu ex nx
+	input wire vfdsu_ex4_of_i;  // 输入 vfdsu ex of
+	input wire vfdsu_ex4_of_rst_lfn_i;  // 输入 vfdsu ex of 复位 lfn
+	input wire [1:0] vfdsu_ex4_potnt_norm_i;  // 输入 vfdsu ex potnt norm
+	input wire vfdsu_ex4_potnt_of_i;  // 输入 vfdsu ex potnt of
+	input wire vfdsu_ex4_potnt_uf_i;  // 输入 vfdsu ex potnt uf
+	input wire [51:0] vfdsu_ex4_qnan_f_i;  // 输入 vfdsu ex qnan f
+	input wire vfdsu_ex4_qnan_sign_i;  // 输入 vfdsu ex qnan 符号
+	input wire vfdsu_ex4_result_inf_i;  // 输入 vfdsu ex inf
+	input wire vfdsu_ex4_result_lfn_i;  // 输入 vfdsu ex lfn
+	input wire vfdsu_ex4_result_nor_i;  // 输入 vfdsu ex nor
+	input wire vfdsu_ex4_result_qnan_i;  // 输入 vfdsu ex qnan
+	input wire vfdsu_ex4_result_sign_i;  // 输入 vfdsu ex 符号
+	input wire vfdsu_ex4_result_zero_i;  // 输入 vfdsu ex 零
+	input wire vfdsu_ex4_rslt_denorm_i;  // 输入 vfdsu ex rslt
+	input wire vfdsu_ex4_single_i;  // 输入 vfdsu ex
+	input wire vfdsu_ex4_half_i;  // 输入 vfdsu ex half
+	input wire vfdsu_ex4_bfloat_i;  // 输入 vfdsu ex
+	input wire vfdsu_ex4_uf_i;  // 输入 vfdsu ex uf
+	output wire [4:0] ex4_out_expt_o;  // 输出 ex out expt
+	output reg [63:0] ex4_out_result_o;  // 输出 ex out
 	reg [51:0] ex4_denorm_frac;
 	reg [51:0] ex4_frac_52;
 	reg [51:0] ex4_half_denorm_frac;
@@ -99,7 +99,7 @@ module ct_vfdsu_pack (
 	wire [63:0] ex4_sing_rst_norm;
 	wire [63:0] ex4_sing_rst_qnan;
 	wire ex4_uf_plus;
-	assign ex4_frac[54:0] = vfdsu_ex4_frac[54:0];
+	assign ex4_frac[54:0] = vfdsu_ex4_frac_i[54:0];
 	always @(ex4_frac[54:53])
 		casez (ex4_frac[54:53])
 			2'b00: expnt_add_op1[12:0] = 13'h0fff;
@@ -107,9 +107,9 @@ module ct_vfdsu_pack (
 			2'b1z: expnt_add_op1[12:0] = 13'h0001;
 			default: expnt_add_op1[12:0] = 13'b0000000000000;
 		endcase
-	assign ex4_expnt_rst[12:0] = vfdsu_ex4_expnt_rst[12:0] + expnt_add_op1[12:0];
-	always @(vfdsu_ex4_expnt_rst[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac)
-		case (vfdsu_ex4_expnt_rst[12:0])
+	assign ex4_expnt_rst[12:0] = vfdsu_ex4_expnt_rst_i[12:0] + expnt_add_op1[12:0];
+	always @(vfdsu_ex4_expnt_rst_i[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac_i)
+		case (vfdsu_ex4_expnt_rst_i[12:0])
 			13'h0001: ex4_denorm_frac[51:0] = {ex4_frac[52:1]};
 			13'h0000: ex4_denorm_frac[51:0] = {ex4_frac[53:2]};
 			13'h1fff: ex4_denorm_frac[51:0] = {ex4_frac[54:3]};
@@ -163,10 +163,10 @@ module ct_vfdsu_pack (
 			13'h1fcf: ex4_denorm_frac[51:0] = {48'b000000000000000000000000000000000000000000000000, ex4_frac[54:51]};
 			13'h1fce: ex4_denorm_frac[51:0] = {49'b0000000000000000000000000000000000000000000000000, ex4_frac[54:52]};
 			13'h1fcd: ex4_denorm_frac[51:0] = {50'b00000000000000000000000000000000000000000000000000, ex4_frac[54:53]};
-			default: ex4_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac ? 52'b0000000000000000000000000000000000000000000000000001 : 52'b0000000000000000000000000000000000000000000000000000);
+			default: ex4_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac_i ? 52'b0000000000000000000000000000000000000000000000000001 : 52'b0000000000000000000000000000000000000000000000000000);
 		endcase
-	always @(vfdsu_ex4_expnt_rst[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac)
-		case (vfdsu_ex4_expnt_rst[12:0])
+	always @(vfdsu_ex4_expnt_rst_i[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac_i)
+		case (vfdsu_ex4_expnt_rst_i[12:0])
 			13'h0001: ex4_single_denorm_frac[51:0] = {ex4_frac[52:1]};
 			13'h0000: ex4_single_denorm_frac[51:0] = {ex4_frac[53:2]};
 			13'h1fff: ex4_single_denorm_frac[51:0] = {ex4_frac[54:3]};
@@ -191,10 +191,10 @@ module ct_vfdsu_pack (
 			13'h1fec: ex4_single_denorm_frac[51:0] = {19'b0000000000000000000, ex4_frac[54:22]};
 			13'h1feb: ex4_single_denorm_frac[51:0] = {20'b00000000000000000000, ex4_frac[54:23]};
 			13'h1fea: ex4_single_denorm_frac[51:0] = {21'b000000000000000000000, ex4_frac[54:24]};
-			default: ex4_single_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac ? 52'b0000000000000000000000100000000000000000000000000000 : 52'b0000000000000000000000000000000000000000000000000000);
+			default: ex4_single_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac_i ? 52'b0000000000000000000000100000000000000000000000000000 : 52'b0000000000000000000000000000000000000000000000000000);
 		endcase
-	always @(vfdsu_ex4_expnt_rst[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac)
-		case (vfdsu_ex4_expnt_rst[12:0])
+	always @(vfdsu_ex4_expnt_rst_i[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac_i)
+		case (vfdsu_ex4_expnt_rst_i[12:0])
 			13'h0001: ex4_half_denorm_frac[51:0] = {ex4_frac[52:1]};
 			13'h0000: ex4_half_denorm_frac[51:0] = {ex4_frac[53:2]};
 			13'h1fff: ex4_half_denorm_frac[51:0] = {ex4_frac[54:3]};
@@ -206,10 +206,10 @@ module ct_vfdsu_pack (
 			13'h1ff9: ex4_half_denorm_frac[51:0] = {6'b000000, ex4_frac[54:9]};
 			13'h1ff8: ex4_half_denorm_frac[51:0] = {7'b0000000, ex4_frac[54:10]};
 			13'h1ff7: ex4_half_denorm_frac[51:0] = {8'b00000000, ex4_frac[54:11]};
-			default: ex4_half_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac ? 52'b0000000001000000000000000000000000000000000000000000 : 52'b0000000000000000000000000000000000000000000000000000);
+			default: ex4_half_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac_i ? 52'b0000000001000000000000000000000000000000000000000000 : 52'b0000000000000000000000000000000000000000000000000000);
 		endcase
-	always @(vfdsu_ex4_expnt_rst[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac)
-		case (vfdsu_ex4_expnt_rst[12:0])
+	always @(vfdsu_ex4_expnt_rst_i[12:0] or ex4_frac[54:1] or vfdsu_ex4_denorm_to_tiny_frac_i)
+		case (vfdsu_ex4_expnt_rst_i[12:0])
 			13'h0001: ex4_bfloat_denorm_frac[51:0] = {ex4_frac[52:1]};
 			13'h0000: ex4_bfloat_denorm_frac[51:0] = {ex4_frac[53:2]};
 			13'h1fff: ex4_bfloat_denorm_frac[51:0] = {ex4_frac[54:3]};
@@ -218,34 +218,34 @@ module ct_vfdsu_pack (
 			13'h1ffc: ex4_bfloat_denorm_frac[51:0] = {3'b000, ex4_frac[54:6]};
 			13'h1ffb: ex4_bfloat_denorm_frac[51:0] = {4'b0000, ex4_frac[54:7]};
 			13'h1ffa: ex4_bfloat_denorm_frac[51:0] = {5'b00000, ex4_frac[54:8]};
-			default: ex4_bfloat_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac ? 52'b0000001000000000000000000000000000000000000000000000 : 52'b0000000000000000000000000000000000000000000000000000);
+			default: ex4_bfloat_denorm_frac[51:0] = (vfdsu_ex4_denorm_to_tiny_frac_i ? 52'b0000001000000000000000000000000000000000000000000000 : 52'b0000000000000000000000000000000000000000000000000000);
 		endcase
-	assign ex4_denorm_potnt_norm = (vfdsu_ex4_potnt_norm[1] && ex4_frac[53]) || (vfdsu_ex4_potnt_norm[0] && ex4_frac[54]);
-	assign ex4_rslt_denorm = (!vfdsu_ex4_result_qnan && !vfdsu_ex4_result_zero) && (vfdsu_ex4_rslt_denorm && !ex4_denorm_potnt_norm);
-	assign ex4_denorm_result[63:0] = (vfdsu_ex4_double ? {vfdsu_ex4_result_sign, 11'h000, ex4_denorm_frac[51:0]} : (vfdsu_ex4_single ? {32'hffffffff, vfdsu_ex4_result_sign, 8'h00, ex4_single_denorm_frac[51:29]} : (vfdsu_ex4_half ? {48'hffffffffffff, vfdsu_ex4_result_sign, 5'h00, ex4_half_denorm_frac[51:42]} : {48'hffffffffffff, vfdsu_ex4_result_sign, 8'h00, ex4_bfloat_denorm_frac[51:45]})));
-	assign ex4_half_lfn[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, 5'h1e, {10 {1'b1}}};
-	assign ex4_half_rst_qnan[63:0] = {48'hffffffffffff, vfdsu_ex4_qnan_sign, 6'h3f, vfdsu_ex4_qnan_f[8:0]};
-	assign ex4_half_rst_inf[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, 15'h7c00};
-	assign ex4_half_rst_norm[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, ex4_expnt_rst[4:0], ex4_frac_52[51:42]};
-	assign ex4_half_rst0[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, 15'h0000};
-	assign ex4_bfloat_lfn[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, 8'hfe, {7 {1'b1}}};
-	assign ex4_bfloat_rst_qnan[63:0] = {48'hffffffffffff, vfdsu_ex4_qnan_sign, 9'h1ff, vfdsu_ex4_qnan_f[5:0]};
-	assign ex4_bfloat_rst_inf[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, 15'h7f80};
-	assign ex4_bfloat_rst_norm[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, ex4_expnt_rst[7:0], ex4_frac_52[51:45]};
-	assign ex4_bfloat_rst0[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign, 15'h0000};
-	assign ex4_rst_nor = vfdsu_ex4_result_nor;
-	assign ex4_of_plus = (vfdsu_ex4_potnt_of && |ex4_frac[54:53]) && ex4_rst_nor;
-	assign ex4_uf_plus = (vfdsu_ex4_potnt_uf && ~|ex4_frac[54:53]) && ex4_rst_nor;
-	assign ex4_result_lfn = (ex4_of_plus && vfdsu_ex4_of_rst_lfn) || vfdsu_ex4_result_lfn;
-	assign ex4_result_inf = (ex4_of_plus && !vfdsu_ex4_of_rst_lfn) || vfdsu_ex4_result_inf;
-	assign ex4_doub_lfn[63:0] = {vfdsu_ex4_result_sign, 11'h7fe, {52 {1'b1}}};
-	assign ex4_sing_lfn[63:0] = {32'hffffffff, vfdsu_ex4_result_sign, 8'hfe, {23 {1'b1}}};
-	assign ex4_doub_rst0[63:0] = {vfdsu_ex4_result_sign, 63'b000000000000000000000000000000000000000000000000000000000000000};
-	assign ex4_sing_rst0[63:0] = {32'hffffffff, vfdsu_ex4_result_sign, 31'b0000000000000000000000000000000};
-	assign ex4_doub_rst_qnan[63:0] = {vfdsu_ex4_qnan_sign, 12'hfff, vfdsu_ex4_qnan_f[50:0]};
-	assign ex4_sing_rst_qnan[63:0] = {32'hffffffff, vfdsu_ex4_qnan_sign, 9'h1ff, vfdsu_ex4_qnan_f[21:0]};
-	assign ex4_doub_rst_inf[63:0] = {vfdsu_ex4_result_sign, 63'h7ff0000000000000};
-	assign ex4_sing_rst_inf[63:0] = {32'hffffffff, vfdsu_ex4_result_sign, 31'h7f800000};
+	assign ex4_denorm_potnt_norm = (vfdsu_ex4_potnt_norm_i[1] && ex4_frac[53]) || (vfdsu_ex4_potnt_norm_i[0] && ex4_frac[54]);
+	assign ex4_rslt_denorm = (!vfdsu_ex4_result_qnan_i && !vfdsu_ex4_result_zero_i) && (vfdsu_ex4_rslt_denorm_i && !ex4_denorm_potnt_norm);
+	assign ex4_denorm_result[63:0] = (vfdsu_ex4_double_i ? {vfdsu_ex4_result_sign_i, 11'h000, ex4_denorm_frac[51:0]} : (vfdsu_ex4_single_i ? {32'hffffffff, vfdsu_ex4_result_sign_i, 8'h00, ex4_single_denorm_frac[51:29]} : (vfdsu_ex4_half_i ? {48'hffffffffffff, vfdsu_ex4_result_sign_i, 5'h00, ex4_half_denorm_frac[51:42]} : {48'hffffffffffff, vfdsu_ex4_result_sign_i, 8'h00, ex4_bfloat_denorm_frac[51:45]})));
+	assign ex4_half_lfn[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, 5'h1e, {10 {1'b1}}};
+	assign ex4_half_rst_qnan[63:0] = {48'hffffffffffff, vfdsu_ex4_qnan_sign_i, 6'h3f, vfdsu_ex4_qnan_f_i[8:0]};
+	assign ex4_half_rst_inf[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, 15'h7c00};
+	assign ex4_half_rst_norm[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, ex4_expnt_rst[4:0], ex4_frac_52[51:42]};
+	assign ex4_half_rst0[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, 15'h0000};
+	assign ex4_bfloat_lfn[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, 8'hfe, {7 {1'b1}}};
+	assign ex4_bfloat_rst_qnan[63:0] = {48'hffffffffffff, vfdsu_ex4_qnan_sign_i, 9'h1ff, vfdsu_ex4_qnan_f_i[5:0]};
+	assign ex4_bfloat_rst_inf[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, 15'h7f80};
+	assign ex4_bfloat_rst_norm[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, ex4_expnt_rst[7:0], ex4_frac_52[51:45]};
+	assign ex4_bfloat_rst0[63:0] = {48'hffffffffffff, vfdsu_ex4_result_sign_i, 15'h0000};
+	assign ex4_rst_nor = vfdsu_ex4_result_nor_i;
+	assign ex4_of_plus = (vfdsu_ex4_potnt_of_i && |ex4_frac[54:53]) && ex4_rst_nor;
+	assign ex4_uf_plus = (vfdsu_ex4_potnt_uf_i && ~|ex4_frac[54:53]) && ex4_rst_nor;
+	assign ex4_result_lfn = (ex4_of_plus && vfdsu_ex4_of_rst_lfn_i) || vfdsu_ex4_result_lfn_i;
+	assign ex4_result_inf = (ex4_of_plus && !vfdsu_ex4_of_rst_lfn_i) || vfdsu_ex4_result_inf_i;
+	assign ex4_doub_lfn[63:0] = {vfdsu_ex4_result_sign_i, 11'h7fe, {52 {1'b1}}};
+	assign ex4_sing_lfn[63:0] = {32'hffffffff, vfdsu_ex4_result_sign_i, 8'hfe, {23 {1'b1}}};
+	assign ex4_doub_rst0[63:0] = {vfdsu_ex4_result_sign_i, 63'b000000000000000000000000000000000000000000000000000000000000000};
+	assign ex4_sing_rst0[63:0] = {32'hffffffff, vfdsu_ex4_result_sign_i, 31'b0000000000000000000000000000000};
+	assign ex4_doub_rst_qnan[63:0] = {vfdsu_ex4_qnan_sign_i, 12'hfff, vfdsu_ex4_qnan_f_i[50:0]};
+	assign ex4_sing_rst_qnan[63:0] = {32'hffffffff, vfdsu_ex4_qnan_sign_i, 9'h1ff, vfdsu_ex4_qnan_f_i[21:0]};
+	assign ex4_doub_rst_inf[63:0] = {vfdsu_ex4_result_sign_i, 63'h7ff0000000000000};
+	assign ex4_sing_rst_inf[63:0] = {32'hffffffff, vfdsu_ex4_result_sign_i, 31'h7f800000};
 	always @(ex4_frac[54:0])
 		casez (ex4_frac[54:53])
 			2'b00: ex4_frac_52[51:0] = ex4_frac[51:0];
@@ -253,25 +253,25 @@ module ct_vfdsu_pack (
 			2'b1z: ex4_frac_52[51:0] = ex4_frac[53:2];
 			default: ex4_frac_52[51:0] = 52'b0000000000000000000000000000000000000000000000000000;
 		endcase
-	assign ex4_doub_rst_norm[63:0] = {vfdsu_ex4_result_sign, ex4_expnt_rst[10:0], ex4_frac_52[51:0]};
-	assign ex4_sing_rst_norm[63:0] = {32'hffffffff, vfdsu_ex4_result_sign, ex4_expnt_rst[7:0], ex4_frac_52[51:29]};
-	assign ex4_rst_lfn[63:0] = (vfdsu_ex4_double ? ex4_doub_lfn[63:0] : (vfdsu_ex4_single ? ex4_sing_lfn[63:0] : (vfdsu_ex4_half ? ex4_half_lfn[63:0] : ex4_bfloat_lfn[63:0])));
-	assign ex4_rst0[63:0] = (vfdsu_ex4_double ? ex4_doub_rst0[63:0] : (vfdsu_ex4_single ? ex4_sing_rst0[63:0] : (vfdsu_ex4_half ? ex4_half_rst0[63:0] : ex4_bfloat_rst0[63:0])));
-	assign ex4_rst_qnan[63:0] = (vfdsu_ex4_double ? ex4_doub_rst_qnan[63:0] : (vfdsu_ex4_single ? ex4_sing_rst_qnan[63:0] : (vfdsu_ex4_half ? ex4_half_rst_qnan[63:0] : ex4_bfloat_rst_qnan[63:0])));
-	assign ex4_rst_norm[63:0] = (vfdsu_ex4_double ? ex4_doub_rst_norm[63:0] : (vfdsu_ex4_single ? ex4_sing_rst_norm[63:0] : (vfdsu_ex4_half ? ex4_half_rst_norm[63:0] : ex4_bfloat_rst_norm[63:0])));
-	assign ex4_rst_inf[63:0] = (vfdsu_ex4_double ? ex4_doub_rst_inf[63:0] : (vfdsu_ex4_single ? ex4_sing_rst_inf[63:0] : (vfdsu_ex4_half ? ex4_half_rst_inf[63:0] : ex4_bfloat_rst_inf[63:0])));
-	assign ex4_cor_uf = ((vfdsu_ex4_uf || ex4_denorm_potnt_norm) || ex4_uf_plus) && vfdsu_ex4_nx;
-	assign ex4_cor_nx = (vfdsu_ex4_nx || vfdsu_ex4_of) || ex4_of_plus;
-	assign ex4_out_expt[4:0] = {vfdsu_ex4_nv, vfdsu_ex4_dz, vfdsu_ex4_of | ex4_of_plus, ex4_cor_uf, ex4_cor_nx};
-	assign ex4_final_rst_norm = (((!vfdsu_ex4_result_qnan && !ex4_result_inf) && !ex4_result_lfn) && !vfdsu_ex4_result_zero) && !ex4_rslt_denorm;
-	always @(ex4_rst_norm[63:0] or ex4_result_lfn or vfdsu_ex4_result_qnan or ex4_rst_qnan[63:0] or ex4_rst0[63:0] or ex4_rslt_denorm or ex4_denorm_result[63:0] or ex4_result_inf or ex4_final_rst_norm or ex4_rst_lfn[63:0] or vfdsu_ex4_result_zero or ex4_rst_inf[63:0])
-		case ({ex4_rslt_denorm, vfdsu_ex4_result_qnan, ex4_result_inf, ex4_result_lfn, vfdsu_ex4_result_zero, ex4_final_rst_norm})
-			6'b100000: ex4_out_result[63:0] = ex4_denorm_result[63:0];
-			6'b010000: ex4_out_result[63:0] = ex4_rst_qnan[63:0];
-			6'b001000: ex4_out_result[63:0] = ex4_rst_inf[63:0];
-			6'b000100: ex4_out_result[63:0] = ex4_rst_lfn[63:0];
-			6'b000010: ex4_out_result[63:0] = ex4_rst0[63:0];
-			6'b000001: ex4_out_result[63:0] = ex4_rst_norm[63:0];
-			default: ex4_out_result[63:0] = 64'b0000000000000000000000000000000000000000000000000000000000000000;
+	assign ex4_doub_rst_norm[63:0] = {vfdsu_ex4_result_sign_i, ex4_expnt_rst[10:0], ex4_frac_52[51:0]};
+	assign ex4_sing_rst_norm[63:0] = {32'hffffffff, vfdsu_ex4_result_sign_i, ex4_expnt_rst[7:0], ex4_frac_52[51:29]};
+	assign ex4_rst_lfn[63:0] = (vfdsu_ex4_double_i ? ex4_doub_lfn[63:0] : (vfdsu_ex4_single_i ? ex4_sing_lfn[63:0] : (vfdsu_ex4_half_i ? ex4_half_lfn[63:0] : ex4_bfloat_lfn[63:0])));
+	assign ex4_rst0[63:0] = (vfdsu_ex4_double_i ? ex4_doub_rst0[63:0] : (vfdsu_ex4_single_i ? ex4_sing_rst0[63:0] : (vfdsu_ex4_half_i ? ex4_half_rst0[63:0] : ex4_bfloat_rst0[63:0])));
+	assign ex4_rst_qnan[63:0] = (vfdsu_ex4_double_i ? ex4_doub_rst_qnan[63:0] : (vfdsu_ex4_single_i ? ex4_sing_rst_qnan[63:0] : (vfdsu_ex4_half_i ? ex4_half_rst_qnan[63:0] : ex4_bfloat_rst_qnan[63:0])));
+	assign ex4_rst_norm[63:0] = (vfdsu_ex4_double_i ? ex4_doub_rst_norm[63:0] : (vfdsu_ex4_single_i ? ex4_sing_rst_norm[63:0] : (vfdsu_ex4_half_i ? ex4_half_rst_norm[63:0] : ex4_bfloat_rst_norm[63:0])));
+	assign ex4_rst_inf[63:0] = (vfdsu_ex4_double_i ? ex4_doub_rst_inf[63:0] : (vfdsu_ex4_single_i ? ex4_sing_rst_inf[63:0] : (vfdsu_ex4_half_i ? ex4_half_rst_inf[63:0] : ex4_bfloat_rst_inf[63:0])));
+	assign ex4_cor_uf = ((vfdsu_ex4_uf_i || ex4_denorm_potnt_norm) || ex4_uf_plus) && vfdsu_ex4_nx_i;
+	assign ex4_cor_nx = (vfdsu_ex4_nx_i || vfdsu_ex4_of_i) || ex4_of_plus;
+	assign ex4_out_expt_o[4:0] = {vfdsu_ex4_nv_i, vfdsu_ex4_dz_i, vfdsu_ex4_of_i | ex4_of_plus, ex4_cor_uf, ex4_cor_nx};
+	assign ex4_final_rst_norm = (((!vfdsu_ex4_result_qnan_i && !ex4_result_inf) && !ex4_result_lfn) && !vfdsu_ex4_result_zero_i) && !ex4_rslt_denorm;
+	always @(ex4_rst_norm[63:0] or ex4_result_lfn or vfdsu_ex4_result_qnan_i or ex4_rst_qnan[63:0] or ex4_rst0[63:0] or ex4_rslt_denorm or ex4_denorm_result[63:0] or ex4_result_inf or ex4_final_rst_norm or ex4_rst_lfn[63:0] or vfdsu_ex4_result_zero_i or ex4_rst_inf[63:0])
+		case ({ex4_rslt_denorm, vfdsu_ex4_result_qnan_i, ex4_result_inf, ex4_result_lfn, vfdsu_ex4_result_zero_i, ex4_final_rst_norm})
+			6'b100000: ex4_out_result_o[63:0] = ex4_denorm_result[63:0];
+			6'b010000: ex4_out_result_o[63:0] = ex4_rst_qnan[63:0];
+			6'b001000: ex4_out_result_o[63:0] = ex4_rst_inf[63:0];
+			6'b000100: ex4_out_result_o[63:0] = ex4_rst_lfn[63:0];
+			6'b000010: ex4_out_result_o[63:0] = ex4_rst0[63:0];
+			6'b000001: ex4_out_result_o[63:0] = ex4_rst_norm[63:0];
+			default: ex4_out_result_o[63:0] = 64'b0000000000000000000000000000000000000000000000000000000000000000;
 		endcase
 endmodule

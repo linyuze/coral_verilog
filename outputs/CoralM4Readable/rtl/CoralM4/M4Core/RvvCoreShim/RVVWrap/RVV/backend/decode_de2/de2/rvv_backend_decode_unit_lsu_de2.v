@@ -1,18 +1,18 @@
 // 原始实现  hdl/verilog/rvv/design/rvv_backend_decode_unit_lsu_de2.sv
 // CoralNPU M4 | rvv_backend_decode_unit_lsu_de2 | SV → Verilog
 module rvv_backend_decode_unit_lsu_de2 (
-	lcmd_valid,
-	lcmd,
-	uop_index_remain,
-	uop_valid,
-	uop
+	lcmd_valid_i,
+	lcmd_i,
+	uop_index_remain_i,
+	uop_valid_o,
+	uop_o
 );
 	reg _sv2v_0;
-	input wire lcmd_valid;
-	input wire [198:0] lcmd;
-	input wire [4:0] uop_index_remain;
-	output reg [5:0] uop_valid;
-	output wire [1205:0] uop;
+	input wire lcmd_valid_i;  // 输入 lcmd 有效
+	input wire [198:0] lcmd_i;  // 输入 lcmd
+	input wire [4:0] uop_index_remain_i;  // 输入 uop 索引
+	output reg [5:0] uop_valid_o;  // 输出 uop 有效
+	output wire [1205:0] uop_o;  // 输出 uop
 	wire [5:0] inst_funct6;
 	wire [2:0] inst_nf;
 	wire [0:0] inst_vm;
@@ -55,25 +55,25 @@ module rvv_backend_decode_unit_lsu_de2 (
 	reg [5:0] pshrob_valid;
 	wire pshlsu_valid;
 	reg [5:0] funct6_lsu;
-	assign inst_funct6 = (lcmd_valid ? lcmd[160:155] : 'b0);
-	assign inst_nf = (lcmd_valid ? lcmd[160:158] : 'b0);
-	assign inst_vm = (lcmd_valid ? lcmd[154] : 'b0);
-	assign inst_vs2 = (lcmd_valid ? lcmd[153:149] : 'b0);
-	assign inst_umop = (lcmd_valid ? lcmd[153:149] : 'b0);
-	assign inst_funct3 = (lcmd_valid ? lcmd[143:141] : 'b0);
-	assign inst_vd = (lcmd_valid ? lcmd[140:136] : 'b0);
-	assign inst_opcode = (lcmd_valid ? lcmd[162-:2] : 2'd2);
-	assign vector_csr_lsu = (lcmd_valid ? lcmd[103-:53] : 'b0);
-	assign csr_vstart = (lcmd_valid ? lcmd[94-:7] : 'b0);
-	assign rs1 = (lcmd_valid ? lcmd[135-:32] : 'b0);
-	assign uop_index_max = (lcmd_valid ? lcmd[14-:5] : 'b0);
-	assign emul_vd = (lcmd_valid ? lcmd[27-:4] : 4'd8);
-	assign emul_vs2 = (lcmd_valid ? lcmd[31-:4] : 4'd8);
-	assign emul_max = (lcmd_valid ? lcmd[23-:4] : 4'd8);
-	assign eew_vd = (lcmd_valid ? lcmd[44-:3] : 3'd0);
-	assign eew_vs2 = (lcmd_valid ? lcmd[47-:3] : 3'd0);
-	assign eew_max = (lcmd_valid ? lcmd[38-:3] : 3'd0);
-	assign reduced_lmul = (lcmd_valid ? lcmd[76-:3] : 3'd4);
+	assign inst_funct6 = (lcmd_valid_i ? lcmd_i[160:155] : 'b0);
+	assign inst_nf = (lcmd_valid_i ? lcmd_i[160:158] : 'b0);
+	assign inst_vm = (lcmd_valid_i ? lcmd_i[154] : 'b0);
+	assign inst_vs2 = (lcmd_valid_i ? lcmd_i[153:149] : 'b0);
+	assign inst_umop = (lcmd_valid_i ? lcmd_i[153:149] : 'b0);
+	assign inst_funct3 = (lcmd_valid_i ? lcmd_i[143:141] : 'b0);
+	assign inst_vd = (lcmd_valid_i ? lcmd_i[140:136] : 'b0);
+	assign inst_opcode = (lcmd_valid_i ? lcmd_i[162-:2] : 2'd2);
+	assign vector_csr_lsu = (lcmd_valid_i ? lcmd_i[103-:53] : 'b0);
+	assign csr_vstart = (lcmd_valid_i ? lcmd_i[94-:7] : 'b0);
+	assign rs1 = (lcmd_valid_i ? lcmd_i[135-:32] : 'b0);
+	assign uop_index_max = (lcmd_valid_i ? lcmd_i[14-:5] : 'b0);
+	assign emul_vd = (lcmd_valid_i ? lcmd_i[27-:4] : 4'd8);
+	assign emul_vs2 = (lcmd_valid_i ? lcmd_i[31-:4] : 4'd8);
+	assign emul_max = (lcmd_valid_i ? lcmd_i[23-:4] : 4'd8);
+	assign eew_vd = (lcmd_valid_i ? lcmd_i[44-:3] : 3'd0);
+	assign eew_vs2 = (lcmd_valid_i ? lcmd_i[47-:3] : 3'd0);
+	assign eew_max = (lcmd_valid_i ? lcmd_i[38-:3] : 3'd0);
+	assign reduced_lmul = (lcmd_valid_i ? lcmd_i[76-:3] : 3'd4);
 	assign valid_lsu_opcode = (inst_opcode == 2'd0) || (inst_opcode == 2'd1);
 	assign lsu_is_store = inst_opcode == 2'd1;
 	localparam CONSTANT_STRIDE = 3'b010;
@@ -141,7 +141,7 @@ module rvv_backend_decode_unit_lsu_de2 (
 			end
 		endcase
 	end
-	assign uop_index_base = uop_index_remain;
+	assign uop_index_base = uop_index_remain_i;
 	genvar _gv_j_18;
 	generate
 		for (_gv_j_18 = 0; _gv_j_18 < 6; _gv_j_18 = _gv_j_18 + 1) begin : GET_UOP_INDEX
@@ -156,7 +156,7 @@ module rvv_backend_decode_unit_lsu_de2 (
 			reg signed [31:0] i;
 			for (i = 0; i < 6; i = i + 1)
 				begin : GET_UOP_VALID
-					uop_valid[i] = lcmd_valid & (uop_index_current[i * 6+:6] <= {1'b0, uop_index_max});
+					uop_valid_o[i] = lcmd_valid_i & (uop_index_current[i * 6+:6] <= {1'b0, uop_index_max});
 				end
 		end
 	end
@@ -192,7 +192,7 @@ module rvv_backend_decode_unit_lsu_de2 (
 		endcase
 	end
 	function automatic [6:0] sv2v_cast_7;
-		input reg [6:0] inp;
+		input reg [6:0] inp;  // 输入 inp
 		sv2v_cast_7 = inp;
 	endfunction
 	always @(*) begin
@@ -614,44 +614,44 @@ module rvv_backend_decode_unit_lsu_de2 (
 	generate
 		for (_gv_j_19 = 0; _gv_j_19 < 6; _gv_j_19 = _gv_j_19 + 1) begin : ASSIGN_RES
 			localparam j = _gv_j_19;
-			assign uop[(j * 201) + 200-:32] = lcmd[198-:32];
-			assign uop[(j * 201) + 167-:4] = lcmd[166-:4];
-			assign uop[(j * 201) + 168] = 'b1;
-			assign uop[(j * 201) + 163-:3] = inst_funct3;
-			assign uop[(j * 201) + 160-:6] = funct6_lsu;
-			assign uop[(j * 201) + 154-:5] = uop_exe_unit;
-			assign uop[(j * 201) + 149-:3] = uop_class;
-			assign uop[(j * 201) + 146] = lsu_is_store;
-			assign uop[(j * 201) + 145-:53] = vector_csr[j * 53+:53];
-			assign uop[(j * 201) + 92-:8] = lcmd[9-:8];
-			assign uop[(j * 201) + 84] = 'b0;
-			assign uop[(j * 201) + 83] = 'b0;
-			assign uop[(j * 201) + 82] = lcmd[1];
-			assign uop[(j * 201) + 81] = lcmd[0];
-			assign uop[(j * 201) + 80] = inst_vm;
-			assign uop[(j * 201) + 79] = 'b1;
-			assign uop[(j * 201) + 78-:5] = (mt_valid ? inst_vd : vd_index[j * 5+:5]);
-			assign uop[(j * 201) + 73-:3] = lcmd[44-:3];
-			assign uop[(j * 201) + 70] = vd_valid;
-			assign uop[(j * 201) + 69] = vs3_valid;
-			assign uop[(j * 201) + 68] = 'b0;
-			assign uop[(j * 201) + 67] = 'b0;
-			assign uop[(j * 201) + 66] = mt_valid;
-			assign uop[(j * 201) + 65-:3] = lcmd[41-:3];
-			assign uop[(j * 201) + 62-:5] = 'b0;
-			assign uop[(j * 201) + 57-:3] = 3'd0;
-			assign uop[(j * 201) + 54] = 'b0;
-			assign uop[(j * 201) + 53-:5] = vs2_index[j * 5+:5];
-			assign uop[(j * 201) + 48-:3] = lcmd[47-:3];
-			assign uop[(j * 201) + 45] = vs2_valid[j];
-			assign uop[(j * 201) + 44-:32] = rs1;
-			assign uop[(j * 201) + 12] = uop_exe_unit == 5'd16;
-			assign uop[(j * 201) + 11-:5] = uop_index[j * 5+:5];
-			assign uop[(j * 201) + 6] = first_uop_valid[j];
-			assign uop[(j * 201) + 5] = last_uop_valid[j];
-			assign uop[(j * 201) + 4-:3] = seg_field_index[j * 3+:3];
-			assign uop[(j * 201) + 1] = pshrob_valid[j];
-			assign uop[j * 201] = pshlsu_valid;
+			assign uop_o[(j * 201) + 200-:32] = lcmd_i[198-:32];
+			assign uop_o[(j * 201) + 167-:4] = lcmd_i[166-:4];
+			assign uop_o[(j * 201) + 168] = 'b1;
+			assign uop_o[(j * 201) + 163-:3] = inst_funct3;
+			assign uop_o[(j * 201) + 160-:6] = funct6_lsu;
+			assign uop_o[(j * 201) + 154-:5] = uop_exe_unit;
+			assign uop_o[(j * 201) + 149-:3] = uop_class;
+			assign uop_o[(j * 201) + 146] = lsu_is_store;
+			assign uop_o[(j * 201) + 145-:53] = vector_csr[j * 53+:53];
+			assign uop_o[(j * 201) + 92-:8] = lcmd_i[9-:8];
+			assign uop_o[(j * 201) + 84] = 'b0;
+			assign uop_o[(j * 201) + 83] = 'b0;
+			assign uop_o[(j * 201) + 82] = lcmd_i[1];
+			assign uop_o[(j * 201) + 81] = lcmd_i[0];
+			assign uop_o[(j * 201) + 80] = inst_vm;
+			assign uop_o[(j * 201) + 79] = 'b1;
+			assign uop_o[(j * 201) + 78-:5] = (mt_valid ? inst_vd : vd_index[j * 5+:5]);
+			assign uop_o[(j * 201) + 73-:3] = lcmd_i[44-:3];
+			assign uop_o[(j * 201) + 70] = vd_valid;
+			assign uop_o[(j * 201) + 69] = vs3_valid;
+			assign uop_o[(j * 201) + 68] = 'b0;
+			assign uop_o[(j * 201) + 67] = 'b0;
+			assign uop_o[(j * 201) + 66] = mt_valid;
+			assign uop_o[(j * 201) + 65-:3] = lcmd_i[41-:3];
+			assign uop_o[(j * 201) + 62-:5] = 'b0;
+			assign uop_o[(j * 201) + 57-:3] = 3'd0;
+			assign uop_o[(j * 201) + 54] = 'b0;
+			assign uop_o[(j * 201) + 53-:5] = vs2_index[j * 5+:5];
+			assign uop_o[(j * 201) + 48-:3] = lcmd_i[47-:3];
+			assign uop_o[(j * 201) + 45] = vs2_valid[j];
+			assign uop_o[(j * 201) + 44-:32] = rs1;
+			assign uop_o[(j * 201) + 12] = uop_exe_unit == 5'd16;
+			assign uop_o[(j * 201) + 11-:5] = uop_index[j * 5+:5];
+			assign uop_o[(j * 201) + 6] = first_uop_valid[j];
+			assign uop_o[(j * 201) + 5] = last_uop_valid[j];
+			assign uop_o[(j * 201) + 4-:3] = seg_field_index[j * 3+:3];
+			assign uop_o[(j * 201) + 1] = pshrob_valid[j];
+			assign uop_o[j * 201] = pshlsu_valid;
 		end
 	endgenerate
 	initial _sv2v_0 = 0;

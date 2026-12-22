@@ -1,16 +1,16 @@
 // 原始实现  hdl/verilog/rvv/design/rvv_backend_decode_unit_ari.sv
 // CoralNPU M4 | rvv_backend_decode_unit_ari | SV → Verilog
 module rvv_backend_decode_unit_ari (
-	inst_valid,
-	inst,
-	lcmd_valid,
-	lcmd
+	inst_valid_i,
+	inst_i,
+	lcmd_valid_o,
+	lcmd_o
 );
 	reg _sv2v_0;
-	input wire inst_valid;
-	input wire [147:0] inst;
-	output wire lcmd_valid;
-	output reg [198:0] lcmd;
+	input wire inst_valid_i;  // 输入 指令 有效
+	input wire [147:0] inst_i;  // 输入 指令
+	output wire lcmd_valid_o;  // 输出 lcmd 有效
+	output reg [198:0] lcmd_o;  // 输出 lcmd
 	wire [5:0] inst_funct6;
 	wire [0:0] inst_vm;
 	wire [4:0] inst_vs2;
@@ -80,28 +80,28 @@ module rvv_backend_decode_unit_ari (
 	wire force_vma_agnostic;
 	wire force_vta_agnostic;
 	genvar _gv_j_13;
-	assign inst_funct6 = (inst_valid ? inst[109:104] : 'b0);
-	assign inst_vm = (inst_valid ? inst[103] : 'b0);
-	assign inst_vs2 = (inst_valid ? inst[102:98] : 'b0);
-	assign vs2_opcode = (inst_valid ? inst[102:98] : 'b0);
-	assign inst_vs1 = (inst_valid ? inst[97:93] : 'b0);
-	assign vs1_opcode = (inst_valid ? inst[97:93] : 'b0);
-	assign inst_imm = (inst_valid ? inst[97:93] : 'b0);
-	assign inst_funct3 = (inst_valid ? inst[92:90] : 'b0);
-	assign inst_vd = (inst_valid ? inst[89:85] : 'b0);
-	assign inst_nr = (inst_valid ? inst_vs1[2:0] : 'b0);
-	assign rs1 = (inst_valid ? inst[84-:32] : 'b0);
-	assign csr_vill = (inst_valid ? inst[52] : 'b0);
-	assign csr_vstart = (inst_valid ? inst[43-:7] : 'b0);
-	assign csr_vl = (inst_valid ? inst[51-:8] : 'b0);
-	assign csr_sew = (inst_valid ? inst[28-:3] : 3'd0);
-	assign csr_lmul = (inst_valid ? inst[22-:3] : 3'd0);
-	assign reduced_lmul = (inst_valid ? inst[25-:3] : 3'd0);
-	assign csr_altfmt = (inst_valid ? inst[19] : 'b0);
-	assign csr_mtwiden = (inst_valid ? inst[18-:2] : 'b0);
-	assign csr_tm = (inst_valid ? inst[16-:14] : 'b0);
+	assign inst_funct6 = (inst_valid_i ? inst_i[109:104] : 'b0);
+	assign inst_vm = (inst_valid_i ? inst_i[103] : 'b0);
+	assign inst_vs2 = (inst_valid_i ? inst_i[102:98] : 'b0);
+	assign vs2_opcode = (inst_valid_i ? inst_i[102:98] : 'b0);
+	assign inst_vs1 = (inst_valid_i ? inst_i[97:93] : 'b0);
+	assign vs1_opcode = (inst_valid_i ? inst_i[97:93] : 'b0);
+	assign inst_imm = (inst_valid_i ? inst_i[97:93] : 'b0);
+	assign inst_funct3 = (inst_valid_i ? inst_i[92:90] : 'b0);
+	assign inst_vd = (inst_valid_i ? inst_i[89:85] : 'b0);
+	assign inst_nr = (inst_valid_i ? inst_vs1[2:0] : 'b0);
+	assign rs1 = (inst_valid_i ? inst_i[84-:32] : 'b0);
+	assign csr_vill = (inst_valid_i ? inst_i[52] : 'b0);
+	assign csr_vstart = (inst_valid_i ? inst_i[43-:7] : 'b0);
+	assign csr_vl = (inst_valid_i ? inst_i[51-:8] : 'b0);
+	assign csr_sew = (inst_valid_i ? inst_i[28-:3] : 3'd0);
+	assign csr_lmul = (inst_valid_i ? inst_i[22-:3] : 3'd0);
+	assign reduced_lmul = (inst_valid_i ? inst_i[25-:3] : 3'd0);
+	assign csr_altfmt = (inst_valid_i ? inst_i[19] : 'b0);
+	assign csr_mtwiden = (inst_valid_i ? inst_i[18-:2] : 'b0);
+	assign csr_tm = (inst_valid_i ? inst_i[16-:14] : 'b0);
 	assign csr_tn = csr_vl[4:0];
-	assign csr_tk = (inst_valid ? inst[2-:3] : 'b0);
+	assign csr_tk = (inst_valid_i ? inst_i[2-:3] : 'b0);
 	localparam OPFVF = 3'b101;
 	localparam OPFVV = 3'b001;
 	localparam OPIVI = 3'b011;
@@ -116,9 +116,9 @@ module rvv_backend_decode_unit_ari (
 		valid_opm = 'b0;
 		valid_opf = 'b0;
 		case (inst_funct3)
-			OPIVV, OPIVX, OPIVI: valid_opi = inst_valid;
-			OPMVV, OPMVX: valid_opm = inst_valid;
-			OPFVV, OPFVF: valid_opf = inst_valid;
+			OPIVV, OPIVX, OPIVI: valid_opi = inst_valid_i;
+			OPMVV, OPMVX: valid_opm = inst_valid_i;
+			OPFVV, OPFVF: valid_opf = inst_valid_i;
 		endcase
 	end
 	localparam NREG1 = 3'b000;
@@ -2476,7 +2476,7 @@ module rvv_backend_decode_unit_ari (
 				endcase
 		endcase
 	end
-	assign inst_encoding_correct = (check_special & check_common) & inst_valid;
+	assign inst_encoding_correct = (check_special & check_common) & inst_valid_i;
 	assign check_vd_overlap_v0 = ((inst_vm == 1'b0) & (inst_vd != 'b0)) | (inst_vm == 1'b1);
 	always @(*) begin
 		if (_sv2v_0)
@@ -2766,7 +2766,7 @@ module rvv_backend_decode_unit_ari (
 	assign check_sew = eew_max != 3'd0;
 	assign check_lmul = emul_max != 4'd8;
 	function automatic [31:0] sv2v_cast_32;
-		input reg [31:0] inp;
+		input reg [31:0] inp;  // 输入 inp
 		sv2v_cast_32 = inp;
 	endfunction
 	assign offset = (inst_funct3 == OPIVI ? sv2v_cast_32(inst_imm) : rs1);
@@ -2908,9 +2908,9 @@ module rvv_backend_decode_unit_ari (
 				endcase
 		endcase
 	end
-	assign check_frm = ((inst[31-:3] < 3'd5) && valid_opf) || !valid_opf;
+	assign check_frm = ((inst_i[31-:3] < 3'd5) && valid_opf) || !valid_opf;
 	function automatic [4:0] sv2v_cast_5;
-		input reg [4:0] inp;
+		input reg [4:0] inp;  // 输入 inp
 		sv2v_cast_5 = inp;
 	endfunction
 	always @(*) begin
@@ -2933,51 +2933,51 @@ module rvv_backend_decode_unit_ari (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		lcmd[198-:148] = inst;
-		lcmd[94-:7] = evstart;
+		lcmd_o[198-:148] = inst_i;
+		lcmd_o[94-:7] = evstart;
 	end
-	assign lcmd_valid = inst_encoding_correct;
+	assign lcmd_valid_o = inst_encoding_correct;
 	wire [3:1] sv2v_tmp_8AEE0;
 	assign sv2v_tmp_8AEE0 = eew_vs1;
-	always @(*) lcmd[50-:3] = sv2v_tmp_8AEE0;
+	always @(*) lcmd_o[50-:3] = sv2v_tmp_8AEE0;
 	wire [3:1] sv2v_tmp_BBA55;
 	assign sv2v_tmp_BBA55 = eew_vs2;
-	always @(*) lcmd[47-:3] = sv2v_tmp_BBA55;
+	always @(*) lcmd_o[47-:3] = sv2v_tmp_BBA55;
 	wire [3:1] sv2v_tmp_31A32;
 	assign sv2v_tmp_31A32 = eew_vd;
-	always @(*) lcmd[44-:3] = sv2v_tmp_31A32;
+	always @(*) lcmd_o[44-:3] = sv2v_tmp_31A32;
 	wire [3:1] sv2v_tmp_0BB9C;
 	assign sv2v_tmp_0BB9C = eew_mt;
-	always @(*) lcmd[41-:3] = sv2v_tmp_0BB9C;
+	always @(*) lcmd_o[41-:3] = sv2v_tmp_0BB9C;
 	wire [3:1] sv2v_tmp_A6D6E;
 	assign sv2v_tmp_A6D6E = eew_max;
-	always @(*) lcmd[38-:3] = sv2v_tmp_A6D6E;
+	always @(*) lcmd_o[38-:3] = sv2v_tmp_A6D6E;
 	wire [4:1] sv2v_tmp_64281;
 	assign sv2v_tmp_64281 = emul_vs1;
-	always @(*) lcmd[35-:4] = sv2v_tmp_64281;
+	always @(*) lcmd_o[35-:4] = sv2v_tmp_64281;
 	wire [4:1] sv2v_tmp_D38C6;
 	assign sv2v_tmp_D38C6 = emul_vs2;
-	always @(*) lcmd[31-:4] = sv2v_tmp_D38C6;
+	always @(*) lcmd_o[31-:4] = sv2v_tmp_D38C6;
 	wire [4:1] sv2v_tmp_BC327;
 	assign sv2v_tmp_BC327 = emul_vd;
-	always @(*) lcmd[27-:4] = sv2v_tmp_BC327;
+	always @(*) lcmd_o[27-:4] = sv2v_tmp_BC327;
 	wire [4:1] sv2v_tmp_2E006;
 	assign sv2v_tmp_2E006 = emul_max;
-	always @(*) lcmd[23-:4] = sv2v_tmp_2E006;
+	always @(*) lcmd_o[23-:4] = sv2v_tmp_2E006;
 	wire [5:1] sv2v_tmp_89909;
 	assign sv2v_tmp_89909 = uop_vstart;
-	always @(*) lcmd[19-:5] = sv2v_tmp_89909;
+	always @(*) lcmd_o[19-:5] = sv2v_tmp_89909;
 	wire [5:1] sv2v_tmp_26494;
 	assign sv2v_tmp_26494 = uop_index_max;
-	always @(*) lcmd[14-:5] = sv2v_tmp_26494;
+	always @(*) lcmd_o[14-:5] = sv2v_tmp_26494;
 	wire [8:1] sv2v_tmp_778A1;
 	assign sv2v_tmp_778A1 = evl;
-	always @(*) lcmd[9-:8] = sv2v_tmp_778A1;
+	always @(*) lcmd_o[9-:8] = sv2v_tmp_778A1;
 	wire [1:1] sv2v_tmp_9DC68;
 	assign sv2v_tmp_9DC68 = force_vma_agnostic;
-	always @(*) lcmd[1] = sv2v_tmp_9DC68;
+	always @(*) lcmd_o[1] = sv2v_tmp_9DC68;
 	wire [1:1] sv2v_tmp_5B9D0;
 	assign sv2v_tmp_5B9D0 = force_vta_agnostic;
-	always @(*) lcmd[0] = sv2v_tmp_5B9D0;
+	always @(*) lcmd_o[0] = sv2v_tmp_5B9D0;
 	initial _sv2v_0 = 0;
 endmodule

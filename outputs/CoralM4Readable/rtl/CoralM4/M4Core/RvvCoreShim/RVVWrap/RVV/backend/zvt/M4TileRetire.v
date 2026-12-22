@@ -5,9 +5,9 @@
 // 原循环按块号、端口号递增写入，相同行最后一次有效写入胜出。
 // 这里按行生成选择器，保持同样优先级，避免对整条 8192 位总线动态写入。
 module M4TileRetire (
-    input  wire          valid,
-    input  wire [17239:0] block_info,
-    output wire [8191:0] rows
+    input  wire          valid_i,  // 输入 有效
+    input  wire [17239:0] block_info_i,  // 输入 块 info
+    output wire [8191:0] rows_o  // 输出 rows
 );
   localparam BLOCK_BITS = 4310;
   localparam INDEX_BASE = 4096;
@@ -24,12 +24,12 @@ module M4TileRetire (
           selected = 128'bx;
           for (block_id = 0; block_id < 4; block_id = block_id + 1)
             for (port_id = tile*8; port_id < tile*8+8; port_id = port_id + 1)
-              if (valid &&
-                  block_info[block_id*BLOCK_BITS + VALID_BASE + port_id] &&
-                  block_info[block_id*BLOCK_BITS + INDEX_BASE + port_id*4 +: 4] == row)
-                selected = block_info[block_id*BLOCK_BITS + port_id*128 +: 128];
+              if (valid_i &&
+                  block_info_i[block_id*BLOCK_BITS + VALID_BASE + port_id] &&
+                  block_info_i[block_id*BLOCK_BITS + INDEX_BASE + port_id*4 +: 4] == row)
+                selected = block_info_i[block_id*BLOCK_BITS + port_id*128 +: 128];
         end
-        assign rows[(tile*16 + row)*128 +: 128] = selected;
+        assign rows_o[(tile*16 + row)*128 +: 128] = selected;
       end
     end
   endgenerate

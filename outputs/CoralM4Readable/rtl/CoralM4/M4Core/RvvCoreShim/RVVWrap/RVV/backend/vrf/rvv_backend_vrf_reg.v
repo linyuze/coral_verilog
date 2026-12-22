@@ -2,17 +2,17 @@
 // 直接子实例  edff_24E3B ×1
 // CoralNPU M4 | rvv_backend_vrf_reg | SV → Verilog
 module rvv_backend_vrf_reg (
-	vreg,
-	wen,
-	wdata,
-	clk,
-	rst_n
+	vreg_o,
+	wen_i,
+	wdata_i,
+	clk_i,
+	rst_n_i
 );
-	output wire [4095:0] vreg;
-	input wire [511:0] wen;
-	input wire [4095:0] wdata;
-	input wire clk;
-	input wire rst_n;
+	output wire [4095:0] vreg_o;  // 输出 vreg
+	input wire [511:0] wen_i;  // 输入 wen
+	input wire [4095:0] wdata_i;  // 输入 wdata
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
 	genvar _gv_i_56;
 	genvar _gv_j_23;
 	generate
@@ -21,11 +21,11 @@ module rvv_backend_vrf_reg (
 			for (_gv_j_23 = 0; _gv_j_23 < 16; _gv_j_23 = _gv_j_23 + 1) begin : genblk1
 				localparam j = _gv_j_23;
 				edff_24E3B vrf_unit1_reg(
-					.q(vreg[(i * 128) + (j * 8)+:8]),
-					.e(wen[(i * 16) + j]),
-					.d(wdata[(i * 128) + (j * 8)+:8]),
-					.clk(clk),
-					.rst_n(rst_n)
+					.q_o(vreg_o[(i * 128) + (j * 8)+:8]),
+					.e_i(wen_i[(i * 16) + j]),
+					.d_i(wdata_i[(i * 128) + (j * 8)+:8]),
+					.clk_i(clk_i),
+					.rst_n_i(rst_n_i)
 				);
 			end
 		end

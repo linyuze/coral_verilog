@@ -2,18 +2,18 @@
 // 直接子实例  7 个，按下方实例名查找
 // CoralNPU M4 | zvt_pe_mulbulk_fp_lane | SV → Verilog
 module zvt_pe_mulbulk_fp_lane (
-	clk,
-	rst_n,
-	reg_enable,
-	up_valid,
-	operands,
-	rnd_mode,
-	mask,
-	src_fmt,
-	dst_fmt,
-	result,
-	status,
-	down_valid
+	clk_i,
+	rst_n_i,
+	reg_enable_i,
+	up_valid_i,
+	operands_i,
+	rnd_mode_i,
+	mask_i,
+	src_fmt_i,
+	dst_fmt_i,
+	result_o,
+	status_o,
+	down_valid_o
 );
     localparam [319:0] M4_FP_FORMATS = 320'h8000000170000000b00000034000000050000000a00000005000000020000000800000007;
 	reg _sv2v_0;
@@ -24,20 +24,20 @@ module zvt_pe_mulbulk_fp_lane (
 	localparam [31:0] fpnew_pkg_FP_FORMAT_BITS = 3;
 	localparam [319:0] fpnew_pkg_FP_ENCODINGS = 320'h8000000170000000b00000034000000050000000a00000005000000020000000800000007;
 	function automatic [31:0] fpnew_pkg_fp_width;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_fp_width = (fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32] + fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 31-:32]) + 1;
 	endfunction
 	function automatic signed [31:0] fpnew_pkg_maximum;
-		input reg signed [31:0] a;
-		input reg signed [31:0] b;
+		input reg signed [31:0] a;  // 输入 a
+		input reg signed [31:0] b;  // 输入 b
 		fpnew_pkg_maximum = (a > b ? a : b);
 	endfunction
 	function automatic [2:0] sv2v_cast_5D882;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_5D882 = inp;
 	endfunction
 	function automatic [31:0] fpnew_pkg_max_fp_width;
-		input reg [0:4] cfg;
+		input reg [0:4] cfg;  // 输入 cfg
 				reg [31:0] i;
 
 		reg [31:0] res;
@@ -52,28 +52,28 @@ module zvt_pe_mulbulk_fp_lane (
 	endfunction
 	localparam [31:0] WIDTH = fpnew_pkg_max_fp_width(FP_FMT_CONFIG);
 	localparam [31:0] NUM_FORMATS = fpnew_pkg_NUM_FP_FORMATS;
-	input wire clk;
-	input wire rst_n;
-	input wire [NUM_MID_REGS - 1:0] reg_enable;
-	input wire up_valid;
-	input wire [(2 * WIDTH) - 1:0] operands;
-	input wire [2:0] rnd_mode;
-	input wire [(WIDTH / 8) - 1:0] mask;
-	input wire [2:0] src_fmt;
-	input wire [2:0] dst_fmt;
-	output reg [WIDTH - 1:0] result;
-	output reg [4:0] status;
-	output wire down_valid;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire [NUM_MID_REGS - 1:0] reg_enable_i;  // 输入 reg 使能
+	input wire up_valid_i;  // 输入 up 有效
+	input wire [(2 * WIDTH) - 1:0] operands_i;  // 输入 operands
+	input wire [2:0] rnd_mode_i;  // 输入 rnd 模式
+	input wire [(WIDTH / 8) - 1:0] mask_i;  // 输入 掩码
+	input wire [2:0] src_fmt_i;  // 输入 源 fmt
+	input wire [2:0] dst_fmt_i;  // 输入 目的 fmt
+	output reg [WIDTH - 1:0] result_o;  // 输出 result
+	output reg [4:0] status_o;  // 输出 状态
+	output wire down_valid_o;  // 输出 down 有效
 	function automatic [31:0] fpnew_pkg_exp_bits;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_exp_bits = fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32];
 	endfunction
 	function automatic [31:0] fpnew_pkg_man_bits;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_man_bits = fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 31-:32];
 	endfunction
 	function automatic [63:0] fpnew_pkg_super_format;
-		input reg [0:4] cfg;
+		input reg [0:4] cfg;  // 输入 cfg
 				reg [31:0] fmt;
 
 		reg [63:0] res;
@@ -92,21 +92,21 @@ module zvt_pe_mulbulk_fp_lane (
 	localparam [31:0] SUPER_EXP_BITS = SUPER_FORMAT[63-:32];
 	localparam [31:0] SUPER_MAN_BITS = SUPER_FORMAT[31-:32];
 	function automatic [31:0] vec_len_calc;
-		input reg _sv2v_unused;
+		input reg _sv2v_unused;  // 输入 sv v
 				reg signed [31:0] i;
 
-		reg [31:0] result;
+		reg [31:0] result_o;
 		reg [31:0] w;
 		begin
-			result = 0;
+			result_o = 0;
 			begin				for (i = 0; i < NUM_FORMATS; i = i + 1)
 					begin
 						w = fpnew_pkg_fp_width(sv2v_cast_5D882(i));
-						if ((WIDTH / w) > result)
-							result = WIDTH / w;
+						if ((WIDTH / w) > result_o)
+							result_o = WIDTH / w;
 					end
 			end
-			vec_len_calc = result;
+			vec_len_calc = result_o;
 		end
 	endfunction
 	localparam [31:0] VEC_LEN = vec_len_calc(0);
@@ -127,12 +127,12 @@ module zvt_pe_mulbulk_fp_lane (
 	generate
 		for (_gv_i_86 = 0; _gv_i_86 < (WIDTH / 8); _gv_i_86 = _gv_i_86 + 1) begin : apply_mask
 			localparam i = _gv_i_86;
-			assign operands_masked[0 + (i * 8)+:8] = (up_valid && mask[i] ? operands[0 + (i * 8)+:8] : 8'b00000000);
-			assign operands_masked[WIDTH + (i * 8)+:8] = (up_valid && mask[i] ? operands[WIDTH + (i * 8)+:8] : 8'b00000000);
+			assign operands_masked[0 + (i * 8)+:8] = (up_valid_i && mask_i[i] ? operands_i[0 + (i * 8)+:8] : 8'b00000000);
+			assign operands_masked[WIDTH + (i * 8)+:8] = (up_valid_i && mask_i[i] ? operands_i[WIDTH + (i * 8)+:8] : 8'b00000000);
 		end
 	endgenerate
 	function automatic [31:0] sv2v_cast_32;
-		input reg [31:0] inp;
+		input reg [31:0] inp;  // 输入 inp
 		sv2v_cast_32 = inp;
 	endfunction
 	generate
@@ -203,7 +203,7 @@ module zvt_pe_mulbulk_fp_lane (
 				end
 				for (_gv_j_30 = 0; _gv_j_30 < FMT_VEC_LEN; _gv_j_30 = _gv_j_30 + 1) begin : gen_vec
 					localparam j = _gv_j_30;
-					assign fmt_product_enable[(i * VEC_LEN) + j] = mask[j * (VEC_LEN / FMT_VEC_LEN)];
+					assign fmt_product_enable[(i * VEC_LEN) + j] = mask_i[j * (VEC_LEN / FMT_VEC_LEN)];
 					wire align_overflow;
 					fp_mulfront #(
 						.IN_EXP_BITS(EXP_BITS),
@@ -212,26 +212,26 @@ module zvt_pe_mulbulk_fp_lane (
 						.OUT_SIG_BITS(PROD_SIG_BITS),
 						.BIAS(((2 ** EXP_BITS) - (2 ** (SUPER_EXP_BITS - 1))) - 1)
 					) u_mulfront(
-						.a_sign(operands_masked[0 + (((j * FMT_BITS) + MAN_BITS) + EXP_BITS)]),
-						.a_exponent(operands_masked[0 + ((j * FMT_BITS) + MAN_BITS)+:EXP_BITS]),
-						.a_mantissa(operands_masked[0 + (j * FMT_BITS)+:MAN_BITS]),
-						.b_sign(operands_masked[WIDTH + (((j * FMT_BITS) + MAN_BITS) + EXP_BITS)]),
-						.b_exponent(operands_masked[WIDTH + ((j * FMT_BITS) + MAN_BITS)+:EXP_BITS]),
-						.b_mantissa(operands_masked[WIDTH + (j * FMT_BITS)+:MAN_BITS]),
-						.prod_exponent_raw(prod_exponent_raw[((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) + (j * ((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1)))+:((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1))]),
-						.prod_exponent_norm(prod_exponent_norm[((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) + (j * ((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1)))+:((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1))]),
-						.align_minimum_exponent(align_minimum_exponent),
-						.align_trimmed_exponent(align_trimmed_exponent),
-						.prod_sign(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 1 + (PROD_EXP_BITS + (PROD_SIG_BITS + 2)) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (1 + (PROD_EXP_BITS + (PROD_SIG_BITS + 2))))]),
-						.prod_exponent(fmt_products[((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_EXP_BITS + (PROD_SIG_BITS + 2) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2))) : (((((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_EXP_BITS + (PROD_SIG_BITS + 2) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2)))) + ((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) >= (PROD_SIG_BITS + 3) ? ((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) - (PROD_SIG_BITS + 3)) + 1 : ((PROD_SIG_BITS + 3) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2))) + 1)) - 1)-:((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) >= (PROD_SIG_BITS + 3) ? ((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) - (PROD_SIG_BITS + 3)) + 1 : ((PROD_SIG_BITS + 3) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2))) + 1)]),
-						.prod_significand(fmt_products[((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_SIG_BITS + 2 : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_SIG_BITS + 2)) : (((((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_SIG_BITS + 2 : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_SIG_BITS + 2))) + ((PROD_SIG_BITS + 2) >= 3 ? PROD_SIG_BITS + 0 : 4 - (PROD_SIG_BITS + 2))) - 1)-:((PROD_SIG_BITS + 2) >= 3 ? PROD_SIG_BITS + 0 : 4 - (PROD_SIG_BITS + 2))]),
-						.prod_round_bit(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 2 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 0)]),
-						.prod_sticky_bit(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 1 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)]),
-						.prod_sticky_msb(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)]),
-						.special_nan(component_nan[j]),
-						.special_inf(component_inf[j]),
-						.special_invalid(component_invalid[j]),
-						.align_overflow(align_overflow)
+						.a_sign_i(operands_masked[0 + (((j * FMT_BITS) + MAN_BITS) + EXP_BITS)]),
+						.a_exponent_i(operands_masked[0 + ((j * FMT_BITS) + MAN_BITS)+:EXP_BITS]),
+						.a_mantissa_i(operands_masked[0 + (j * FMT_BITS)+:MAN_BITS]),
+						.b_sign_i(operands_masked[WIDTH + (((j * FMT_BITS) + MAN_BITS) + EXP_BITS)]),
+						.b_exponent_i(operands_masked[WIDTH + ((j * FMT_BITS) + MAN_BITS)+:EXP_BITS]),
+						.b_mantissa_i(operands_masked[WIDTH + (j * FMT_BITS)+:MAN_BITS]),
+						.prod_exponent_raw_o(prod_exponent_raw[((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) + (j * ((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1)))+:((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1))]),
+						.prod_exponent_norm_o(prod_exponent_norm[((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? 0 : fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) + (j * ((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1)))+:((fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1) >= 0 ? fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 2 : 1 - (fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32] + 1))]),
+						.align_minimum_exponent_i(align_minimum_exponent),
+						.align_trimmed_exponent_i(align_trimmed_exponent),
+						.prod_sign_o(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 1 + (PROD_EXP_BITS + (PROD_SIG_BITS + 2)) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (1 + (PROD_EXP_BITS + (PROD_SIG_BITS + 2))))]),
+						.prod_exponent_o(fmt_products[((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_EXP_BITS + (PROD_SIG_BITS + 2) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2))) : (((((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_EXP_BITS + (PROD_SIG_BITS + 2) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2)))) + ((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) >= (PROD_SIG_BITS + 3) ? ((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) - (PROD_SIG_BITS + 3)) + 1 : ((PROD_SIG_BITS + 3) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2))) + 1)) - 1)-:((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) >= (PROD_SIG_BITS + 3) ? ((PROD_EXP_BITS + (PROD_SIG_BITS + 2)) - (PROD_SIG_BITS + 3)) + 1 : ((PROD_SIG_BITS + 3) - (PROD_EXP_BITS + (PROD_SIG_BITS + 2))) + 1)]),
+						.prod_significand_o(fmt_products[((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_SIG_BITS + 2 : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_SIG_BITS + 2)) : (((((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? PROD_SIG_BITS + 2 : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (PROD_SIG_BITS + 2))) + ((PROD_SIG_BITS + 2) >= 3 ? PROD_SIG_BITS + 0 : 4 - (PROD_SIG_BITS + 2))) - 1)-:((PROD_SIG_BITS + 2) >= 3 ? PROD_SIG_BITS + 0 : 4 - (PROD_SIG_BITS + 2))]),
+						.prod_round_bit_o(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 2 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 0)]),
+						.prod_sticky_bit_o(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 1 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)]),
+						.prod_sticky_msb_o(fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)]),
+						.special_nan_o(component_nan[j]),
+						.special_inf_o(component_inf[j]),
+						.special_invalid_o(component_invalid[j]),
+						.align_overflow_o(align_overflow)
 					);
 					assign component_inf_sign[j] = fmt_products[(((i * VEC_LEN) + j) * ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3 : 1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 1 + (PROD_EXP_BITS + (PROD_SIG_BITS + 2)) : (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - (1 + (PROD_EXP_BITS + (PROD_SIG_BITS + 2))))];
 				end
@@ -243,21 +243,21 @@ module zvt_pe_mulbulk_fp_lane (
 			end
 		end
 	endgenerate
-	wire special_inf = fmt_special_inf[src_fmt];
-	wire special_inf_sign = fmt_special_inf_sign[src_fmt];
-	wire special_nan = fmt_special_nan[src_fmt];
-	wire special_invalid = fmt_special_invalid[src_fmt];
+	wire special_inf = fmt_special_inf[src_fmt_i];
+	wire special_inf_sign = fmt_special_inf_sign[src_fmt_i];
+	wire special_nan = fmt_special_nan[src_fmt_i];
+	wire special_invalid = fmt_special_invalid[src_fmt_i];
 	wire [0:NUM_MID_REGS] mid_valid;
 	wire [(0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * 13) + ((NUM_MID_REGS * 13) - 1) : ((NUM_MID_REGS + 1) * 13) - 1):(0 >= NUM_MID_REGS ? NUM_MID_REGS * 13 : 0)] mid_ctrl_pipe;
 	wire [((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) >= (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) ? ((((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) - (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0)) + 1) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)) + (((0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)) - 1) : ((((0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) - (0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1)) + 1) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)) + (((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)) - 1)):((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) >= (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) ? (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN) : (0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN))] mid_data_pipe;
-	assign mid_valid[0] = up_valid;
-	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 12-:3] = src_fmt;
+	assign mid_valid[0] = up_valid_i;
+	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 12-:3] = src_fmt_i;
 	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 9] = special_nan;
 	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 8] = special_inf;
 	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 7] = special_inf_sign;
 	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 6] = special_invalid;
-	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 5-:3] = dst_fmt;
-	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 2-:3] = (src_fmt == dst_fmt ? rnd_mode : 3'b101);
+	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 5-:3] = dst_fmt_i;
+	assign mid_ctrl_pipe[((0 >= NUM_MID_REGS ? 0 : NUM_MID_REGS) * 13) + 2-:3] = (src_fmt_i == dst_fmt_i ? rnd_mode_i : 3'b101);
 	generate
 		for (_gv_i_86 = 0; _gv_i_86 < NUM_FORMATS; _gv_i_86 = _gv_i_86 + 1) begin : gen_mid_data_in
 			localparam i = _gv_i_86;
@@ -271,25 +271,25 @@ module zvt_pe_mulbulk_fp_lane (
 		end
 	endgenerate
 	function automatic signed [31:0] sv2v_cast_32_signed;
-		input reg signed [31:0] inp;
+		input reg signed [31:0] inp;  // 输入 inp
 		sv2v_cast_32_signed = inp;
 	endfunction
 	generate
 		for (_gv_i_86 = 0; _gv_i_86 < NUM_MID_REGS; _gv_i_86 = _gv_i_86 + 1) begin : gen_mid_pipeline
 			localparam i = _gv_i_86;
 			edff_D401E valid_reg(
-				.q(mid_valid[i + 1]),
-				.d(mid_valid[i]),
-				.e(reg_enable[i]),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(mid_valid[i + 1]),
+				.d_i(mid_valid[i]),
+				.e_i(reg_enable_i[i]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 			edff_C4DB9_54E65 #(.T_fpnew_pkg_FP_FORMAT_BITS(fpnew_pkg_FP_FORMAT_BITS)) ctrl_reg(
-				.q(mid_ctrl_pipe[0 + ((0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 13)+:13]),
-				.d(mid_ctrl_pipe[0 + ((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 13)+:13]),
-				.e(reg_enable[i] & mid_valid[i]),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(mid_ctrl_pipe[0 + ((0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 13)+:13]),
+				.d_i(mid_ctrl_pipe[0 + ((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 13)+:13]),
+				.e_i(reg_enable_i[i] & mid_valid[i]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 			for (_gv_j_30 = 0; _gv_j_30 < NUM_FORMATS; _gv_j_30 = _gv_j_30 + 1) begin : gen_mid_data_reg
 				localparam j = _gv_j_30;
@@ -299,11 +299,11 @@ module zvt_pe_mulbulk_fp_lane (
 						.T_PROD_SIG_BITS(PROD_SIG_BITS),
 						.T_VEC_LEN(VEC_LEN)
 					) data_reg(
-						.q(mid_data_pipe[((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) >= (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) ? ((0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * NUM_FORMATS) + j : (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) - ((((0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * NUM_FORMATS) + j) - (0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1))) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)+:(((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN]),
-						.d(mid_data_pipe[((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) >= (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) ? ((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * NUM_FORMATS) + j : (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) - ((((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * NUM_FORMATS) + j) - (0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1))) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)+:(((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN]),
-						.e((reg_enable[i] & mid_valid[i]) & (sv2v_cast_32_signed(mid_ctrl_pipe[((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 13) + 12-:3]) == j)),
-						.clk(clk),
-						.rst_n(rst_n)
+						.q_o(mid_data_pipe[((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) >= (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) ? ((0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * NUM_FORMATS) + j : (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) - ((((0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * NUM_FORMATS) + j) - (0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1))) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)+:(((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN]),
+						.d_i(mid_data_pipe[((0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1) >= (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) ? ((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * NUM_FORMATS) + j : (0 >= NUM_MID_REGS ? NUM_MID_REGS * NUM_FORMATS : 0) - ((((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * NUM_FORMATS) + j) - (0 >= NUM_MID_REGS ? ((1 - NUM_MID_REGS) * NUM_FORMATS) + ((NUM_MID_REGS * NUM_FORMATS) - 1) : ((NUM_MID_REGS + 1) * NUM_FORMATS) - 1))) * ((((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN)+:(((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) >= ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) ? (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1)) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2)) + 1 : (((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? 0 : ((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) - ((((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2) >= 0 ? (VEC_LEN * (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 3)) - 1 : (VEC_LEN * (1 - (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 2))) + (((1 + PROD_EXP_BITS) + PROD_SIG_BITS) + 1))) + 1) + VEC_LEN]),
+						.e_i((reg_enable_i[i] & mid_valid[i]) & (sv2v_cast_32_signed(mid_ctrl_pipe[((0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 13) + 12-:3]) == j)),
+						.clk_i(clk_i),
+						.rst_n_i(rst_n_i)
 					);
 				end
 				else begin : disabled
@@ -312,7 +312,7 @@ module zvt_pe_mulbulk_fp_lane (
 			end
 		end
 	endgenerate
-	assign down_valid = mid_valid[NUM_MID_REGS];
+	assign down_valid_o = mid_valid[NUM_MID_REGS];
 	wire [2:0] src_fmt_q = mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 12-:3];
 	wire [2:0] dst_fmt_q = mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 5-:3];
 	localparam [31:0] TREE_OUTPUT_SIG_WIDTH = (PROD_SIG_BITS + OVERFLOW_BITS) + 2;
@@ -335,11 +335,11 @@ module zvt_pe_mulbulk_fp_lane (
 	wire vec_out_sticky_msb;
 	wire vec_out_overflow;
 	function automatic [PROD_SIG_BITS - 1:0] sv2v_cast_AB010;
-		input reg [PROD_SIG_BITS - 1:0] inp;
+		input reg [PROD_SIG_BITS - 1:0] inp;  // 输入 inp
 		sv2v_cast_AB010 = inp;
 	endfunction
 	function automatic signed [PROD_EXP_BITS + 1:0] sv2v_cast_88F25_signed;
-		input reg signed [PROD_EXP_BITS + 1:0] inp;
+		input reg signed [PROD_EXP_BITS + 1:0] inp;  // 输入 inp
 		sv2v_cast_88F25_signed = inp;
 	endfunction
 	generate
@@ -424,12 +424,12 @@ module zvt_pe_mulbulk_fp_lane (
 								.VALID_HIGH_BITS(STAGE_IN_WIDTH),
 								.ENABLE_LZA(LAST_STAGE)
 							) u_absaddsub(
-								.a(fmt_tree_significand[(((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)) >= (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k : (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - ((((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k) - (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)))) * sv2v_cast_32((PROD_SIG_BITS + sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) + 2)) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 1 : (((PROD_SIG_BITS + j) + 1) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))) - 1)-:(((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))]),
-								.b(fmt_tree_significand[(((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)) >= (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k + 1) : (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - ((((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k + 1)) - (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)))) * sv2v_cast_32((PROD_SIG_BITS + sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) + 2)) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 1 : (((PROD_SIG_BITS + j) + 1) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))) - 1)-:(((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))]),
-								.do_subtract(fmt_tree_sign[((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k] != fmt_tree_sign[((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k + 1)]),
-								.sum(fmt_tree_significand[(((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)) >= (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j + 1 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - (j + 1)) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k / 2) : (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - ((((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j + 1 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - (j + 1)) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k / 2)) - (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)))) * sv2v_cast_32((PROD_SIG_BITS + sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) + 2)) + (((PROD_SIG_BITS + j) + 2) >= 0 ? (PROD_SIG_BITS + j) + 2 : (((PROD_SIG_BITS + j) + 2) + (((PROD_SIG_BITS + j) + 2) >= 0 ? (PROD_SIG_BITS + j) + 3 : 1 - ((PROD_SIG_BITS + j) + 2))) - 1)-:(((PROD_SIG_BITS + j) + 2) >= 0 ? (PROD_SIG_BITS + j) + 3 : 1 - ((PROD_SIG_BITS + j) + 2))]),
-								.sum_negative(sum_negative),
-								.lza_scnt(scnt_wire)
+								.a_i(fmt_tree_significand[(((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)) >= (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k : (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - ((((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k) - (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)))) * sv2v_cast_32((PROD_SIG_BITS + sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) + 2)) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 1 : (((PROD_SIG_BITS + j) + 1) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))) - 1)-:(((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))]),
+								.b_i(fmt_tree_significand[(((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)) >= (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k + 1) : (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - ((((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k + 1)) - (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)))) * sv2v_cast_32((PROD_SIG_BITS + sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) + 2)) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 1 : (((PROD_SIG_BITS + j) + 1) + (((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))) - 1)-:(((PROD_SIG_BITS + j) + 1) >= 0 ? (PROD_SIG_BITS + j) + 2 : 1 - ((PROD_SIG_BITS + j) + 1))]),
+								.do_subtract_i(fmt_tree_sign[((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k] != fmt_tree_sign[((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k + 1)]),
+								.sum_o(fmt_tree_significand[(((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)) >= (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j + 1 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - (j + 1)) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k / 2) : (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? 0 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - ((((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j + 1 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - (j + 1)) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k / 2)) - (sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + 1) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1 : ((1 - sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + ((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - 1)))) * sv2v_cast_32((PROD_SIG_BITS + sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1)))) + 2)) + (((PROD_SIG_BITS + j) + 2) >= 0 ? (PROD_SIG_BITS + j) + 2 : (((PROD_SIG_BITS + j) + 2) + (((PROD_SIG_BITS + j) + 2) >= 0 ? (PROD_SIG_BITS + j) + 3 : 1 - ((PROD_SIG_BITS + j) + 2))) - 1)-:(((PROD_SIG_BITS + j) + 2) >= 0 ? (PROD_SIG_BITS + j) + 3 : 1 - ((PROD_SIG_BITS + j) + 2))]),
+								.sum_negative_o(sum_negative),
+								.lza_scnt_o(scnt_wire)
 							);
 							assign fmt_tree_sign[((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j + 1 : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - (j + 1)) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + (k / 2)] = fmt_tree_sign[((sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) >= 0 ? j : sv2v_cast_32($clog2(WIDTH / sv2v_cast_32((sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(M4_FP_FORMATS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) - j) * (WIDTH / sv2v_cast_32((sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 63-:32]) + sv2v_cast_32(fpnew_pkg_FP_ENCODINGS[((4 - _gv_i_86) * 64) + 31-:32])) + 1))) + k] ^ sum_negative;
 							if (LAST_STAGE) begin : g_capture_lza
@@ -455,7 +455,7 @@ module zvt_pe_mulbulk_fp_lane (
 		end
 	endgenerate
 	function automatic [((SUPER_EXP_BITS + 0) >= 0 ? SUPER_EXP_BITS + 1 : 1 - (SUPER_EXP_BITS + 0)) - 1:0] sv2v_cast_3EE6F;
-		input reg [((SUPER_EXP_BITS + 0) >= 0 ? SUPER_EXP_BITS + 1 : 1 - (SUPER_EXP_BITS + 0)) - 1:0] inp;
+		input reg [((SUPER_EXP_BITS + 0) >= 0 ? SUPER_EXP_BITS + 1 : 1 - (SUPER_EXP_BITS + 0)) - 1:0] inp;  // 输入 inp
 		sv2v_cast_3EE6F = inp;
 	endfunction
 	fp_align #(
@@ -466,18 +466,18 @@ module zvt_pe_mulbulk_fp_lane (
 		.USE_EXT_LZC(1'b1),
 		.USE_LZA_POSTFIX(1'b1)
 	) u_vec_align(
-		.in_exponent(fmt_tree_exp[((PROD_EXP_BITS + 1) >= 0 ? 0 : PROD_EXP_BITS + 1) + (src_fmt_q * ((PROD_EXP_BITS + 1) >= 0 ? PROD_EXP_BITS + 2 : 1 - (PROD_EXP_BITS + 1)))+:((PROD_EXP_BITS + 1) >= 0 ? PROD_EXP_BITS + 2 : 1 - (PROD_EXP_BITS + 1))]),
-		.in_significand(fmt_tree_sig[src_fmt_q * TREE_OUTPUT_SIG_WIDTH+:TREE_OUTPUT_SIG_WIDTH]),
-		.ext_lzc_cnt(fmt_tree_scnt[src_fmt_q * $clog2(TREE_OUTPUT_SIG_WIDTH)+:$clog2(TREE_OUTPUT_SIG_WIDTH)]),
-		.ext_in_zero(fmt_tree_zero[src_fmt_q]),
-		.align_minimum_exponent(sv2v_cast_3EE6F(1'b1)),
-		.align_trimmed_exponent(sv2v_cast_3EE6F(1'b0)),
-		.out_exponent(vec_out_exp),
-		.out_significand(vec_out_sig),
-		.out_round_bit(vec_out_round_bit),
-		.out_sticky_bit(vec_out_sticky_bit),
-		.out_sticky_msb(vec_out_sticky_msb),
-		.overflow(vec_out_overflow)
+		.in_exponent_i(fmt_tree_exp[((PROD_EXP_BITS + 1) >= 0 ? 0 : PROD_EXP_BITS + 1) + (src_fmt_q * ((PROD_EXP_BITS + 1) >= 0 ? PROD_EXP_BITS + 2 : 1 - (PROD_EXP_BITS + 1)))+:((PROD_EXP_BITS + 1) >= 0 ? PROD_EXP_BITS + 2 : 1 - (PROD_EXP_BITS + 1))]),
+		.in_significand_i(fmt_tree_sig[src_fmt_q * TREE_OUTPUT_SIG_WIDTH+:TREE_OUTPUT_SIG_WIDTH]),
+		.ext_lzc_cnt_i(fmt_tree_scnt[src_fmt_q * $clog2(TREE_OUTPUT_SIG_WIDTH)+:$clog2(TREE_OUTPUT_SIG_WIDTH)]),
+		.ext_in_zero_i(fmt_tree_zero[src_fmt_q]),
+		.align_minimum_exponent_i(sv2v_cast_3EE6F(1'b1)),
+		.align_trimmed_exponent_i(sv2v_cast_3EE6F(1'b0)),
+		.out_exponent_o(vec_out_exp),
+		.out_significand_o(vec_out_sig),
+		.out_round_bit_o(vec_out_round_bit),
+		.out_sticky_bit_o(vec_out_sticky_bit),
+		.out_sticky_msb_o(vec_out_sticky_msb),
+		.overflow_o(vec_out_overflow)
 	);
 	wire preround_sign = fmt_preround_sign[src_fmt_q];
 	wire preround_lead_bit = fmt_preround_lead_bit[src_fmt_q];
@@ -491,17 +491,17 @@ module zvt_pe_mulbulk_fp_lane (
 	wire round_of_to_max_norm;
 	wire [4:0] round_status;
 	fp_rounding #(.FP_FMT_CONFIG(FP_FMT_CONFIG)) u_rounding(
-		.dst_fmt(dst_fmt_q),
-		.rnd_mode(mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 2-:3]),
-		.preround_sign(preround_sign),
-		.preround_exponent(preround_exponent),
-		.preround_mantissa(preround_mantissa),
-		.round_bit(preround_round_bit),
-		.sticky_bit(preround_sticky_bit),
-		.sticky_msb(preround_sticky_msb),
-		.round_normal_result(round_normal_result),
-		.round_of_to_max_norm(round_of_to_max_norm),
-		.status(round_status)
+		.dst_fmt_i(dst_fmt_q),
+		.rnd_mode_i(mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 2-:3]),
+		.preround_sign_i(preround_sign),
+		.preround_exponent_i(preround_exponent),
+		.preround_mantissa_i(preround_mantissa),
+		.round_bit_i(preround_round_bit),
+		.sticky_bit_i(preround_sticky_bit),
+		.sticky_msb_i(preround_sticky_msb),
+		.round_normal_result_o(round_normal_result),
+		.round_of_to_max_norm_o(round_of_to_max_norm),
+		.status_o(round_status)
 	);
 	wire [(NUM_FORMATS * WIDTH) - 1:0] fmt_nan;
 	wire [(NUM_FORMATS * WIDTH) - 1:0] fmt_inf;
@@ -524,21 +524,21 @@ module zvt_pe_mulbulk_fp_lane (
 			;
 		inf_sign = preround_sign;
 		if (mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 9]) begin
-			result = fmt_nan[dst_fmt_q * WIDTH+:WIDTH];
-			status = {mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 6], 4'b0000};
+			result_o = fmt_nan[dst_fmt_q * WIDTH+:WIDTH];
+			status_o = {mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 6], 4'b0000};
 		end
 		else if (mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 8]) begin
 			inf_sign = mid_ctrl_pipe[((0 >= NUM_MID_REGS ? NUM_MID_REGS : NUM_MID_REGS - NUM_MID_REGS) * 13) + 7];
-			result = fmt_inf[dst_fmt_q * WIDTH+:WIDTH];
-			status = 1'sb0;
+			result_o = fmt_inf[dst_fmt_q * WIDTH+:WIDTH];
+			status_o = 1'sb0;
 		end
 		else if (final_align_overflow) begin
-			result = overflow_result;
-			status = 5'b00101;
+			result_o = overflow_result;
+			status_o = 5'b00101;
 		end
 		else begin
-			result = (round_status[2] ? overflow_result : round_normal_result);
-			status = round_status;
+			result_o = (round_status[2] ? overflow_result : round_normal_result);
+			status_o = round_status;
 		end
 	end
 	initial _sv2v_0 = 0;

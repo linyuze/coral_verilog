@@ -1,0 +1,505 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2640 2710" width="2640" height="2710" role="img" aria-labelledby="title">
+    <title id="title">CoralM4.v 内的七个直接子模块和二十二个三级实例</title>
+    <style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif} .wire:hover path{stroke-width:8} .wire:hover text{font-weight:900}</style>
+<rect x="7" y="7" width="2626" height="2696" rx="30" fill="#dceafa" stroke="#112e49" stroke-width="7"/>
+<rect x="10" y="10" width="2620" height="121" rx="20" fill="#112e49" stroke="none" stroke-width="2"/>
+<text x="57" y="86" fill="white" font-weight="800" text-anchor="start" font-size="55">CoralM4.v</text>
+<text x="433" y="81" fill="#cce2f6" font-weight="500" text-anchor="start" font-size="30">328 行   ·   97 口 · 入 540 / 出 473 bit   ·   面积 —   违例 —/—</text>
+<rect x="1606" y="38" width="308" height="64" rx="14" fill="#dceafa" stroke="none" stroke-width="2"/>
+<text x="1760" y="81" fill="#112e49" font-weight="700" text-anchor="middle" font-size="30">一级 · 芯片顶层</text>
+<rect x="1942" y="38" width="308" height="64" rx="14" fill="#fff0cc" stroke="none" stroke-width="2"/>
+<text x="2096" y="81" fill="#112e49" font-weight="700" text-anchor="middle" font-size="30">二级 · 功能模块</text>
+<rect x="2278" y="38" width="308" height="64" rx="14" fill="#d4f5e6" stroke="none" stroke-width="2"/>
+<text x="2432" y="81" fill="#112e49" font-weight="700" text-anchor="middle" font-size="30">三级 · 子实例</text>
+<rect x="70" y="176" width="1070" height="394" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4Host">
+<text x="93" y="225" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4Host.v</text>
+<text x="1116" y="223" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">主机 AXI</text>
+<text x="93" y="265" fill="#466075" font-weight="500" text-anchor="start" font-size="25">host    ·    506 行    ·    45 口 · 入 1,166 / 出 1,296 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M90 286 L1120 286" stroke="#d7b374" stroke-width="2" fill="none"/>
+<rect x="1500" y="176" width="1070" height="350" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4Memory">
+<text x="1523" y="225" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4Memory.v</text>
+<text x="2546" y="223" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">片上存储</text>
+<text x="1523" y="265" fill="#466075" font-weight="500" text-anchor="start" font-size="25">memory    ·    492 行    ·    6 口 · 入 1,570 / 出 1,332 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M1520 286 L2550 286" stroke="#d7b374" stroke-width="2" fill="none"/>
+<rect x="785" y="725" width="1070" height="264" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4External">
+<text x="808" y="774" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4External.v</text>
+<text x="1831" y="772" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">片外 AXI</text>
+<text x="808" y="814" fill="#466075" font-weight="500" text-anchor="start" font-size="25">external    ·    321 行    ·    43 口 · 入 577 / 出 728 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M805 835 L1835 835" stroke="#d7b374" stroke-width="2" fill="none"/>
+<rect x="70" y="1100" width="1070" height="557" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4Control">
+<text x="93" y="1149" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4Control.v</text>
+<text x="1116" y="1147" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">时钟与控制</text>
+<text x="93" y="1189" fill="#466075" font-weight="500" text-anchor="start" font-size="25">control    ·    356 行    ·    22 口 · 入 751 / 出 403 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M90 1210 L1120 1210" stroke="#d7b374" stroke-width="2" fill="none"/>
+<rect x="1500" y="1100" width="1070" height="557" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4Fabric">
+<text x="1523" y="1149" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4Fabric.v</text>
+<text x="2546" y="1147" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">片上互连</text>
+<text x="1523" y="1189" fill="#466075" font-weight="500" text-anchor="start" font-size="25">fabric    ·    690 行    ·    11 口 · 入 1,611 / 出 1,651 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M1520 1210 L2550 1210" stroke="#d7b374" stroke-width="2" fill="none"/>
+<rect x="785" y="1790" width="1070" height="394" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4Debug">
+<text x="808" y="1839" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4Debug.v</text>
+<text x="1831" y="1837" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">调试访问</text>
+<text x="808" y="1879" fill="#466075" font-weight="500" text-anchor="start" font-size="25">debug    ·    279 行    ·    19 口 · 入 387 / 出 414 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M805 1900 L1835 1900" stroke="#d7b374" stroke-width="2" fill="none"/>
+<rect x="785" y="2302" width="1070" height="268" rx="22" fill="#fff0cc" stroke="#ad7017" stroke-width="3"/>
+<a href="connections.html#M4Core">
+<text x="808" y="2351" fill="#112e49" font-weight="750" text-anchor="start" font-size="35">M4Core.v</text>
+<text x="1831" y="2349" fill="#86500b" font-weight="650" text-anchor="end" font-size="29">计算核心</text>
+<text x="808" y="2391" fill="#466075" font-weight="500" text-anchor="start" font-size="25">core    ·    1,163 行    ·    10 口 · 入 459 / 出 619 bit    ·    面积 —   违例 —/—</text>
+</a>
+<path d="M805 2412 L1835 2412" stroke="#d7b374" stroke-width="2" fill="none"/>
+<a href="connections.html#AxiRead2TLUL">
+<rect x="93" y="304" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="278" y="335" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">AxiRead2TLUL</text>
+<text x="278" y="368" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">axiReadConv   ·   117 行</text>
+<text x="278" y="399" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">30 口 · 入 208 / 出 183 bit</text>
+</a>
+<a href="connections.html#TlulRouter_9">
+<rect x="747" y="304" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="932" y="335" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TlulRouter_9</text>
+<text x="932" y="368" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">readRouter   ·   205 行</text>
+<text x="932" y="399" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">64 口 · 入 633 / 出 710 bit</text>
+</a>
+<a href="connections.html#M4Host|axiReadConv|readRouter">
+<g class="wire"><title>axiReadConv → readRouter   5 口 · 44 bit</title>
+<path d="M463 325 L747 325" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(747,325) rotate(0.0)"/>
+<rect x="487.0" y="305.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="605" y="333" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">5 口 · 44 bit</text>
+</g></a>
+<a href="connections.html#M4Host|readRouter|axiReadConv">
+<g class="wire"><title>readRouter → axiReadConv   5 口 · 137 bit</title>
+<path d="M747 395 L463 395" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(463,395) rotate(180.0)"/>
+<rect x="487.0" y="375.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="605" y="403" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">5 口 · 137 bit</text>
+</g></a>
+<text x="605" y="367" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">读请求与应答</text>
+<a href="connections.html#AxiWrite2TLUL">
+<rect x="93" y="439" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="278" y="470" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">AxiWrite2TLUL</text>
+<text x="278" y="503" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">axiWriteConv   ·   137 行</text>
+<text x="278" y="534" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">34 口 · 入 225 / 出 202 bit</text>
+</a>
+<a href="connections.html#TlulRouter_9">
+<rect x="747" y="439" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="932" y="470" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TlulRouter_9</text>
+<text x="932" y="503" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">writeRouter   ·   205 行</text>
+<text x="932" y="534" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">64 口 · 入 633 / 出 710 bit</text>
+</a>
+<a href="connections.html#M4Host|axiWriteConv|writeRouter">
+<g class="wire"><title>axiWriteConv → writeRouter   8 口 · 191 bit</title>
+<path d="M463 460 L747 460" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(747,460) rotate(0.0)"/>
+<rect x="487.0" y="440.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="605" y="468" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">8 口 · 191 bit</text>
+</g></a>
+<a href="connections.html#M4Host|writeRouter|axiWriteConv">
+<g class="wire"><title>writeRouter → axiWriteConv   4 口 · 9 bit</title>
+<path d="M747 530 L463 530" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(463,530) rotate(180.0)"/>
+<rect x="487.0" y="510.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="605" y="538" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">4 口 · 9 bit</text>
+</g></a>
+<text x="605" y="502" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">写请求与应答</text>
+<a href="connections.html#BankedItcm">
+<rect x="1523" y="322" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1708" y="353" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">BankedItcm</text>
+<text x="1708" y="386" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">bankedItcm   ·   254 行</text>
+<text x="1708" y="417" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">83 口 · 入 806 / 出 740 bit</text>
+</a>
+<a href="connections.html#BankedDtcm">
+<rect x="2177" y="322" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="2362" y="353" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">BankedDtcm</text>
+<text x="2362" y="386" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">bankedDtcm   ·   281 行</text>
+<text x="2362" y="417" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">70 口 · 入 766 / 出 592 bit</text>
+</a>
+<text x="2035" y="489" fill="#466075" font-weight="500" text-anchor="middle" font-size="25">指令 8 KiB     /     数据 32 KiB     ·     两个存储体无直连</text>
+<a href="connections.html#ExtArbiter">
+<rect x="808" y="855" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="993" y="886" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">ExtArbiter</text>
+<text x="993" y="919" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">extArbiter   ·   163 行</text>
+<text x="993" y="950" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">67 口 · 入 573 / 出 642 bit</text>
+</a>
+<a href="connections.html#TLUL2Axi">
+<rect x="1462" y="855" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1647" y="886" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TLUL2Axi</text>
+<text x="1647" y="919" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">tlul2Axi   ·   225 行</text>
+<text x="1647" y="950" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">49 口 · 入 349 / 出 396 bit</text>
+</a>
+<a href="connections.html#M4External|extArbiter|tlul2Axi">
+<g class="wire"><title>extArbiter → tlul2Axi   10 口 · 198 bit</title>
+<path d="M1178 876 L1462 876" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(1462,876) rotate(0.0)"/>
+<rect x="1202.0" y="856.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="1320" y="884" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">10 口 · 198 bit</text>
+</g></a>
+<a href="connections.html#M4External|tlul2Axi|extArbiter">
+<g class="wire"><title>tlul2Axi → extArbiter   9 口 · 148 bit</title>
+<path d="M1462 946 L1178 946" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(1178,946) rotate(180.0)"/>
+<rect x="1202.0" y="926.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="1320" y="954" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">9 口 · 148 bit</text>
+</g></a>
+<text x="1320" y="918" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">总线协议转换</text>
+<a href="connections.html#CoreDomainTlulBridge">
+<rect x="1523" y="1235" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1708" y="1266" fill="#112e49" font-weight="700" text-anchor="middle" font-size="23">CoreDomainTlulBridge</text>
+<text x="1708" y="1299" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">fetchBridge   ·   92 行</text>
+<text x="1708" y="1330" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">25 口 · 入 191 / 出 177 bit</text>
+</a>
+<a href="connections.html#TlulRouter_11">
+<rect x="2177" y="1235" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="2362" y="1266" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TlulRouter_11</text>
+<text x="2362" y="1299" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">fetchRouter   ·   151 行</text>
+<text x="2362" y="1330" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">41 口 · 入 338 / 出 228 bit</text>
+</a>
+<a href="connections.html#M4Fabric|fetchBridge|fetchRouter">
+<g class="wire"><title>fetchBridge → fetchRouter   4 口 · 40 bit</title>
+<path d="M1893 1256 L2177 1256" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(2177,1256) rotate(0.0)"/>
+<rect x="1917.0" y="1236.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="2035" y="1264" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">4 口 · 40 bit</text>
+</g></a>
+<a href="connections.html#M4Fabric|fetchRouter|fetchBridge">
+<g class="wire"><title>fetchRouter → fetchBridge   9 口 · 148 bit</title>
+<path d="M2177 1326 L1893 1326" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(1893,1326) rotate(180.0)"/>
+<rect x="1917.0" y="1306.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="2035" y="1334" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">9 口 · 148 bit</text>
+</g></a>
+<text x="2035" y="1298" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">取指与返回</text>
+<a href="connections.html#CoreDomainTlulBridge_1">
+<rect x="1523" y="1389" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1708" y="1420" fill="#112e49" font-weight="700" text-anchor="middle" font-size="23">CoreDomainTlulBridge_1</text>
+<text x="1708" y="1453" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">lsuBridge   ·   105 行</text>
+<text x="1708" y="1484" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">33 口 · 入 342 / 出 328 bit</text>
+</a>
+<a href="connections.html#TlulRouter_12">
+<rect x="2177" y="1389" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="2362" y="1420" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TlulRouter_12</text>
+<text x="2362" y="1453" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">tlulRouter   ·   211 行</text>
+<text x="2362" y="1484" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">70 口 · 入 637 / 出 721 bit</text>
+</a>
+<a href="connections.html#M4Fabric|lsuBridge|tlulRouter">
+<g class="wire"><title>lsuBridge → tlulRouter   8 口 · 191 bit</title>
+<path d="M1893 1410 L2177 1410" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(2177,1410) rotate(0.0)"/>
+<rect x="1917.0" y="1390.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="2035" y="1418" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">8 口 · 191 bit</text>
+</g></a>
+<a href="connections.html#M4Fabric|tlulRouter|lsuBridge">
+<g class="wire"><title>tlulRouter → lsuBridge   9 口 · 148 bit</title>
+<path d="M2177 1480 L1893 1480" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(1893,1480) rotate(180.0)"/>
+<rect x="1917.0" y="1460.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="2035" y="1488" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">9 口 · 148 bit</text>
+</g></a>
+<text x="2035" y="1452" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">数据访存</text>
+<a href="connections.html#TlulRouter_13">
+<rect x="2177" y="1523" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="2362" y="1554" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TlulRouter_13</text>
+<text x="2362" y="1587" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">dmRouter   ·   215 行</text>
+<text x="2362" y="1618" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">72 口 · 入 640 / 出 724 bit</text>
+</a>
+<text x="1842" y="1589" fill="#466075" font-weight="500" text-anchor="middle" font-size="26">调试请求经父模块接入</text>
+<a href="connections.html#RstSync">
+<rect x="93" y="1248" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="278" y="1279" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">RstSync</text>
+<text x="278" y="1312" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">rst_sync   ·   38 行</text>
+<text x="278" y="1343" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">6 口 · 入 4 / 出 2 bit</text>
+</a>
+<a href="connections.html#ClockGate">
+<rect x="747" y="1248" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="932" y="1279" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">ClockGate</text>
+<text x="932" y="1312" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">cg   ·   24 行</text>
+<text x="932" y="1343" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">4 口 · 入 3 / 出 1 bit</text>
+</a>
+<a href="connections.html#M4Control|rst_sync|cg">
+<g class="wire"><title>rst_sync → cg   1 口 · 1 bit</title>
+<path d="M463 1304 L747 1304" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(747,1304) rotate(0.0)"/>
+<rect x="492.0" y="1264.0" width="226" height="80" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="605" y="1297" fill="#006d67" font-weight="500" text-anchor="middle" font-size="22">复位</text>
+<text x="605" y="1326" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">1 口 · 1 bit</text>
+</g></a>
+<a href="connections.html#TlulArbiter_3">
+<rect x="93" y="1508" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="278" y="1539" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">TlulArbiter_3</text>
+<text x="278" y="1572" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">csrArbiter   ·   129 行</text>
+<text x="278" y="1603" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">47 口 · 入 529 / 出 480 bit</text>
+</a>
+<a href="connections.html#CoreTlulCSR">
+<rect x="747" y="1508" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="932" y="1539" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">CoreTlulCSR</text>
+<text x="932" y="1572" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">csr   ·   218 行</text>
+<text x="932" y="1603" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">41 口 · 入 532 / 出 247 bit</text>
+</a>
+<a href="connections.html#M4Control|csrArbiter|csr">
+<g class="wire"><title>csrArbiter → csr   8 口 · 172 bit</title>
+<path d="M463 1529 L747 1529" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(747,1529) rotate(0.0)"/>
+<rect x="487.0" y="1509.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="605" y="1537" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">8 口 · 172 bit</text>
+</g></a>
+<a href="connections.html#M4Control|csr|csrArbiter">
+<g class="wire"><title>csr → csrArbiter   7 口 · 145 bit</title>
+<path d="M747 1599 L463 1599" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(463,1599) rotate(180.0)"/>
+<rect x="487.0" y="1579.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="605" y="1607" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">7 口 · 145 bit</text>
+</g></a>
+<text x="605" y="1571" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">CSR 访问</text>
+<a href="connections.html#M4Control|rst_sync|csrArbiter">
+<g class="wire"><title>rst_sync → csrArbiter   1 口 · 1 bit</title>
+<path d="M265 1360 L265 1508" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(265,1508) rotate(90.0)"/>
+<rect x="168.5" y="1394.0" width="193" height="80" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="265" y="1427" fill="#006d67" font-weight="500" text-anchor="middle" font-size="22">复位</text>
+<text x="265" y="1456" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">1 口 · 1 bit</text>
+</g></a>
+<a href="connections.html#M4Control|rst_sync|csr">
+<g class="wire"><title>rst_sync → csr   1 口 · 1 bit</title>
+<path d="M394 1360 L394 1434 L927 1434 L927 1508" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(927,1508) rotate(90.0)"/>
+<rect x="570.5" y="1394.0" width="193" height="80" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="667" y="1427" fill="#006d67" font-weight="500" text-anchor="middle" font-size="22">复位</text>
+<text x="667" y="1456" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">1 口 · 1 bit</text>
+</g></a>
+<a href="connections.html#CoralNPURRArbiter">
+<rect x="808" y="1992" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="993" y="2023" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">CoralNPURRArbiter</text>
+<text x="993" y="2056" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">dmReqArbiter   ·   65 行</text>
+<text x="993" y="2087" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">18 口 · 入 137 / 出 70 bit</text>
+</a>
+<a href="connections.html#DebugModule">
+<rect x="1462" y="1920" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1647" y="1951" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">DebugModule</text>
+<text x="1647" y="1984" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">dm   ·   282 行</text>
+<text x="1647" y="2015" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">60 口 · 入 320 / 出 377 bit</text>
+</a>
+<a href="connections.html#Queue1_UInt1">
+<rect x="1462" y="2054" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1647" y="2085" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">Queue1_UInt1</text>
+<text x="1647" y="2118" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">inflight   ·   43 行</text>
+<text x="1647" y="2149" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">8 口 · 入 5 / 出 3 bit</text>
+</a>
+<a href="connections.html#M4Debug|dmReqArbiter|dm">
+<g class="wire"><title>dmReqArbiter → dm   3 口 · 66 bit</title>
+<path d="M1178 2020 L1199 2020 L1199 1976 L1462 1976" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(1462,1976) rotate(0.0)"/>
+<rect x="1225.0" y="1936.0" width="190" height="80" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="1320" y="1969" fill="#006d67" font-weight="500" text-anchor="middle" font-size="22">调试命令</text>
+<text x="1320" y="1998" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">3 口 · 66 bit</text>
+</g></a>
+<a href="connections.html#M4Debug|dmReqArbiter|inflight">
+<g class="wire"><title>dmReqArbiter → inflight   1 口 · 1 bit</title>
+<path d="M1178 2072 L1199 2072 L1199 2110 L1462 2110" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(1462,2110) rotate(0.0)"/>
+<rect x="1225.0" y="2070.0" width="190" height="80" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="1320" y="2103" fill="#006d67" font-weight="500" text-anchor="middle" font-size="22">响应归属</text>
+<text x="1320" y="2132" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">1 口 · 1 bit</text>
+</g></a>
+<a href="connections.html#SCore">
+<rect x="808" y="2434" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="993" y="2465" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">SCore</text>
+<text x="993" y="2498" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">score   ·   6,794 行</text>
+<text x="993" y="2529" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">301 口 · 入 10,438 / 出 1,567 bit</text>
+</a>
+<a href="connections.html#RvvCoreShim">
+<rect x="1462" y="2434" width="370" height="112" rx="12" fill="#d4f5e6" stroke="#198269" stroke-width="2"/>
+<text x="1647" y="2465" fill="#112e49" font-weight="700" text-anchor="middle" font-size="26">RvvCoreShim</text>
+<text x="1647" y="2498" fill="#466075" font-weight="500" text-anchor="middle" font-size="22">rvvCore   ·   623 行</text>
+<text x="1647" y="2529" fill="#006d67" font-weight="600" text-anchor="middle" font-size="20">238 口 · 入 950 / 出 9,981 bit</text>
+</a>
+<a href="connections.html#M4Core|score|rvvCore">
+<g class="wire"><title>score → rvvCore   62 口 · 948 bit</title>
+<path d="M1178 2455 L1462 2455" stroke="#006d67" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#006d67" transform="translate(1462,2455) rotate(0.0)"/>
+<rect x="1202.0" y="2435.0" width="236" height="40" rx="10" fill="#e2f5ef" stroke="#006d67" stroke-width="1.4"/>
+<text x="1320" y="2463" fill="#006d67" font-weight="700" text-anchor="middle" font-size="24">62 口 · 948 bit</text>
+</g></a>
+<a href="connections.html#M4Core|rvvCore|score">
+<g class="wire"><title>rvvCore → score   174 口 · 9,981 bit</title>
+<path d="M1462 2525 L1178 2525" stroke="#016083" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#016083" transform="translate(1178,2525) rotate(180.0)"/>
+<rect x="1202.0" y="2505.0" width="236" height="40" rx="10" fill="#e1f1fa" stroke="#016083" stroke-width="1.4"/>
+<text x="1320" y="2533" fill="#016083" font-weight="700" text-anchor="middle" font-size="24">174 口 · 9,981 bit</text>
+</g></a>
+<text x="1320" y="2497" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">派发、访存与写回</text>
+<a href="connections.html#CoralM4|host|memory">
+<g class="wire"><title>host → memory   1 口 · 764 bit</title>
+<path d="M1140 335 L1500 335" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1500,335) rotate(0.0)"/>
+<rect x="1202.0" y="315.0" width="236" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="1320" y="343" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 764 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|memory|host">
+<g class="wire"><title>memory → host   1 口 · 592 bit</title>
+<path d="M1500 405 L1140 405" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(1140,405) rotate(180.0)"/>
+<rect x="1202.0" y="385.0" width="236" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="1320" y="413" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">1 口 · 592 bit</text>
+</g></a>
+<text x="1320" y="377" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">主机读写与返回</text>
+<a href="connections.html#CoralM4|host|control">
+<g class="wire"><title>host → control   1 口 · 382 bit</title>
+<path d="M234 570 L234 1100" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(234,1100) rotate(90.0)"/>
+<rect x="123.0" y="823.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="234" y="851" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 382 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|control|host">
+<g class="wire"><title>control → host   4 口 · 291 bit</title>
+<path d="M484 1100 L484 570" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(484,570) rotate(-90.0)"/>
+<rect x="373.0" y="823.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="484" y="851" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">4 口 · 291 bit</text>
+</g></a>
+<text x="359" y="814" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">CSR 与总线控制</text>
+<a href="connections.html#CoralM4|control|memory">
+<g class="wire"><title>control → memory   2 口 · 2 bit</title>
+<path d="M716 1100 L716 630 L1845 630 L1845 526" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1845,526) rotate(-90.0)"/>
+<rect x="1181.0" y="598.0" width="278" height="64" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="1320" y="623" fill="#245fa0" font-weight="500" text-anchor="middle" font-size="22">时钟与复位</text>
+<text x="1320" y="652" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">2 口 · 2 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|memory|fabric">
+<g class="wire"><title>memory → fabric   1 口 · 740 bit</title>
+<path d="M2168 526 L2168 1100" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(2168,1100) rotate(90.0)"/>
+<rect x="2057.0" y="822.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="2168" y="850" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 740 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|fabric|memory">
+<g class="wire"><title>fabric → memory   1 口 · 804 bit</title>
+<path d="M2418 1100 L2418 526" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(2418,526) rotate(-90.0)"/>
+<rect x="2307.0" y="822.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="2418" y="850" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">1 口 · 804 bit</text>
+</g></a>
+<text x="2293" y="813" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">片上读写与返回</text>
+<a href="connections.html#CoralM4|control|external">
+<g class="wire"><title>control → external   3 口 · 3 bit</title>
+<path d="M941 1100 L941 989" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(941,989) rotate(-90.0)"/>
+<rect x="802.0" y="1012.0" width="278" height="64" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="941" y="1037" fill="#245fa0" font-weight="500" text-anchor="middle" font-size="22">时钟、复位与使能</text>
+<text x="941" y="1066" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">3 口 · 3 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|fabric|external">
+<g class="wire"><title>fabric → external   1 口 · 425 bit</title>
+<path d="M1568 1100 L1568 989" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1568,989) rotate(-90.0)"/>
+<rect x="1457.0" y="1024.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="1568" y="1052" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 425 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|external|fabric">
+<g class="wire"><title>external → fabric   1 口 · 444 bit</title>
+<path d="M1818 989 L1818 1100" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(1818,1100) rotate(90.0)"/>
+<rect x="1707.0" y="1024.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="1818" y="1052" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">1 口 · 444 bit</text>
+</g></a>
+<text x="1693" y="1015" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">片外访存与返回</text>
+<a href="connections.html#CoralM4|control|fabric">
+<g class="wire"><title>control → fabric   3 口 · 4 bit</title>
+<path d="M1140 1332 L1500 1332" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1500,1332) rotate(0.0)"/>
+<rect x="1181.0" y="1300.0" width="278" height="64" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="1320" y="1325" fill="#245fa0" font-weight="500" text-anchor="middle" font-size="22">时钟、复位与控制</text>
+<text x="1320" y="1354" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">3 口 · 4 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|control|debug">
+<g class="wire"><title>control → debug   3 口 · 72 bit</title>
+<path d="M834 1657 L834 1790" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(834,1790) rotate(90.0)"/>
+<rect x="723.0" y="1704.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="834" y="1732" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">3 口 · 72 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|debug|control">
+<g class="wire"><title>debug → control   2 口 · 39 bit</title>
+<path d="M1084 1790 L1084 1657" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(1084,1657) rotate(-90.0)"/>
+<rect x="973.0" y="1704.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="1084" y="1732" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">2 口 · 39 bit</text>
+</g></a>
+<text x="959" y="1695" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">调试控制与状态</text>
+<a href="connections.html#CoralM4|debug|fabric">
+<g class="wire"><title>debug → fabric   1 口 · 194 bit</title>
+<path d="M1558 1790 L1558 1657" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1558,1657) rotate(-90.0)"/>
+<rect x="1447.0" y="1704.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="1558" y="1732" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 194 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|fabric|debug">
+<g class="wire"><title>fabric → debug   1 口 · 148 bit</title>
+<path d="M1808 1657 L1808 1790" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(1808,1790) rotate(90.0)"/>
+<rect x="1697.0" y="1704.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="1808" y="1732" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">1 口 · 148 bit</text>
+</g></a>
+<text x="1683" y="1695" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">调试访问与应答</text>
+<a href="connections.html#CoralM4|control|core">
+<g class="wire"><title>control → core   1 口 · 37 bit</title>
+<path d="M236 1657 L236 2494.0 L785 2494.0" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(785,2494.0) rotate(0.0)"/>
+<rect x="125.0" y="2029.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="236" y="2057" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 37 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|core|control">
+<g class="wire"><title>core → control   2 口 · 292 bit</title>
+<path d="M785 2384.0 L486 2384.0 L486 1657" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(486,1657) rotate(-90.0)"/>
+<rect x="375.0" y="2029.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="486" y="2057" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">2 口 · 292 bit</text>
+</g></a>
+<text x="361" y="2020" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">启动、时钟与状态</text>
+<a href="connections.html#CoralM4|fabric|core">
+<g class="wire"><title>fabric → core   1 口 · 274 bit</title>
+<path d="M2166 1657 L2166 2384.0 L1855 2384.0" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1855,2384.0) rotate(180.0)"/>
+<rect x="2055.0" y="2029.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="2166" y="2057" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">1 口 · 274 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|core|fabric">
+<g class="wire"><title>core → fabric   1 口 · 229 bit</title>
+<path d="M1855 2494.0 L2416 2494.0 L2416 1657" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(2416,1657) rotate(-90.0)"/>
+<rect x="2305.0" y="2029.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="2416" y="2057" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">1 口 · 229 bit</text>
+</g></a>
+<text x="2291" y="2020" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">取指、访存与返回</text>
+<a href="connections.html#CoralM4|debug|core">
+<g class="wire"><title>debug → core   2 口 · 146 bit</title>
+<path d="M1195 2184 L1195 2302" stroke="#245fa0" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#245fa0" transform="translate(1195,2302) rotate(90.0)"/>
+<rect x="1084.0" y="2223.0" width="222" height="40" rx="10" fill="#e5effd" stroke="#245fa0" stroke-width="1.4"/>
+<text x="1195" y="2251" fill="#245fa0" font-weight="700" text-anchor="middle" font-size="24">2 口 · 146 bit</text>
+</g></a>
+<a href="connections.html#CoralM4|core|debug">
+<g class="wire"><title>core → debug   2 口 · 99 bit</title>
+<path d="M1445 2302 L1445 2184" stroke="#52499c" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<path d="M0 0 L-21 -11 L-21 11 Z" fill="#52499c" transform="translate(1445,2184) rotate(-90.0)"/>
+<rect x="1334.0" y="2223.0" width="222" height="40" rx="10" fill="#efedff" stroke="#52499c" stroke-width="1.4"/>
+<text x="1445" y="2251" fill="#52499c" font-weight="700" text-anchor="middle" font-size="24">2 口 · 99 bit</text>
+</g></a>
+<text x="1320" y="2214" fill="#466075" font-weight="600" text-anchor="middle" font-size="20">暂停请求与状态</text>
+<text x="58" y="2631" fill="#245fa0" font-weight="700" text-anchor="start" font-size="28">蓝紫线   二级模块之间</text>
+<text x="450" y="2631" fill="#006d67" font-weight="700" text-anchor="start" font-size="28">青绿线   三级实例之间</text>
+<text x="2580" y="2631" fill="#112e49" font-weight="600" text-anchor="end" font-size="27">每条箭头单独计数，从发送端指向接收端。每对相连端口计 1 口。</text>
+<text x="58" y="2678" fill="#466075" font-weight="500" text-anchor="start" font-size="26">框内为本文件行数和完整接口。线上的 bit 数仅计直连信号，含握手、时钟和复位。面积与建立 / 保持违例栏中的横线表示缺少 DC 数据。</text>
+</svg>

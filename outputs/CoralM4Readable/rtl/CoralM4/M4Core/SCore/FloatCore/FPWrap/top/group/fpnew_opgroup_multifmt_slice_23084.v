@@ -2,7 +2,7 @@
 // CoralNPU M4 | fpnew_opgroup_multifmt_slice_23084 | SV → Verilog
 module fpnew_opgroup_multifmt_slice_23084 (
 	clk_i,
-	rst_ni,
+	rst_ni_i,
 	operands_i,
 	is_boxed_i,
 	rnd_mode_i,
@@ -40,7 +40,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	parameter [1:0] PipeConfig = 2'd0;
 	parameter [0:0] ExtRegEna = 1'b0;
 	function automatic [31:0] fpnew_pkg_num_operands;
-		input reg [1:0] grp;
+		input reg [1:0] grp;  // 输入 grp
 		(* full_case, parallel_case *)
 		case (grp)
 			2'd0: fpnew_pkg_num_operands = 3;
@@ -55,20 +55,20 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	localparam [319:0] fpnew_pkg_FP_ENCODINGS = 320'h8000000170000000b00000034000000050000000a00000005000000020000000800000007;
 	localparam [31:0] fpnew_pkg_FP_FORMAT_BITS = 3;
 	function automatic [31:0] fpnew_pkg_fp_width;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_fp_width = (fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32] + fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 31-:32]) + 1;
 	endfunction
 	function automatic signed [31:0] fpnew_pkg_maximum;
-		input reg signed [31:0] a;
-		input reg signed [31:0] b;
+		input reg signed [31:0] a;  // 输入 a
+		input reg signed [31:0] b;  // 输入 b
 		fpnew_pkg_maximum = (a > b ? a : b);
 	endfunction
 	function automatic [2:0] sv2v_cast_5D882;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_5D882 = inp;
 	endfunction
 	function automatic [31:0] fpnew_pkg_max_fp_width;
-		input reg [0:4] cfg;
+		input reg [0:4] cfg;  // 输入 cfg
 				reg [31:0] i;
 
 		reg [31:0] res;
@@ -82,14 +82,14 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		end
 	endfunction
 	function automatic signed [31:0] fpnew_pkg_minimum;
-		input reg signed [31:0] a;
-		input reg signed [31:0] b;
+		input reg signed [31:0] a;  // 输入 a
+		input reg signed [31:0] b;  // 输入 b
 		fpnew_pkg_minimum = (a < b ? a : b);
 	endfunction
 	function automatic [31:0] fpnew_pkg_max_num_lanes;
-		input reg [31:0] width;
-		input reg [0:4] cfg;
-		input reg vec;
+		input reg [31:0] width;  // 输入 width
+		input reg [0:4] cfg;  // 输入 cfg
+		input reg vec;  // 输入 vec
 			reg [31:0] res;
 				reg [31:0] i;
 						reg [31:0] format_width;
@@ -107,33 +107,33 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	endfunction
 	parameter [31:0] NUM_SIMD_LANES = fpnew_pkg_max_num_lanes(Width, FpFmtConfig, EnableVectors);
 	parameter [31:0] ExtRegEnaWidth = (NumPipeRegs == 0 ? 1 : NumPipeRegs);
-	input wire clk_i;
-	input wire rst_ni;
-	input wire [(NUM_OPERANDS * Width) - 1:0] operands_i;
-	input wire [(NUM_FORMATS * NUM_OPERANDS) - 1:0] is_boxed_i;
-	input wire [2:0] rnd_mode_i;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_ni_i;  // 输入 复位 ni
+	input wire [(NUM_OPERANDS * Width) - 1:0] operands_i;  // 输入 operands
+	input wire [(NUM_FORMATS * NUM_OPERANDS) - 1:0] is_boxed_i;  // 输入 is boxed
+	input wire [2:0] rnd_mode_i;  // 输入 rnd 模式
 	localparam [31:0] fpnew_pkg_OP_BITS = 4;
-	input wire [3:0] op_i;
-	input wire op_mod_i;
-	input wire [2:0] src_fmt_i;
-	input wire [2:0] dst_fmt_i;
+	input wire [3:0] op_i;  // 输入 操作码
+	input wire op_mod_i;  // 输入 操作码 mod
+	input wire [2:0] src_fmt_i;  // 输入 源 fmt
+	input wire [2:0] dst_fmt_i;  // 输入 目的 fmt
 	localparam [31:0] fpnew_pkg_INT_FORMAT_BITS = 2;
-	input wire [1:0] int_fmt_i;
-	input wire vectorial_op_i;
-	input wire tag_i;
-	input wire [NUM_SIMD_LANES - 1:0] simd_mask_i;
-	input wire in_valid_i;
-	output wire in_ready_o;
-	input wire flush_i;
-	output wire [Width - 1:0] result_o;
-	output reg [4:0] status_o;
-	output wire extension_bit_o;
-	output wire tag_o;
-	output wire out_valid_o;
-	input wire out_ready_i;
-	output wire busy_o;
-	input wire [ExtRegEnaWidth - 1:0] reg_ena_i;
-	output wire early_out_valid_o;
+	input wire [1:0] int_fmt_i;  // 输入 整数 fmt
+	input wire vectorial_op_i;  // 输入 操作码
+	input wire tag_i;  // 输入 标签
+	input wire [NUM_SIMD_LANES - 1:0] simd_mask_i;  // 输入 simd 掩码
+	input wire in_valid_i;  // 输入 in 有效
+	output wire in_ready_o;  // 输出 in 就绪
+	input wire flush_i;  // 输入 冲刷
+	output wire [Width - 1:0] result_o;  // 输出 result
+	output reg [4:0] status_o;  // 输出 状态
+	output wire extension_bit_o;  // 输出 位
+	output wire tag_o;  // 输出 标签
+	output wire out_valid_o;  // 输出 out 有效
+	input wire out_ready_i;  // 输入 out 就绪
+	output wire busy_o;  // 输出 忙
+	input wire [ExtRegEnaWidth - 1:0] reg_ena_i;  // 输入 reg ena
+	output wire early_out_valid_o;  // 输出 early out 有效
 	generate
 		if (OpGroup == 2'd1) begin : genblk1
 			if ((DivSqrtSel == 2'd1) && !((FpFmtConfig[0] == 1) && (FpFmtConfig[1:NUM_FORMATS - 1] == {(1 >= (NUM_FORMATS - 1) ? 3 - NUM_FORMATS : NUM_FORMATS - 1) * 1 {1'sb0}}))) begin : genblk1
@@ -149,11 +149,11 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	endgenerate
 	localparam [31:0] MAX_FP_WIDTH = fpnew_pkg_max_fp_width(FpFmtConfig);
 	function automatic [1:0] sv2v_cast_CDB06;
-		input reg [1:0] inp;
+		input reg [1:0] inp;  // 输入 inp
 		sv2v_cast_CDB06 = inp;
 	endfunction
 	function automatic [31:0] fpnew_pkg_int_width;
-		input reg [1:0] ifmt;
+		input reg [1:0] ifmt;  // 输入 ifmt
 		(* full_case, parallel_case *)
 		case (ifmt)
 			sv2v_cast_CDB06(0): fpnew_pkg_int_width = 8;
@@ -170,7 +170,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		endcase
 	endfunction
 	function automatic [31:0] fpnew_pkg_max_int_width;
-		input reg [0:3] cfg;
+		input reg [0:3] cfg;  // 输入 cfg
 				reg signed [31:0] ifmt;
 
 		reg [31:0] res;
@@ -186,7 +186,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	localparam [31:0] MAX_INT_WIDTH = fpnew_pkg_max_int_width(IntFmtConfig);
 	localparam [31:0] NUM_LANES = fpnew_pkg_max_num_lanes(Width, FpFmtConfig, EnableVectors);
 	function automatic [31:0] fpnew_pkg_min_fp_width;
-		input reg [0:4] cfg;
+		input reg [0:4] cfg;  // 输入 cfg
 				reg [31:0] i;
 
 		reg [31:0] res;
@@ -200,10 +200,10 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		end
 	endfunction
 	function automatic [31:0] fpnew_pkg_num_divsqrt_lanes;
-		input reg [31:0] width;
-		input reg [0:4] cfg;
-		input reg vec;
-		input reg [1:0] DivSqrtSel;
+		input reg [31:0] width;  // 输入 width
+		input reg [0:4] cfg;  // 输入 cfg
+		input reg vec;  // 输入 vec
+		input reg [1:0] DivSqrtSel;  // 输入 DivSqrtSel
 		reg [0:4] cfg_tmp;
 		begin
 			if (DivSqrtSel == 2'd2)
@@ -254,7 +254,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	assign in_ready_o = lane_in_ready[0];
 	assign vectorial_op = vectorial_op_i & EnableVectors;
 	function automatic [3:0] sv2v_cast_4CD2E;
-		input reg [3:0] inp;
+		input reg [3:0] inp;  // 输入 inp
 		sv2v_cast_4CD2E = inp;
 	endfunction
 	assign dst_fmt_is_int = (OpGroup == 2'd3) & (op_i == sv2v_cast_4CD2E(11));
@@ -290,9 +290,9 @@ module fpnew_opgroup_multifmt_slice_23084 (
 	genvar _gv_lane_2;
 	localparam [0:4] fpnew_pkg_CPK_FORMATS = 5'b11000;
 	function automatic [0:4] fpnew_pkg_get_conv_lane_formats;
-		input reg [31:0] width;
-		input reg [0:4] cfg;
-		input reg [31:0] lane_no;
+		input reg [31:0] width;  // 输入 width
+		input reg [0:4] cfg;  // 输入 cfg
+		input reg [31:0] lane_no;  // 输入 通道 no
 				reg [31:0] fmt;
 
 		reg [0:4] res;
@@ -304,10 +304,10 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		end
 	endfunction
 	function automatic [0:3] fpnew_pkg_get_conv_lane_int_formats;
-		input reg [31:0] width;
-		input reg [0:4] cfg;
-		input reg [0:3] icfg;
-		input reg [31:0] lane_no;
+		input reg [31:0] width;  // 输入 width
+		input reg [0:4] cfg;  // 输入 cfg
+		input reg [0:3] icfg;  // 输入 icfg
+		input reg [31:0] lane_no;  // 输入 通道 no
 				reg [31:0] ifmt;
 						reg [31:0] fmt;
 
@@ -325,9 +325,9 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		end
 	endfunction
 	function automatic [0:4] fpnew_pkg_get_lane_formats;
-		input reg [31:0] width;
-		input reg [0:4] cfg;
-		input reg [31:0] lane_no;
+		input reg [31:0] width;  // 输入 width
+		input reg [0:4] cfg;  // 输入 cfg
+		input reg [31:0] lane_no;  // 输入 通道 no
 				reg [31:0] fmt;
 
 		reg [0:4] res;
@@ -339,10 +339,10 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		end
 	endfunction
 	function automatic [0:3] fpnew_pkg_get_lane_int_formats;
-		input reg [31:0] width;
-		input reg [0:4] cfg;
-		input reg [0:3] icfg;
-		input reg [31:0] lane_no;
+		input reg [31:0] width;  // 输入 width
+		input reg [0:4] cfg;  // 输入 cfg
+		input reg [0:3] icfg;  // 输入 icfg
+		input reg [31:0] lane_no;  // 输入 通道 no
 				reg [31:0] ifmt;
 						reg [31:0] fmt;
 
@@ -361,15 +361,15 @@ module fpnew_opgroup_multifmt_slice_23084 (
 		end
 	endfunction
 	function automatic [31:0] sv2v_cast_32;
-		input reg [31:0] inp;
+		input reg [31:0] inp;  // 输入 inp
 		sv2v_cast_32 = inp;
 	endfunction
 	function automatic [4:0] sv2v_cast_F930B;
-		input reg [4:0] inp;
+		input reg [4:0] inp;  // 输入 inp
 		sv2v_cast_F930B = inp;
 	endfunction
 	function automatic signed [31:0] sv2v_cast_32_signed;
-		input reg signed [31:0] inp;
+		input reg signed [31:0] inp;  // 输入 inp
 		sv2v_cast_32_signed = inp;
 	endfunction
 	generate
@@ -425,7 +425,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 						.PipeConfig(PipeConfig)
 					) i_fpnew_fma_multi(
 						.clk_i(clk_i),
-						.rst_ni(rst_ni),
+						.rst_ni_i(rst_ni_i),
 						.operands_i(local_operands),
 						.is_boxed_i(is_boxed_i),
 						.rnd_mode_i(rnd_mode_i),
@@ -461,7 +461,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 							.PipeConfig(PipeConfig)
 						) i_fpnew_divsqrt_multi_th(
 							.clk_i(clk_i),
-							.rst_ni(rst_ni),
+							.rst_ni_i(rst_ni_i),
 							.operands_i(local_operands[0+:(OpGroup == 2'd3 ? fpnew_pkg_max_fp_width(fpnew_pkg_get_conv_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2)))) : fpnew_pkg_max_fp_width(fpnew_pkg_get_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2))))) * 2]),
 							.is_boxed_i(is_boxed_2op),
 							.rnd_mode_i(rnd_mode_i),
@@ -493,7 +493,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 							.PipeConfig(PipeConfig)
 						) i_fpnew_divsqrt_th_64_c910(
 							.clk_i(clk_i),
-							.rst_ni(rst_ni),
+							.rst_ni_i(rst_ni_i),
 							.operands_i(local_operands[0+:(OpGroup == 2'd3 ? fpnew_pkg_max_fp_width(fpnew_pkg_get_conv_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2)))) : fpnew_pkg_max_fp_width(fpnew_pkg_get_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2))))) * 2]),
 							.is_boxed_i(is_boxed_2op),
 							.rnd_mode_i(rnd_mode_i),
@@ -531,7 +531,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 							.PipeConfig(PipeConfig)
 						) i_fpnew_divsqrt_multi(
 							.clk_i(clk_i),
-							.rst_ni(rst_ni),
+							.rst_ni_i(rst_ni_i),
 							.operands_i(local_operands[0+:(OpGroup == 2'd3 ? fpnew_pkg_max_fp_width(fpnew_pkg_get_conv_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2)))) : fpnew_pkg_max_fp_width(fpnew_pkg_get_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2))))) * 2]),
 							.is_boxed_i(is_boxed_2op),
 							.rnd_mode_i(rnd_mode_i),
@@ -573,7 +573,7 @@ module fpnew_opgroup_multifmt_slice_23084 (
 						.PipeConfig(PipeConfig)
 					) i_fpnew_cast_multi(
 						.clk_i(clk_i),
-						.rst_ni(rst_ni),
+						.rst_ni_i(rst_ni_i),
 						.operands_i(local_operands[0+:(OpGroup == 2'd3 ? fpnew_pkg_max_fp_width(fpnew_pkg_get_conv_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2)))) : fpnew_pkg_max_fp_width(fpnew_pkg_get_lane_formats(Width, FpFmtConfig, sv2v_cast_32($unsigned(_gv_lane_2)))))]),
 						.is_boxed_i(is_boxed_1op),
 						.rnd_mode_i(rnd_mode_i),
@@ -695,19 +695,19 @@ module fpnew_opgroup_multifmt_slice_23084 (
 				localparam i = _gv_i_17;
 				wire reg_ena;
 				assign byp_pipe_ready[i] = byp_pipe_ready[i + 1] | ~byp_pipe_valid_q[i + 1];
-				always @(posedge clk_i or negedge rst_ni)
-					if (!rst_ni)
+				always @(posedge clk_i or negedge rst_ni_i)
+					if (!rst_ni_i)
 						byp_pipe_valid_q[i + 1] <= 1'b0;
 					else
 						byp_pipe_valid_q[i + 1] <= (flush_i ? 1'b0 : (byp_pipe_ready[i] ? byp_pipe_valid_q[i] : byp_pipe_valid_q[i + 1]));
 				assign reg_ena = (byp_pipe_ready[i] & byp_pipe_valid_q[i]) | reg_ena_i[i];
-				always @(posedge clk_i or negedge rst_ni)
-					if (!rst_ni)
+				always @(posedge clk_i or negedge rst_ni_i)
+					if (!rst_ni_i)
 						byp_pipe_target_q[(0 >= NumPipeRegs ? i + 1 : NumPipeRegs - (i + 1)) * Width+:Width] <= 1'sb0;
 					else
 						byp_pipe_target_q[(0 >= NumPipeRegs ? i + 1 : NumPipeRegs - (i + 1)) * Width+:Width] <= (reg_ena ? byp_pipe_target_q[(0 >= NumPipeRegs ? i : NumPipeRegs - i) * Width+:Width] : byp_pipe_target_q[(0 >= NumPipeRegs ? i + 1 : NumPipeRegs - (i + 1)) * Width+:Width]);
-				always @(posedge clk_i or negedge rst_ni)
-					if (!rst_ni)
+				always @(posedge clk_i or negedge rst_ni_i)
+					if (!rst_ni_i)
 						byp_pipe_aux_q[(0 >= NumPipeRegs ? i + 1 : NumPipeRegs - (i + 1)) * 3+:3] <= 1'sb0;
 					else
 						byp_pipe_aux_q[(0 >= NumPipeRegs ? i + 1 : NumPipeRegs - (i + 1)) * 3+:3] <= (reg_ena ? byp_pipe_aux_q[(0 >= NumPipeRegs ? i : NumPipeRegs - i) * 3+:3] : byp_pipe_aux_q[(0 >= NumPipeRegs ? i + 1 : NumPipeRegs - (i + 1)) * 3+:3]);

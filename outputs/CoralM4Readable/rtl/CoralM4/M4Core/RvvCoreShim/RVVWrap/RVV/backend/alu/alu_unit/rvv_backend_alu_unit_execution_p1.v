@@ -2,23 +2,23 @@
 // 直接子实例  cdffr_617CC ×1   barrel_shifter ×2
 // CoralNPU M4 | rvv_backend_alu_unit_execution_p1 | SV → Verilog
 module rvv_backend_alu_unit_execution_p1 (
-	clk,
-	rst_n,
-	alu_uop_valid,
-	alu_uop,
-	result_valid,
-	result,
-	trap_flush_rvv
+	clk_i,
+	rst_n_i,
+	alu_uop_valid_i,
+	alu_uop_i,
+	result_valid_o,
+	result_o,
+	trap_flush_rvv_i
 );
 	reg _sv2v_0;
 	parameter CMP_SUPPORT = 1'b0;
-	input wire clk;
-	input wire rst_n;
-	input wire alu_uop_valid;
-	input wire [505:0] alu_uop;
-	output reg result_valid;
-	output reg [260:0] result;
-	input wire trap_flush_rvv;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire alu_uop_valid_i;  // 输入 算术逻辑单元 uop 有效
+	input wire [505:0] alu_uop_i;  // 输入 算术逻辑单元 uop
+	output reg result_valid_o;  // 输出 有效
+	output reg [260:0] result_o;  // 输出 result
+	input wire trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
 	wire [0:0] opcode;
 	wire [5:0] uop_funct6;
 	wire [2:0] uop_funct3;
@@ -70,25 +70,25 @@ module rvv_backend_alu_unit_execution_p1 (
 	wire [127:0] cmp_res_tmp;
 	wire [127:0] cmp_res;
 	wire [127:0] vmadcsbc_res;
-	assign opcode = alu_uop[469];
-	assign uop_funct6 = alu_uop[468-:6];
-	assign uop_funct3 = alu_uop[462-:3];
-	assign is_cmp = alu_uop[458];
-	assign vs2_eew = alu_uop[183-:3];
-	assign vstart = alu_uop[457-:7];
-	assign vl = alu_uop[450-:8];
-	assign vm = alu_uop[442];
-	assign vxrm = alu_uop[441-:2];
-	assign v0_data = alu_uop[439-:128];
-	assign vd_data = alu_uop[311-:128];
-	assign src2_data = alu_uop[439-:128];
-	assign src1_data = alu_uop[311-:128];
-	assign src2_sgn = alu_uop[35-:16];
-	assign src1_sgn = alu_uop[19-:16];
-	assign product8 = alu_uop[180-:128];
-	assign cout8 = alu_uop[51-:16];
-	assign last_uop_valid = alu_uop[3];
-	assign uop_index = alu_uop[2-:3];
+	assign opcode = alu_uop_i[469];
+	assign uop_funct6 = alu_uop_i[468-:6];
+	assign uop_funct3 = alu_uop_i[462-:3];
+	assign is_cmp = alu_uop_i[458];
+	assign vs2_eew = alu_uop_i[183-:3];
+	assign vstart = alu_uop_i[457-:7];
+	assign vl = alu_uop_i[450-:8];
+	assign vm = alu_uop_i[442];
+	assign vxrm = alu_uop_i[441-:2];
+	assign v0_data = alu_uop_i[439-:128];
+	assign vd_data = alu_uop_i[311-:128];
+	assign src2_data = alu_uop_i[439-:128];
+	assign src1_data = alu_uop_i[311-:128];
+	assign src2_sgn = alu_uop_i[35-:16];
+	assign src1_sgn = alu_uop_i[19-:16];
+	assign product8 = alu_uop_i[180-:128];
+	assign cout8 = alu_uop_i[51-:16];
+	assign last_uop_valid = alu_uop_i[3];
+	assign uop_index = alu_uop_i[2-:3];
 	localparam OPIVI = 3'b011;
 	localparam OPIVV = 3'b000;
 	localparam OPIVX = 3'b100;
@@ -105,20 +105,20 @@ module rvv_backend_alu_unit_execution_p1 (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result_valid = alu_uop_valid;
+		result_valid_o = alu_uop_valid_i;
 		if (CMP_SUPPORT)
 			case (uop_funct3)
 				OPIVV:
 					case (uop_funct6[5-:6])
-						VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE: result_valid = alu_uop_valid & last_uop_valid;
+						VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE: result_valid_o = alu_uop_valid_i & last_uop_valid;
 					endcase
 				OPIVX:
 					case (uop_funct6[5-:6])
-						VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE, VMSGTU, VMSGT: result_valid = alu_uop_valid & last_uop_valid;
+						VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE, VMSGTU, VMSGT: result_valid_o = alu_uop_valid_i & last_uop_valid;
 					endcase
 				OPIVI:
 					case (uop_funct6[5-:6])
-						VMADC, VMSEQ, VMSNE, VMSLEU, VMSLE, VMSGTU, VMSGT: result_valid = alu_uop_valid & last_uop_valid;
+						VMADC, VMSEQ, VMSNE, VMSLEU, VMSLE, VMSGTU, VMSGT: result_valid_o = alu_uop_valid_i & last_uop_valid;
 					endcase
 			endcase
 	end
@@ -467,19 +467,19 @@ module rvv_backend_alu_unit_execution_p1 (
 										cmp[(((4 * uop_index) + 1) * 4) + i] = (uop_funct6[5-:6] == VMSNE ? cmp_tmp[(((4 * uop_index) + 1) * 4) + i] : !cmp_tmp[(((4 * uop_index) + 1) * 4) + i]);
 										cmp[(((4 * uop_index) + 2) * 4) + i] = (uop_funct6[5-:6] == VMSNE ? cmp_tmp[(((4 * uop_index) + 2) * 4) + i] : !cmp_tmp[(((4 * uop_index) + 2) * 4) + i]);
 										cmp[(((4 * uop_index) + 3) * 4) + i] = (uop_funct6[5-:6] == VMSNE ? cmp_tmp[(((4 * uop_index) + 3) * 4) + i] : !cmp_tmp[(((4 * uop_index) + 3) * 4) + i]);
-										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd3: begin
 										cmp_tmp[((2 * uop_index) * 4) + i] = |product16[(0 + i) * 16+:16];
 										cmp_tmp[(((2 * uop_index) + 1) * 4) + i] = |product16[(4 + i) * 16+:16];
 										cmp[((2 * uop_index) * 4) + i] = (uop_funct6[5-:6] == VMSNE ? cmp_tmp[((2 * uop_index) * 4) + i] : !cmp_tmp[((2 * uop_index) * 4) + i]);
 										cmp[(((2 * uop_index) + 1) * 4) + i] = (uop_funct6[5-:6] == VMSNE ? cmp_tmp[(((2 * uop_index) + 1) * 4) + i] : !cmp_tmp[(((2 * uop_index) + 1) * 4) + i]);
-										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd4: begin
 										cmp_tmp[(uop_index * 4) + i] = |product32[(0 + i) * 32+:32];
 										cmp[(uop_index * 4) + i] = (uop_funct6[5-:6] == VMSNE ? cmp_tmp[(uop_index * 4) + i] : !cmp_tmp[(uop_index * 4) + i]);
-										cmp_en[uop_index] = (alu_uop_valid & alu_uop[458]) & !last_uop_valid;
+										cmp_en[uop_index] = (alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid;
 									end
 								endcase
 							VMADC, VMSBC:
@@ -489,16 +489,16 @@ module rvv_backend_alu_unit_execution_p1 (
 										cmp[(((4 * uop_index) + 1) * 4) + i] = cout8[4 + i];
 										cmp[(((4 * uop_index) + 2) * 4) + i] = cout8[8 + i];
 										cmp[(((4 * uop_index) + 3) * 4) + i] = cout8[12 + i];
-										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd3: begin
 										cmp[((2 * uop_index) * 4) + i] = cout16[0 + i];
 										cmp[(((2 * uop_index) + 1) * 4) + i] = cout16[4 + i];
-										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd4: begin
 										cmp[(uop_index * 4) + i] = cout32[0 + i];
-										cmp_en[uop_index] = (alu_uop_valid & alu_uop[458]) & !last_uop_valid;
+										cmp_en[uop_index] = (alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid;
 									end
 								endcase
 							VMSLT, VMSLE, VMSGT:
@@ -512,19 +512,19 @@ module rvv_backend_alu_unit_execution_p1 (
 										cmp[(((4 * uop_index) + 1) * 4) + i] = (uop_funct6[5-:6] == VMSLE ? cmp_tmp[(((4 * uop_index) + 1) * 4) + i] | !(|product8[(4 + i) * 8+:8]) : cmp_tmp[(((4 * uop_index) + 1) * 4) + i]);
 										cmp[(((4 * uop_index) + 2) * 4) + i] = (uop_funct6[5-:6] == VMSLE ? cmp_tmp[(((4 * uop_index) + 2) * 4) + i] | !(|product8[(8 + i) * 8+:8]) : cmp_tmp[(((4 * uop_index) + 2) * 4) + i]);
 										cmp[(((4 * uop_index) + 3) * 4) + i] = (uop_funct6[5-:6] == VMSLE ? cmp_tmp[(((4 * uop_index) + 3) * 4) + i] | !(|product8[(12 + i) * 8+:8]) : cmp_tmp[(((4 * uop_index) + 3) * 4) + i]);
-										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd3: begin
 										cmp_tmp[((2 * uop_index) * 4) + i] = sub_underoverflow[(0 + (2 * i)) + 1] || (!sub_upoverflow[(0 + (2 * i)) + 1] && product16[((0 + i) * 16) + 15]);
 										cmp_tmp[(((2 * uop_index) + 1) * 4) + i] = sub_underoverflow[(8 + (2 * i)) + 1] || (!sub_upoverflow[(8 + (2 * i)) + 1] && product16[((4 + i) * 16) + 15]);
 										cmp[((2 * uop_index) * 4) + i] = (uop_funct6[5-:6] == VMSLE ? cmp_tmp[((2 * uop_index) * 4) + i] | !(|product16[(0 + i) * 16+:16]) : cmp_tmp[((2 * uop_index) * 4) + i]);
 										cmp[(((2 * uop_index) + 1) * 4) + i] = (uop_funct6[5-:6] == VMSLE ? cmp_tmp[(((2 * uop_index) + 1) * 4) + i] | !(|product16[(4 + i) * 16+:16]) : cmp_tmp[(((2 * uop_index) + 1) * 4) + i]);
-										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd4: begin
 										cmp_tmp[(uop_index * 4) + i] = sub_underoverflow[(4 * i) + 3] || (!sub_upoverflow[(4 * i) + 3] && product32[(i * 32) + 31]);
 										cmp[(uop_index * 4) + i] = (uop_funct6[5-:6] == VMSLE ? cmp_tmp[(uop_index * 4) + i] | !(|product32[i * 32+:32]) : cmp_tmp[(uop_index * 4) + i]);
-										cmp_en[uop_index] = (alu_uop_valid & alu_uop[458]) & !last_uop_valid;
+										cmp_en[uop_index] = (alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid;
 									end
 								endcase
 							VMSLTU, VMSLEU, VMSGTU:
@@ -538,19 +538,19 @@ module rvv_backend_alu_unit_execution_p1 (
 										cmp[(((4 * uop_index) + 1) * 4) + i] = (uop_funct6[5-:6] == VMSLEU ? cmp_tmp[(((4 * uop_index) + 1) * 4) + i] | !(|product8[(4 + i) * 8+:8]) : cmp_tmp[(((4 * uop_index) + 1) * 4) + i]);
 										cmp[(((4 * uop_index) + 2) * 4) + i] = (uop_funct6[5-:6] == VMSLEU ? cmp_tmp[(((4 * uop_index) + 2) * 4) + i] | !(|product8[(8 + i) * 8+:8]) : cmp_tmp[(((4 * uop_index) + 2) * 4) + i]);
 										cmp[(((4 * uop_index) + 3) * 4) + i] = (uop_funct6[5-:6] == VMSLEU ? cmp_tmp[(((4 * uop_index) + 3) * 4) + i] | !(|product8[(12 + i) * 8+:8]) : cmp_tmp[(((4 * uop_index) + 3) * 4) + i]);
-										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 4+:4] = {4 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd3: begin
 										cmp_tmp[((2 * uop_index) * 4) + i] = subu_underoverflow[(0 + (2 * i)) + 1] || cout16[0 + i];
 										cmp_tmp[(((2 * uop_index) + 1) * 4) + i] = subu_underoverflow[(8 + (2 * i)) + 1] || cout16[4 + i];
 										cmp[((2 * uop_index) * 4) + i] = (uop_funct6[5-:6] == VMSLEU ? cmp_tmp[((2 * uop_index) * 4) + i] | !(|product16[(0 + i) * 16+:16]) : cmp_tmp[((2 * uop_index) * 4) + i]);
 										cmp[(((2 * uop_index) + 1) * 4) + i] = (uop_funct6[5-:6] == VMSLEU ? cmp_tmp[(((2 * uop_index) + 1) * 4) + i] | !(|product16[(4 + i) * 16+:16]) : cmp_tmp[(((2 * uop_index) + 1) * 4) + i]);
-										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid & alu_uop[458]) & !last_uop_valid}};
+										cmp_en[uop_index * 2+:2] = {2 {(alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid}};
 									end
 									3'd4: begin
 										cmp_tmp[(uop_index * 4) + i] = subu_underoverflow[(4 * i) + 3] || cout32[i];
 										cmp[(uop_index * 4) + i] = (uop_funct6[5-:6] == VMSLEU ? cmp_tmp[(uop_index * 4) + i] | !(|product32[i * 32+:32]) : cmp_tmp[(uop_index * 4) + i]);
-										cmp_en[uop_index] = (alu_uop_valid & alu_uop[458]) & !last_uop_valid;
+										cmp_en[uop_index] = (alu_uop_valid_i & alu_uop_i[458]) & !last_uop_valid;
 									end
 								endcase
 						endcase
@@ -559,26 +559,26 @@ module rvv_backend_alu_unit_execution_p1 (
 			for (_gv_j_8 = 0; _gv_j_8 < 28; _gv_j_8 = _gv_j_8 + 1) begin : genblk1
 				localparam j = _gv_j_8;
 				cdffr_617CC cmp_pipe(
-					.q(cmp_d1[j * 4+:4]),
-					.clk(clk),
-					.rst_n(rst_n),
-					.c(((alu_uop_valid & is_cmp) & last_uop_valid) | trap_flush_rvv),
-					.e(cmp_en[j]),
-					.d(cmp[j * 4+:4])
+					.q_o(cmp_d1[j * 4+:4]),
+					.clk_i(clk_i),
+					.rst_n_i(rst_n_i),
+					.c_i(((alu_uop_valid_i & is_cmp) & last_uop_valid) | trap_flush_rvv_i),
+					.e_i(cmp_en[j]),
+					.d_i(cmp[j * 4+:4])
 				);
 			end
 			assign cmp_res_tmp = {cmp[127:112], cmp[111:0] | cmp_d1};
 			barrel_shifter #(.DATA_WIDTH(128)) u_prestart(
-				.din(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
-				.shift_amount(vstart[6:0]),
-				.shift_mode(2'b00),
-				.dout(vstart_elements_tmp)
+				.din_i(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
+				.shift_amount_i(vstart[6:0]),
+				.shift_mode_i(2'b00),
+				.dout_o(vstart_elements_tmp)
 			);
 			barrel_shifter #(.DATA_WIDTH(128)) u_tail(
-				.din(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
-				.shift_amount(vl[6:0]),
-				.shift_mode(2'b00),
-				.dout(tail_elements_tmp)
+				.din_i(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
+				.shift_amount_i(vl[6:0]),
+				.shift_mode_i(2'b00),
+				.dout_o(tail_elements_tmp)
 			);
 			assign vstart_elements = ~vstart_elements_tmp;
 			assign tail_elements = (vl[7] ? 'b0 : tail_elements_tmp);
@@ -593,7 +593,7 @@ module rvv_backend_alu_unit_execution_p1 (
 			always @(*) begin
 				if (_sv2v_0)
 					;
-				result_data[j * 32+:32] = alu_uop[53 + (j * 32)+:32];
+				result_data[j * 32+:32] = alu_uop_i[53 + (j * 32)+:32];
 				result_minmax8[((4 * j) + 3) * 8+:8] = 'b0;
 				result_minmax8[((4 * j) + 2) * 8+:8] = 'b0;
 				result_minmax8[((4 * j) + 1) * 8+:8] = 'b0;
@@ -1279,19 +1279,19 @@ module rvv_backend_alu_unit_execution_p1 (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result[260-:32] = alu_uop[505-:32];
-		result[228-:4] = alu_uop[473-:4];
-		result[96] = (alu_uop[459] ? 'b1 : alu_uop[52]);
-		result[224-:128] = (alu_uop[459] ? result_data : alu_uop[180-:128]);
-		result[95-:16] = (alu_uop[459] ? 'b0 : alu_uop[51-:16]);
-		result[79-:80] = 'b0;
+		result_o[260-:32] = alu_uop_i[505-:32];
+		result_o[228-:4] = alu_uop_i[473-:4];
+		result_o[96] = (alu_uop_i[459] ? 'b1 : alu_uop_i[52]);
+		result_o[224-:128] = (alu_uop_i[459] ? result_data : alu_uop_i[180-:128]);
+		result_o[95-:16] = (alu_uop_i[459] ? 'b0 : alu_uop_i[51-:16]);
+		result_o[79-:80] = 'b0;
 		case (uop_funct3)
 			OPIVV, OPIVX, OPIVI:
 				case (uop_funct6[5-:6])
-					VSADDU: result[95-:16] = addu_upoverflow;
-					VSADD: result[95-:16] = add_upoverflow | add_underoverflow;
-					VSSUBU: result[95-:16] = subu_underoverflow;
-					VSSUB: result[95-:16] = sub_upoverflow | sub_underoverflow;
+					VSADDU: result_o[95-:16] = addu_upoverflow;
+					VSADD: result_o[95-:16] = add_upoverflow | add_underoverflow;
+					VSSUBU: result_o[95-:16] = subu_underoverflow;
+					VSSUB: result_o[95-:16] = sub_upoverflow | sub_underoverflow;
 				endcase
 		endcase
 	end

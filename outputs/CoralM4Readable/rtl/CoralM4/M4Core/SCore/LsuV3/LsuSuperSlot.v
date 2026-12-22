@@ -3,100 +3,100 @@
 // Lsu.scala · 访存槽。一个微操作占一个槽，128 个字节状态机共享 16 B 总线。
 // 微操作 → 地址及分段 → 16 字节窗口 → 请求暂存 → 事务表 → 按字节接收 → 写回。
 module LsuSuperSlot (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // uop
-  output wire            io_uop_ready,
-  input  wire            io_uop_valid,
-  input  wire            io_uop_bits_store,
-  input  wire [4:0]      io_uop_bits_rd,
-  input  wire [4:0]      io_uop_bits_op,
-  input  wire [31:0]     io_uop_bits_pc,
-  input  wire [31:0]     io_uop_bits_addr,
-  input  wire [31:0]     io_uop_bits_data,
-  input  wire [2:0]      io_uop_bits_elemWidth,
-  input  wire [2:0]      io_uop_bits_sew,
-  input  wire [2:0]      io_uop_bits_emul_data,
-  input  wire [2:0]      io_uop_bits_emul_data_orig,
-  input  wire [2:0]      io_uop_bits_nfields,
-  input  wire            io_uop_bits_strict,
-  input  wire            io_uop_bits_masked,
-  input  wire            io_uop_bits_faultOnlyFirst,
-  input  wire [7:0]      io_uop_bits_startCell,
-  input  wire [7:0]      io_uop_bits_endCell,
-  input  wire [7:0]      io_uop_bits_unreachableCell,
-  input  wire            io_uop_bits_initAsConstStride,
-  input  wire [5:0]      io_uop_bits_bytesPerSegment,
+  output wire            io_uop_ready_o,  // 输出 uop 就绪
+  input  wire            io_uop_valid_i,  // 输入 uop 有效
+  input  wire            io_uop_bits_store_i,  // 输入 uop 位域 store
+  input  wire [4:0]      io_uop_bits_rd_i,  // 输入 uop 位域 读
+  input  wire [4:0]      io_uop_bits_op_i,  // 输入 uop 位域 操作码
+  input  wire [31:0]     io_uop_bits_pc_i,  // 输入 uop 位域 程序计数
+  input  wire [31:0]     io_uop_bits_addr_i,  // 输入 uop 位域 地址
+  input  wire [31:0]     io_uop_bits_data_i,  // 输入 uop 位域 数据
+  input  wire [2:0]      io_uop_bits_elemWidth_i,  // 输入 uop 位域
+  input  wire [2:0]      io_uop_bits_sew_i,  // 输入 uop 位域 sew
+  input  wire [2:0]      io_uop_bits_emul_data_i,  // 输入 uop 位域 emul 数据
+  input  wire [2:0]      io_uop_bits_emul_data_orig_i,  // 输入 uop 位域 emul 数据 orig
+  input  wire [2:0]      io_uop_bits_nfields_i,  // 输入 uop 位域
+  input  wire            io_uop_bits_strict_i,  // 输入 uop 位域
+  input  wire            io_uop_bits_masked_i,  // 输入 uop 位域
+  input  wire            io_uop_bits_faultOnlyFirst_i,  // 输入 uop 位域
+  input  wire [7:0]      io_uop_bits_startCell_i,  // 输入 uop 位域
+  input  wire [7:0]      io_uop_bits_endCell_i,  // 输入 uop 位域
+  input  wire [7:0]      io_uop_bits_unreachableCell_i,  // 输入 uop 位域
+  input  wire            io_uop_bits_initAsConstStride_i,  // 输入 uop 位域
+  input  wire [5:0]      io_uop_bits_bytesPerSegment_i,  // 输入 uop 位域
 
   // vectorData
-  output wire            io_vectorData_ready,
-  input  wire            io_vectorData_valid,
-  input  wire            io_vectorData_bits_idx_valid,
-  input  wire [127:0]    io_vectorData_bits_idx_bits_data,
-  input  wire            io_vectorData_bits_vregfile_valid,
-  input  wire [127:0]    io_vectorData_bits_vregfile_bits_data,
-  input  wire            io_vectorData_bits_mask_valid,
-  input  wire [15:0]     io_vectorData_bits_mask_bits,
+  output wire            io_vectorData_ready_o,  // 输出 就绪
+  input  wire            io_vectorData_valid_i,  // 输入 有效
+  input  wire            io_vectorData_bits_idx_valid_i,  // 输入 位域 索引 有效
+  input  wire [127:0]    io_vectorData_bits_idx_bits_data_i,  // 输入 位域 索引 位域 数据
+  input  wire            io_vectorData_bits_vregfile_valid_i,  // 输入 位域 有效
+  input  wire [127:0]    io_vectorData_bits_vregfile_bits_data_i,  // 输入 位域 位域 数据
+  input  wire            io_vectorData_bits_mask_valid_i,  // 输入 位域 掩码 有效
+  input  wire [15:0]     io_vectorData_bits_mask_bits_i,  // 输入 位域 掩码 位域
 
   // busReq
-  input  wire            io_busReq_ready,
-  output wire            io_busReq_valid,
-  output wire [2:0]      io_busReq_bits_txid,
-  output wire [27:0]     io_busReq_bits_req_rowAddr,
-  output wire [3:0]      io_busReq_bits_req_offset,
-  output wire [4:0]      io_busReq_bits_req_size,
-  output wire            io_busReq_bits_req_write,
-  output wire [127:0]    io_busReq_bits_req_wdata,
-  output wire [15:0]     io_busReq_bits_req_wmask,
+  input  wire            io_busReq_ready_i,  // 输入 就绪
+  output wire            io_busReq_valid_o,  // 输出 有效
+  output wire [2:0]      io_busReq_bits_txid_o,  // 输出 位域 txid
+  output wire [27:0]     io_busReq_bits_req_rowAddr_o,  // 输出 位域 请求
+  output wire [3:0]      io_busReq_bits_req_offset_o,  // 输出 位域 请求
+  output wire [4:0]      io_busReq_bits_req_size_o,  // 输出 位域 请求 长度
+  output wire            io_busReq_bits_req_write_o,  // 输出 位域 请求 写
+  output wire [127:0]    io_busReq_bits_req_wdata_o,  // 输出 位域 请求 wdata
+  output wire [15:0]     io_busReq_bits_req_wmask_o,  // 输出 位域 请求 wmask
 
   // busResp
-  input  wire            io_busResp_valid,
-  input  wire [2:0]      io_busResp_bits_txid,
-  input  wire [127:0]    io_busResp_bits_rdata,
-  input  wire            io_busResp_bits_fault,
+  input  wire            io_busResp_valid_i,  // 输入 有效
+  input  wire [2:0]      io_busResp_bits_txid_i,  // 输入 位域 txid
+  input  wire [127:0]    io_busResp_bits_rdata_i,  // 输入 位域 rdata
+  input  wire            io_busResp_bits_fault_i,  // 输入 位域 fault
 
   // intWriteback
-  output wire            io_intWriteback_valid,
-  output wire [4:0]      io_intWriteback_bits_addr,
-  output wire [31:0]     io_intWriteback_bits_data,
+  output wire            io_intWriteback_valid_o,  // 输出 有效
+  output wire [4:0]      io_intWriteback_bits_addr_o,  // 输出 位域 地址
+  output wire [31:0]     io_intWriteback_bits_data_o,  // 输出 位域 数据
 
   // floatWriteback
-  output wire            io_floatWriteback_valid,
-  output wire [4:0]      io_floatWriteback_bits_addr,
-  output wire [31:0]     io_floatWriteback_bits_data,
+  output wire            io_floatWriteback_valid_o,  // 输出 有效
+  output wire [4:0]      io_floatWriteback_bits_addr_o,  // 输出 位域 地址
+  output wire [31:0]     io_floatWriteback_bits_data_o,  // 输出 位域 数据
 
   // vectorWriteback
-  input  wire            io_vectorWriteback_ready,
-  output wire            io_vectorWriteback_valid,
-  output wire [4:0]      io_vectorWriteback_bits_addr,
-  output wire [127:0]    io_vectorWriteback_bits_data,
-  output wire            io_vectorWriteback_bits_last,
-  output wire [4:0]      io_vectorWriteback_bits_ff_tail_index,
+  input  wire            io_vectorWriteback_ready_i,  // 输入 就绪
+  output wire            io_vectorWriteback_valid_o,  // 输出 有效
+  output wire [4:0]      io_vectorWriteback_bits_addr_o,  // 输出 位域 地址
+  output wire [127:0]    io_vectorWriteback_bits_data_o,  // 输出 位域 数据
+  output wire            io_vectorWriteback_bits_last_o,  // 输出 位域 末拍
+  output wire [4:0]      io_vectorWriteback_bits_ff_tail_index_o,  // 输出 位域 ff tail 索引
 
   // vmeData
-  output wire            io_vmeData_ready,
-  input  wire            io_vmeData_valid,
-  input  wire [127:0]    io_vmeData_bits_data,
+  output wire            io_vmeData_ready_o,  // 输出 就绪
+  input  wire            io_vmeData_valid_i,  // 输入 有效
+  input  wire [127:0]    io_vmeData_bits_data_i,  // 输入 位域 数据
 
   // vmeWriteback
-  input  wire            io_vmeWriteback_ready,
-  output wire            io_vmeWriteback_valid,
-  output wire [127:0]    io_vmeWriteback_bits_data,
-  output wire [31:0]     io_pc,
-  output wire            io_active,
-  output wire            io_storeComplete,
+  input  wire            io_vmeWriteback_ready_i,  // 输入 就绪
+  output wire            io_vmeWriteback_valid_o,  // 输出 有效
+  output wire [127:0]    io_vmeWriteback_bits_data_o,  // 输出 位域 数据
+  output wire [31:0]     io_pc_o,  // 输出 程序计数
+  output wire            io_active_o,  // 输出 active
+  output wire            io_storeComplete_o,  // 输出 storeComplete
 
   // fault
-  output wire            io_fault_valid,
-  output wire            io_fault_bits_write,
-  output wire [31:0]     io_fault_bits_addr,
-  output wire [31:0]     io_fault_bits_epc,
-  output wire            io_fault_bits_vstart_valid,
-  output wire [6:0]      io_fault_bits_vstart_bits,
-  output wire            io_vlUpdate_valid,
-  output wire [7:0]      io_vlUpdate_bits,
-  output wire            io_ffActive
+  output wire            io_fault_valid_o,  // 输出 fault 有效
+  output wire            io_fault_bits_write_o,  // 输出 fault 位域 写
+  output wire [31:0]     io_fault_bits_addr_o,  // 输出 fault 位域 地址
+  output wire [31:0]     io_fault_bits_epc_o,  // 输出 fault 位域 epc
+  output wire            io_fault_bits_vstart_valid_o,  // 输出 fault 位域 有效
+  output wire [6:0]      io_fault_bits_vstart_bits_o,  // 输出 fault 位域 位域
+  output wire            io_vlUpdate_valid_o,  // 输出 有效
+  output wire [7:0]      io_vlUpdate_bits_o,  // 输出 位域
+  output wire            io_ffActive_o  // 输出 ffActive
 );
 
   wire allReleased;
@@ -183,7 +183,7 @@ module LsuSuperSlot (
   reg [6:0] state_leadIndex;
   reg [27:0] state_rowAddr;
   reg state_isDone;
-  wire newFault = io_busResp_valid & io_busResp_bits_fault;
+  wire newFault = io_busResp_valid_i & io_busResp_bits_fault_i;
 
   // 1  每个单元跟踪一个字节。行号指向 16 B 总线行，mask 标记该字节在行内的位置。
   //    首先看下方的 byte_engine，再看窗口如何打包请求。所有单元同时看见响应。
@@ -322,7 +322,7 @@ module LsuSuperSlot (
   wire [3:0] txOutgoing_bits_req_offset = (txPending_valid ? txPending_bits_req_offset : txOffset);
   wire txOutgoing_bits_req_write = (txPending_valid ? txPending_bits_req_write : state_write);
   wire isFault = state_faulted | newFault;
-  wire txFire = txOutgoing_valid & (io_busReq_ready | isFault);
+  wire txFire = txOutgoing_valid & (io_busReq_ready_i | isFault);
   wire io_busReq_out_valid = ~isFault & txOutgoing_valid;
   wire [2:0] io_busReq_out_bits_txid = (isFault ? 3'h0 : txOutgoing_bits_txid);
   wire [27:0] io_busReq_out_bits_req_rowAddr = (isFault ? 28'h0000000 : txOutgoing_bits_req_rowAddr);
@@ -350,30 +350,30 @@ module LsuSuperSlot (
   reg io_busReq_prevBits_1_req_write;
   reg [127:0] io_busReq_prevBits_1_req_wdata;
   reg [15:0] io_busReq_prevBits_1_req_wmask;
-  wire _decode_isTile_T = io_uop_bits_op == 5'h16;
-  wire _decode_isTile_T_1 = io_uop_bits_op == 5'h17;
-  wire _decode_isOrderedIndexed_T = io_uop_bits_op == 5'h10;
-  wire _decode_isIndexed_T_1 = io_uop_bits_op == 5'h11;
-  wire _decode_isOrderedIndexed_T_1 = io_uop_bits_op == 5'h14;
-  wire _decode_isIndexed_T_3 = io_uop_bits_op == 5'h15;
-  wire [9:0] vectorOpcodes = {_decode_isIndexed_T_3, _decode_isOrderedIndexed_T_1, io_uop_bits_op == 5'h13,
-      io_uop_bits_op == 5'h12, _decode_isIndexed_T_1, _decode_isOrderedIndexed_T, io_uop_bits_op == 5'h0f,
-      io_uop_bits_op == 5'h0e, _decode_isTile_T_1, _decode_isTile_T};
-  wire _decode_is4Byte_T_2 = io_uop_bits_op == 5'h0c;
-  wire _decode_is2Byte_T_3 = io_uop_bits_op == 5'h0d;
+  wire _decode_isTile_T = io_uop_bits_op_i == 5'h16;
+  wire _decode_isTile_T_1 = io_uop_bits_op_i == 5'h17;
+  wire _decode_isOrderedIndexed_T = io_uop_bits_op_i == 5'h10;
+  wire _decode_isIndexed_T_1 = io_uop_bits_op_i == 5'h11;
+  wire _decode_isOrderedIndexed_T_1 = io_uop_bits_op_i == 5'h14;
+  wire _decode_isIndexed_T_3 = io_uop_bits_op_i == 5'h15;
+  wire [9:0] vectorOpcodes = {_decode_isIndexed_T_3, _decode_isOrderedIndexed_T_1, io_uop_bits_op_i == 5'h13,
+      io_uop_bits_op_i == 5'h12, _decode_isIndexed_T_1, _decode_isOrderedIndexed_T, io_uop_bits_op_i == 5'h0f,
+      io_uop_bits_op_i == 5'h0e, _decode_isTile_T_1, _decode_isTile_T};
+  wire _decode_is4Byte_T_2 = io_uop_bits_op_i == 5'h0c;
+  wire _decode_is2Byte_T_3 = io_uop_bits_op_i == 5'h0d;
   wire [1:0] _decode_isFloat_T_2 = {_decode_is2Byte_T_3, _decode_is4Byte_T_2};
   wire decode_isScalar = ~(|vectorOpcodes) & ~(|_decode_isFloat_T_2);
-  wire decode_isScalarStore = |{decode_isScalar, _decode_is2Byte_T_3, _decode_is4Byte_T_2} & io_uop_bits_store;
-  wire _decode_is1Byte_T_1 = io_uop_bits_op == 5'h03;
-  wire _decode_is1Byte_T_2 = io_uop_bits_op == 5'h05;
-  wire [2:0] _decode_is1Byte_T_3 = {_decode_is1Byte_T_2, _decode_is1Byte_T_1, ~(|io_uop_bits_op)};
-  wire _decode_is2Byte_T = io_uop_bits_op == 5'h01;
-  wire _decode_is2Byte_T_1 = io_uop_bits_op == 5'h04;
-  wire _decode_is2Byte_T_2 = io_uop_bits_op == 5'h06;
+  wire decode_isScalarStore = |{decode_isScalar, _decode_is2Byte_T_3, _decode_is4Byte_T_2} & io_uop_bits_store_i;
+  wire _decode_is1Byte_T_1 = io_uop_bits_op_i == 5'h03;
+  wire _decode_is1Byte_T_2 = io_uop_bits_op_i == 5'h05;
+  wire [2:0] _decode_is1Byte_T_3 = {_decode_is1Byte_T_2, _decode_is1Byte_T_1, ~(|io_uop_bits_op_i)};
+  wire _decode_is2Byte_T = io_uop_bits_op_i == 5'h01;
+  wire _decode_is2Byte_T_1 = io_uop_bits_op_i == 5'h04;
+  wire _decode_is2Byte_T_2 = io_uop_bits_op_i == 5'h06;
   wire [3:0] _decode_is2Byte_T_4 = {_decode_is2Byte_T_3, _decode_is2Byte_T_2, _decode_is2Byte_T_1,
       _decode_is2Byte_T};
-  wire _decode_is4Byte_T = io_uop_bits_op == 5'h02;
-  wire _decode_is4Byte_T_1 = io_uop_bits_op == 5'h07;
+  wire _decode_is4Byte_T = io_uop_bits_op_i == 5'h02;
+  wire _decode_is4Byte_T_1 = io_uop_bits_op_i == 5'h07;
   wire [2:0] _decode_is4Byte_T_3 = {_decode_is4Byte_T_2, _decode_is4Byte_T_1, _decode_is4Byte_T};
   reg [31:0] bookkeeping_0_addr;
   reg [127:0] bookkeeping_0_mask;
@@ -399,8 +399,8 @@ module LsuSuperSlot (
   reg [31:0] bookkeeping_7_addr;
   reg [127:0] bookkeeping_7_mask;
   reg [7:0] bookkeeping_7_cellIndex;
-  wire respValid = io_busResp_valid | _faultQueue_io_deq_valid;
-  wire [2:0] respTxid = (io_busResp_valid ? io_busResp_bits_txid : _faultQueue_io_deq_bits);
+  wire respValid = io_busResp_valid_i | _faultQueue_io_deq_valid;
+  wire [2:0] respTxid = (io_busResp_valid_i ? io_busResp_bits_txid_i : _faultQueue_io_deq_bits);
   wire [255:0] transactionAddresses = {bookkeeping_7_addr, bookkeeping_6_addr, bookkeeping_5_addr,
       bookkeeping_4_addr, bookkeeping_3_addr, bookkeeping_2_addr, bookkeeping_1_addr, bookkeeping_0_addr};
   wire [1023:0] transactionMasks = {bookkeeping_7_mask, bookkeeping_6_mask, bookkeeping_5_mask,
@@ -481,54 +481,54 @@ module LsuSuperSlot (
   wire [7:0] validLimit_1 = (isFault ? (state_faulted ? vec_faultingCell : faultElemAndCell_2) : vec_endCell);
   wire io_vmeWriteback_valid_0 = vectorWritebackValid & vec_isVme;
   wire [127:0] effectiveStarts = (txFire & reqValid ? started : 128'h00000000000000000000000000000000);
-  wire allocate = allReleased & io_uop_valid;
+  wire allocate = allReleased & io_uop_valid_i;
 
   wire writebackFire = req_y_valid | writebackReq_float_valid
-                     | (io_vectorWriteback_ready & io_vectorWriteback_valid_0)
-                     | (io_vmeWriteback_ready & io_vmeWriteback_valid_0);
+                     | (io_vectorWriteback_ready_i & io_vectorWriteback_valid_0)
+                     | (io_vmeWriteback_ready_i & io_vmeWriteback_valid_0);
   wire [3:0] scalarCompleted = {phase[3]==COMPLETE, phase[2]==COMPLETE, phase[1]==COMPLETE, scalar8Valid};
   wire [127:0] scalarReleased = (|state_scalarWritebackMode) ? {124'd0,scalarCompleted} : 128'd0;
   wire [127:0] vectorReleased = vec_writebackActiveCells_valid ? vectorWritebacks : 128'd0;
   wire [127:0] released = writebackFire ? (scalarReleased | vectorReleased) : 128'd0;
 
-  wire [7:0] step_vectorDataBytes_0 = (vec_isVme ? io_vmeData_bits_data[7:0] :
-      io_vectorData_bits_vregfile_bits_data[7:0]);
-  wire [7:0] step_vectorDataBytes_1 = (vec_isVme ? io_vmeData_bits_data[15:8] :
-      io_vectorData_bits_vregfile_bits_data[15:8]);
-  wire [7:0] step_vectorDataBytes_2 = (vec_isVme ? io_vmeData_bits_data[23:16] :
-      io_vectorData_bits_vregfile_bits_data[23:16]);
-  wire [7:0] step_vectorDataBytes_3 = (vec_isVme ? io_vmeData_bits_data[31:24] :
-      io_vectorData_bits_vregfile_bits_data[31:24]);
-  wire [7:0] step_vectorDataBytes_4 = (vec_isVme ? io_vmeData_bits_data[39:32] :
-      io_vectorData_bits_vregfile_bits_data[39:32]);
-  wire [7:0] step_vectorDataBytes_5 = (vec_isVme ? io_vmeData_bits_data[47:40] :
-      io_vectorData_bits_vregfile_bits_data[47:40]);
-  wire [7:0] step_vectorDataBytes_6 = (vec_isVme ? io_vmeData_bits_data[55:48] :
-      io_vectorData_bits_vregfile_bits_data[55:48]);
-  wire [7:0] step_vectorDataBytes_7 = (vec_isVme ? io_vmeData_bits_data[63:56] :
-      io_vectorData_bits_vregfile_bits_data[63:56]);
-  wire [7:0] step_vectorDataBytes_8 = (vec_isVme ? io_vmeData_bits_data[71:64] :
-      io_vectorData_bits_vregfile_bits_data[71:64]);
-  wire [7:0] step_vectorDataBytes_9 = (vec_isVme ? io_vmeData_bits_data[79:72] :
-      io_vectorData_bits_vregfile_bits_data[79:72]);
-  wire [7:0] step_vectorDataBytes_10 = (vec_isVme ? io_vmeData_bits_data[87:80] :
-      io_vectorData_bits_vregfile_bits_data[87:80]);
-  wire [7:0] step_vectorDataBytes_11 = (vec_isVme ? io_vmeData_bits_data[95:88] :
-      io_vectorData_bits_vregfile_bits_data[95:88]);
-  wire [7:0] step_vectorDataBytes_12 = (vec_isVme ? io_vmeData_bits_data[103:96] :
-      io_vectorData_bits_vregfile_bits_data[103:96]);
-  wire [7:0] step_vectorDataBytes_13 = (vec_isVme ? io_vmeData_bits_data[111:104] :
-      io_vectorData_bits_vregfile_bits_data[111:104]);
-  wire [7:0] step_vectorDataBytes_14 = (vec_isVme ? io_vmeData_bits_data[119:112] :
-      io_vectorData_bits_vregfile_bits_data[119:112]);
-  wire [7:0] step_vectorDataBytes_15 = (vec_isVme ? io_vmeData_bits_data[127:120] :
-      io_vectorData_bits_vregfile_bits_data[127:120]);
-  wire step_vectorDataValid = (vec_isVme ? io_vmeData_valid : io_vectorData_valid);
-  wire step_vectorDataPayloadValid = (vec_isVme ? io_vmeData_valid : io_vectorData_valid &
-      io_vectorData_bits_vregfile_valid);
-  wire step_vectorMaskValid = (vec_isVme ? io_vmeData_valid : io_vectorData_valid &
-      io_vectorData_bits_mask_valid);
-  wire step_vectorIndexValid = (~vec_isVme & io_vectorData_valid) & io_vectorData_bits_idx_valid;
+  wire [7:0] step_vectorDataBytes_0 = (vec_isVme ? io_vmeData_bits_data_i[7:0] :
+      io_vectorData_bits_vregfile_bits_data_i[7:0]);
+  wire [7:0] step_vectorDataBytes_1 = (vec_isVme ? io_vmeData_bits_data_i[15:8] :
+      io_vectorData_bits_vregfile_bits_data_i[15:8]);
+  wire [7:0] step_vectorDataBytes_2 = (vec_isVme ? io_vmeData_bits_data_i[23:16] :
+      io_vectorData_bits_vregfile_bits_data_i[23:16]);
+  wire [7:0] step_vectorDataBytes_3 = (vec_isVme ? io_vmeData_bits_data_i[31:24] :
+      io_vectorData_bits_vregfile_bits_data_i[31:24]);
+  wire [7:0] step_vectorDataBytes_4 = (vec_isVme ? io_vmeData_bits_data_i[39:32] :
+      io_vectorData_bits_vregfile_bits_data_i[39:32]);
+  wire [7:0] step_vectorDataBytes_5 = (vec_isVme ? io_vmeData_bits_data_i[47:40] :
+      io_vectorData_bits_vregfile_bits_data_i[47:40]);
+  wire [7:0] step_vectorDataBytes_6 = (vec_isVme ? io_vmeData_bits_data_i[55:48] :
+      io_vectorData_bits_vregfile_bits_data_i[55:48]);
+  wire [7:0] step_vectorDataBytes_7 = (vec_isVme ? io_vmeData_bits_data_i[63:56] :
+      io_vectorData_bits_vregfile_bits_data_i[63:56]);
+  wire [7:0] step_vectorDataBytes_8 = (vec_isVme ? io_vmeData_bits_data_i[71:64] :
+      io_vectorData_bits_vregfile_bits_data_i[71:64]);
+  wire [7:0] step_vectorDataBytes_9 = (vec_isVme ? io_vmeData_bits_data_i[79:72] :
+      io_vectorData_bits_vregfile_bits_data_i[79:72]);
+  wire [7:0] step_vectorDataBytes_10 = (vec_isVme ? io_vmeData_bits_data_i[87:80] :
+      io_vectorData_bits_vregfile_bits_data_i[87:80]);
+  wire [7:0] step_vectorDataBytes_11 = (vec_isVme ? io_vmeData_bits_data_i[95:88] :
+      io_vectorData_bits_vregfile_bits_data_i[95:88]);
+  wire [7:0] step_vectorDataBytes_12 = (vec_isVme ? io_vmeData_bits_data_i[103:96] :
+      io_vectorData_bits_vregfile_bits_data_i[103:96]);
+  wire [7:0] step_vectorDataBytes_13 = (vec_isVme ? io_vmeData_bits_data_i[111:104] :
+      io_vectorData_bits_vregfile_bits_data_i[111:104]);
+  wire [7:0] step_vectorDataBytes_14 = (vec_isVme ? io_vmeData_bits_data_i[119:112] :
+      io_vectorData_bits_vregfile_bits_data_i[119:112]);
+  wire [7:0] step_vectorDataBytes_15 = (vec_isVme ? io_vmeData_bits_data_i[127:120] :
+      io_vectorData_bits_vregfile_bits_data_i[127:120]);
+  wire step_vectorDataValid = (vec_isVme ? io_vmeData_valid_i : io_vectorData_valid_i);
+  wire step_vectorDataPayloadValid = (vec_isVme ? io_vmeData_valid_i : io_vectorData_valid_i &
+      io_vectorData_bits_vregfile_valid_i);
+  wire step_vectorMaskValid = (vec_isVme ? io_vmeData_valid_i : io_vectorData_valid_i &
+      io_vectorData_bits_mask_valid_i);
+  wire step_vectorIndexValid = (~vec_isVme & io_vectorData_valid_i) & io_vectorData_bits_idx_valid_i;
   wire [3:0] _step_enableLane_T = {vec_dataSubvector_curr, vec_dataSubvectorTheoretical};
   wire [15:0] step_enableLane = (&_step_enableLane_T ? 16'hf000 : (_step_enableLane_T == (4'hb) ? 16'h0f00 :
       (_step_enableLane_T == (4'h7) ? 16'h00f0 : (_step_enableLane_T == (4'h3) ? 16'h000f :
@@ -569,7 +569,7 @@ module LsuSuperSlot (
   // 索引向量按元素宽度切片。一个 32 位数据元素的四个字节共享一个索引。
   // 索引较窄时同一向量可供多个子组使用，较宽时从相应的分片取值。
   wire [31:0] indexValue [0:15];
-  wire [127:0] indices = io_vectorData_bits_idx_bits_data;
+  wire [127:0] indices = io_vectorData_bits_idx_bits_data_i;
   genvar v;
   generate
     for (v=0; v<16; v=v+1) begin : index_slice
@@ -597,40 +597,40 @@ module LsuSuperSlot (
   // 4  单元间共有的控制。跳过写回时，收到应答的字节直接释放。
   wire [127:0] releaseMask = state_skipWriteback ? responseHit : released;
   assign allReleased = &(idle | releaseMask);
-  assign io_active = ~(&idle);
-  assign io_storeComplete = state_write & io_active & (&emptyAfterAction);
-  assign io_vmeData_ready = vec_isVme & (|waiting);
+  assign io_active_o = ~(&idle);
+  assign io_storeComplete_o = state_write & io_active_o & (&emptyAfterAction);
+  assign io_vmeData_ready_o = vec_isVme & (|waiting);
 
   // 5  下一窗口地址、段计数、故障定位。首错加载遇到非首元素错误时缩短 vl。
   wire isNewFault = newFault & ~state_faulted;
   wire isFfNonZeroFault = (isNewFault & vec_faultOnlyFirst) & |faultElemAndCell_1;
-  wire [4:0] _GEN_24 = {1'h0, io_uop_bits_addr[3:0]};
+  wire [4:0] _GEN_24 = {1'h0, io_uop_bits_addr_i[3:0]};
   wire [4:0] _decode_bytesInRow1_T_1 = 5'h10 - _GEN_24;
   wire [4:0] _decode_bytesInRow2_T = 5'h02 - _decode_bytesInRow1_T_1;
-  wire [2:0] _decode_tx1SizeSameRow_T = ~io_uop_bits_addr[2:0];
+  wire [2:0] _decode_tx1SizeSameRow_T = ~io_uop_bits_addr_i[2:0];
   wire [4:0] _decode_bytesInRow2_T_1 = 5'h04 - _decode_bytesInRow1_T_1;
-  wire [9:0] _GEN_71 = {_decode_is1Byte_T_2, _decode_is1Byte_T_1, ~(|io_uop_bits_op), _decode_is2Byte_T_3,
+  wire [9:0] _GEN_71 = {_decode_is1Byte_T_2, _decode_is1Byte_T_1, ~(|io_uop_bits_op_i), _decode_is2Byte_T_3,
       _decode_is2Byte_T_2, _decode_is2Byte_T_1, _decode_is2Byte_T, _decode_is4Byte_T_2, _decode_is4Byte_T_1,
       _decode_is4Byte_T};
   wire [4:0] _GEN_72 = {4'h0, |_decode_is1Byte_T_3};
-  wire _decode_dataElemBytesShift_T_8 = io_uop_bits_elemWidth == 3'h5;
-  wire _decode_dataElemBytesShift_T_10 = io_uop_bits_elemWidth == 3'h6;
+  wire _decode_dataElemBytesShift_T_8 = io_uop_bits_elemWidth_i == 3'h5;
+  wire _decode_dataElemBytesShift_T_10 = io_uop_bits_elemWidth_i == 3'h6;
   wire [1:0] decode_elemWidthEnum = (_decode_dataElemBytesShift_T_10 ? 2'h2 : {1'h0,
       _decode_dataElemBytesShift_T_8});
-  wire _decode_dataElemBytesShift_T_2 = io_uop_bits_sew == 3'h1;
-  wire _decode_dataElemBytesShift_T_4 = io_uop_bits_sew == 3'h2;
-  wire [5:0] decode_subvectors_hi = {io_uop_bits_sew, io_uop_bits_elemWidth};
-  wire [8:0] _decode_subvectors_T = {io_uop_bits_sew, io_uop_bits_elemWidth, io_uop_bits_emul_data};
-  wire [3:0] _decode_maxVectorPerSegment_T_2 = 4'h1 << io_uop_bits_emul_data[1:0];
-  wire [2:0] decode_ret_vector_dataEmul_ret_max = (~(|vectorOpcodes) | io_uop_bits_emul_data[2] ? 3'h0 :
+  wire _decode_dataElemBytesShift_T_2 = io_uop_bits_sew_i == 3'h1;
+  wire _decode_dataElemBytesShift_T_4 = io_uop_bits_sew_i == 3'h2;
+  wire [5:0] decode_subvectors_hi = {io_uop_bits_sew_i, io_uop_bits_elemWidth_i};
+  wire [8:0] _decode_subvectors_T = {io_uop_bits_sew_i, io_uop_bits_elemWidth_i, io_uop_bits_emul_data_i};
+  wire [3:0] _decode_maxVectorPerSegment_T_2 = 4'h1 << io_uop_bits_emul_data_i[1:0];
+  wire [2:0] decode_ret_vector_dataEmul_ret_max = (~(|vectorOpcodes) | io_uop_bits_emul_data_i[2] ? 3'h0 :
       _decode_maxVectorPerSegment_T_2[2:0] - 3'h1);
-  wire [3:0] _decode_maxVectorPerSegmentOrig_T_2 = 4'h1 << io_uop_bits_emul_data_orig[1:0];
+  wire [3:0] _decode_maxVectorPerSegmentOrig_T_2 = 4'h1 << io_uop_bits_emul_data_orig_i[1:0];
   wire [6:0] _GEN_80 = {4'h0, vec_segmentStep};
   wire [1:0] _decode_isTile_T_2 = {_decode_isTile_T_1, _decode_isTile_T};
   wire [3:0] _decode_isIndexed_T_4 = {_decode_isIndexed_T_3, _decode_isOrderedIndexed_T_1,
       _decode_isIndexed_T_1, _decode_isOrderedIndexed_T};
-  wire [2:0] preservedPhase = (|vectorOpcodes & io_uop_bits_masked ? 3'h1 : 3'h4);
-  wire [1:0] decode_activeState = (((io_uop_bits_store | (|_decode_isIndexed_T_4)) | io_uop_bits_masked) &
+  wire [2:0] preservedPhase = (|vectorOpcodes & io_uop_bits_masked_i ? 3'h1 : 3'h4);
+  wire [1:0] decode_activeState = (((io_uop_bits_store_i | (|_decode_isIndexed_T_4)) | io_uop_bits_masked_i) &
       |vectorOpcodes ? 2'h1 : 2'h2);
   wire [6:0] _step_moveLead_T_3 = moveLeadOH[15:9] | moveLeadOH[7:1];
   wire [2:0] _step_moveLead_T_5 = _step_moveLead_T_3[6:4] | _step_moveLead_T_3[2:0];
@@ -644,8 +644,8 @@ module LsuSuperSlot (
   wire _step_ret_vector_writebackSegment_T = vec_writebackSegment_curr == vec_writebackSegment_max;
   wire step_nextWritebackEmul = step_nextWriteback & _step_ret_vector_writebackSegment_T;
   wire _step_ret_vector_writebackEmul_T = vec_writebackEmul_curr == vec_writebackEmul_max;
-  wire [31:0] decode_effStride = (|_decode_isIndexed_T_4 ? 32'h00000000 : io_uop_bits_data);
-  wire [2:0] decode_nfields = (|_decode_isTile_T_2 ? 3'h0 : io_uop_bits_nfields);
+  wire [31:0] decode_effStride = (|_decode_isIndexed_T_4 ? 32'h00000000 : io_uop_bits_data_i);
+  wire [2:0] decode_nfields = (|_decode_isTile_T_2 ? 3'h0 : io_uop_bits_nfields_i);
   wire [1:0] decode_dataElemBytesShift = (|_decode_isIndexed_T_4 ? (_decode_dataElemBytesShift_T_4 ? 2'h2 :
       {1'h0, _decode_dataElemBytesShift_T_2}) : (_decode_dataElemBytesShift_T_10 ? 2'h2 : {1'h0,
       _decode_dataElemBytesShift_T_8}));
@@ -665,7 +665,7 @@ module LsuSuperSlot (
   wire _decode_startingActiveCells_T_2 = decode_dataElemBytesShift == 2'h1;
   wire _decode_startingActiveCells_T_4 = decode_dataElemBytesShift == 2'h2;
   wire [2:0] decode_ret_vector_dataSegment_ret_max = (~(|vectorOpcodes) | (|_decode_isTile_T_2) ? 3'h0 :
-      io_uop_bits_nfields);
+      io_uop_bits_nfields_i);
   wire [3:0] _GEN_83 = {1'h0, decode_nfields};
   wire [4:0] _GEN_84 = {1'h0, decode_nfields, 1'h0};
   wire [4:0] _decode_startingActiveCells_retE32_T_60 = {2'h0, decode_nfields} * 5'h03;
@@ -763,9 +763,9 @@ module LsuSuperSlot (
   generate
     for (b=0; b<128; b=b+1) begin : byte_engine
       // A. 新指令分配。startCell 之前和 endCell 开始的尾部字节需要保留旧值。
-      wire reachable = b < io_uop_bits_unreachableCell;
-      wire beforeStart = b < io_uop_bits_startCell;
-      wire tailByte = reachable & (b >= io_uop_bits_endCell);
+      wire reachable = b < io_uop_bits_unreachableCell_i;
+      wire beforeStart = b < io_uop_bits_startCell_i;
+      wire tailByte = reachable & (b >= io_uop_bits_endCell_i);
       wire selected = reachable & ~beforeStart & ~tailByte;
       wire preserve = (beforeStart | tailByte) & ~(|_decode_isTile_T_2);
       wire [2:0] initialPhase = (preserve ? preservedPhase : EMPTY)
@@ -775,7 +775,7 @@ module LsuSuperSlot (
       reg [6:0] segmentNumber;
       reg [4:0] segmentOffset;
       always @* begin
-        case (io_uop_bits_bytesPerSegment)
+        case (io_uop_bits_bytesPerSegment_i)
           6'd1  : begin segmentNumber = b/1; segmentOffset = b%1; end
           6'd2  : begin segmentNumber = b/2; segmentOffset = b%2; end
           6'd3  : begin segmentNumber = b/3; segmentOffset = b%3; end
@@ -796,9 +796,9 @@ module LsuSuperSlot (
           default: begin segmentNumber = 0; segmentOffset = 0; end
         endcase
       end
-      wire [31:0] strideAddr = io_uop_bits_addr + segmentNumber * decode_effStride
+      wire [31:0] strideAddr = io_uop_bits_addr_i + segmentNumber * decode_effStride
                              + {27'd0,segmentOffset};
-      wire [31:0] firstAddr = io_uop_bits_initAsConstStride ? strideAddr : io_uop_bits_addr + b;
+      wire [31:0] firstAddr = io_uop_bits_initAsConstStride_i ? strideAddr : io_uop_bits_addr_i + b;
 
       wire [7:0] distance = b - entry_cellIndex;
       assign started[b] = state_strictMode ? (distance < 16 && strictMember[distance[3:0]])
@@ -832,12 +832,12 @@ module LsuSuperSlot (
         maskBit = 0;
         for (j=0; j<16; j=j+1) begin
           laneHit = laneHit | destination[j][b];
-          maskBit = maskBit | (destination[j][b] & (vec_isVme | io_vectorData_bits_mask_bits[j]));
+          maskBit = maskBit | (destination[j][b] & (vec_isVme | io_vectorData_bits_mask_bits_i[j]));
           indexDelta = indexDelta | ((destination[j][b] & waiting[b] & step_vectorIndexValid) ?
               indexValue[j] : 32'd0);
           storeByte = storeByte | ((destination[j][b] & waiting[b] & step_vectorDataPayloadValid) ?
               storeValue[j] : 8'd0);
-          loadByte = loadByte | (replyMask[j] ? io_busResp_bits_rdata[8*j +: 8] : 8'd0);
+          loadByte = loadByte | (replyMask[j] ? io_busResp_bits_rdata_i[8*j +: 8] : 8'd0);
         end
       end
       wire acceptLane = waiting[b] & laneHit;
@@ -864,24 +864,24 @@ module LsuSuperSlot (
       wire [2:0] nextPhase = legal ? actionPhase |
            ((discard | operand | launch | finish | releaseByte) ? EMPTY : phase[b]) : EMPTY;
       assign emptyAfterAction[b] = nextPhase == EMPTY;
-      always @(posedge clock or posedge reset) begin
-        if (reset) phase[b] <= EMPTY;
+      always @(posedge clock_i or posedge reset_i) begin
+        if (reset_i) phase[b] <= EMPTY;
         else phase[b] <= allocate ? initialPhase : nextPhase;
       end
 
       // E. 索引低四位旋转行内掩码。移出最高位表示地址跨行，行号再加一。
       wire [31:0] shifted = {16'b0,byteMask[b]} << indexDelta[3:0];
       assign updatedRow[b] = hasIndex ? row[b] + indexDelta[31:4] + {27'd0,|shifted[31:16]} : row[b];
-      always @(posedge clock or posedge reset) begin
-        if (reset) row[b] <= 0;
+      always @(posedge clock_i or posedge reset_i) begin
+        if (reset_i) row[b] <= 0;
         else if (allocate) begin
           if (selected) row[b] <= firstAddr[31:4];
         end else if (legal) begin
           if (hasIndex) row[b] <= updatedRow[b];
         end else row[b] <= 0;
       end
-      always @(posedge clock or posedge reset) begin
-        if (reset) byteMask[b] <= 0;
+      always @(posedge clock_i or posedge reset_i) begin
+        if (reset_i) byteMask[b] <= 0;
         else if (allocate) begin
           if (selected) byteMask[b] <= 16'h1 << firstAddr[3:0];
         end else if (legal) begin
@@ -891,108 +891,108 @@ module LsuSuperSlot (
 
       // F. 标量写入只占最前面四个单元。加载返回的字节优先于新操作数。
       wire [7:0] firstByte = selected & decode_isScalarStore
-                           ? io_uop_bits_data[(b%4)*8 +: 8] : payload[b];
+                           ? io_uop_bits_data_i[(b%4)*8 +: 8] : payload[b];
       wire [7:0] fromStore = (state_write & operand) ? storeByte : payload[b];
       wire [7:0] fromIssue = (b<4 && allocate) ? firstByte : fromStore;
       wire [7:0] nextByte = loadByte | (takeReply ? 8'd0 : fromIssue);
-      always @(posedge clock or posedge reset) begin
-        if (reset) payload[b] <= 0;
+      always @(posedge clock_i or posedge reset_i) begin
+        if (reset_i) payload[b] <= 0;
         else payload[b] <= legal ? nextByte : 8'd0;
       end
     end
   endgenerate
 
   // 7  槽级寄存器。分配时装入描述符，后续由各自的握手信号推进。
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_pc <= 32'h00000000;
     end else begin
       if (allocate) begin
-        state_pc <= io_uop_bits_pc;
+        state_pc <= io_uop_bits_pc_i;
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_write <= 1'h0;
     end else begin
       if (allocate) begin
-        state_write <= io_uop_bits_store;
+        state_write <= io_uop_bits_store_i;
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_faulted <= 1'h0;
     end else begin
       state_faulted <= ~allocate & isFault;
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_strictMode <= 1'h0;
     end else begin
       if (allocate) begin
-        state_strictMode <= |{_decode_isOrderedIndexed_T_1, _decode_isOrderedIndexed_T} | io_uop_bits_strict;
+        state_strictMode <= |{_decode_isOrderedIndexed_T_1, _decode_isOrderedIndexed_T} | io_uop_bits_strict_i;
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_rd <= 5'h00;
     end else begin
       if (allocate) begin
-        state_rd <= io_uop_bits_rd;
+        state_rd <= io_uop_bits_rd_i;
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_skipWriteback <= 1'h0;
     end else begin
       if (allocate) begin
-        state_skipWriteback <= io_uop_bits_store & |{decode_isScalar, _decode_is2Byte_T_3,
+        state_skipWriteback <= io_uop_bits_store_i & |{decode_isScalar, _decode_is2Byte_T_3,
             _decode_is4Byte_T_2, _decode_isTile_T_1, _decode_isTile_T};
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_scalarWritebackMode <= 3'h0;
     end else begin
       if (allocate) begin
-        state_scalarWritebackMode <= (io_uop_bits_op == (5'h0d) ? (io_uop_bits_store ? 3'h0 : 3'h6) :
-            (io_uop_bits_op == (5'h0c) ? (io_uop_bits_store ? 3'h0 : 3'h5) : (io_uop_bits_op == (5'h02) ?
-            3'h5 : (io_uop_bits_op == (5'h04) ? 3'h3 : (io_uop_bits_op == (5'h01) ? 3'h4 : {1'h0,
-            (io_uop_bits_op == (5'h03) ? 2'h1 : {~(|io_uop_bits_op), 1'h0})})))));
+        state_scalarWritebackMode <= (io_uop_bits_op_i == (5'h0d) ? (io_uop_bits_store_i ? 3'h0 : 3'h6) :
+            (io_uop_bits_op_i == (5'h0c) ? (io_uop_bits_store_i ? 3'h0 : 3'h5) : (io_uop_bits_op_i == (5'h02) ?
+            3'h5 : (io_uop_bits_op_i == (5'h04) ? 3'h3 : (io_uop_bits_op_i == (5'h01) ? 3'h4 : {1'h0,
+            (io_uop_bits_op_i == (5'h03) ? 2'h1 : {~(|io_uop_bits_op_i), 1'h0})})))));
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_tx1Size <= 5'h00;
     end else begin
       if (allocate) begin
-        state_tx1Size <= ((_GEN_72 | (|_decode_is2Byte_T_4 ? (&io_uop_bits_addr[3:0] ?
+        state_tx1Size <= ((_GEN_72 | (|_decode_is2Byte_T_4 ? (&io_uop_bits_addr_i[3:0] ?
             (_decode_bytesInRow1_T_1 == (5'h03) ? 5'h04 : _decode_bytesInRow1_T_1) : 5'h02 <<
             (_decode_tx1SizeSameRow_T[0] ? 2'h0 : (_decode_tx1SizeSameRow_T[1] ? 2'h1 : {1'h1,
-            ~_decode_tx1SizeSameRow_T[2]}))) : 5'h00)) | (|_decode_is4Byte_T_3 ? (io_uop_bits_addr[3:0] >
+            ~_decode_tx1SizeSameRow_T[2]}))) : 5'h00)) | (|_decode_is4Byte_T_3 ? (io_uop_bits_addr_i[3:0] >
             (4'hc) ? (_decode_bytesInRow1_T_1 == (5'h03) ? 5'h04 : _decode_bytesInRow1_T_1) :
-            (io_uop_bits_addr[1:0] == (2'h0) ? 5'h04 : 5'h08 << io_uop_bits_addr[2])) : 5'h00)) | {_GEN_71
+            (io_uop_bits_addr_i[1:0] == (2'h0) ? 5'h04 : 5'h08 << io_uop_bits_addr_i[2])) : 5'h00)) | {_GEN_71
             == 10'h000, 4'h0};
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_tx2Size <= 5'h00;
     end else begin
       if (allocate) begin
@@ -1003,18 +1003,18 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_float_writeback <= 1'h0;
     end else begin
       if (allocate) begin
-        state_float_writeback <= |_decode_isFloat_T_2 & ~io_uop_bits_store;
+        state_float_writeback <= |_decode_isFloat_T_2 & ~io_uop_bits_store_i;
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_isVme <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1023,18 +1023,18 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_faultOnlyFirst <= 1'h0;
     end else begin
       if (allocate) begin
-        vec_faultOnlyFirst <= io_uop_bits_faultOnlyFirst;
+        vec_faultOnlyFirst <= io_uop_bits_faultOnlyFirst_i;
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e8_ei8 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1044,8 +1044,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e8_ei16 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1055,8 +1055,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e8_ei32 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1066,8 +1066,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e16_ei8_0 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1082,8 +1082,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e16_ei8_1 <= 1'h0;
     end else begin
       vec_indexSliceSel_e16_ei8_1 <= ~allocate & (step_nextDataEmul ? ~_step_ret_vector_dataEmul_T &
@@ -1091,8 +1091,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e16_ei16 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1102,8 +1102,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e16_ei32 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1113,8 +1113,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei8_0 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1129,8 +1129,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei8_1 <= 1'h0;
     end else begin
       vec_indexSliceSel_e32_ei8_1 <= ~allocate & (step_nextDataEmul ? ~_step_ret_vector_dataEmul_T &
@@ -1138,8 +1138,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei8_2 <= 1'h0;
     end else begin
       vec_indexSliceSel_e32_ei8_2 <= ~allocate & (step_nextDataEmul ? ~_step_ret_vector_dataEmul_T &
@@ -1147,8 +1147,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei8_3 <= 1'h0;
     end else begin
       vec_indexSliceSel_e32_ei8_3 <= ~allocate & (step_nextDataEmul ? ~_step_ret_vector_dataEmul_T &
@@ -1156,8 +1156,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei16_0 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1172,8 +1172,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei16_1 <= 1'h0;
     end else begin
       vec_indexSliceSel_e32_ei16_1 <= ~allocate & (step_nextDataEmul ? ~_step_ret_vector_dataEmul_T &
@@ -1181,8 +1181,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_indexSliceSel_e32_ei32 <= 1'h0;
     end else begin
       if (allocate) begin
@@ -1192,8 +1192,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_segmentStep <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1202,8 +1202,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_emulStep <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1212,29 +1212,29 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_vectorsPerSegMinusOneOrig <= 3'h0;
     end else begin
       if (allocate) begin
-        vec_vectorsPerSegMinusOneOrig <= (~(|vectorOpcodes) | io_uop_bits_emul_data_orig[2] ? 3'h0 :
+        vec_vectorsPerSegMinusOneOrig <= (~(|vectorOpcodes) | io_uop_bits_emul_data_orig_i[2] ? 3'h0 :
             _decode_maxVectorPerSegmentOrig_T_2[2:0] - 3'h1);
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_endCell <= 8'h00;
     end else begin
       if (allocate) begin
-        vec_endCell <= (|vectorOpcodes ? io_uop_bits_endCell : 8'h00);
+        vec_endCell <= (|vectorOpcodes ? io_uop_bits_endCell_i : 8'h00);
       end
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_faultingCell <= 8'h80;
     end else begin
       if (allocate) begin
@@ -1247,8 +1247,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataSubvector_curr <= 2'h0;
     end else begin
       if (allocate) begin
@@ -1261,8 +1261,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataSubvector_max <= 2'h0;
     end else begin
       if (allocate) begin
@@ -1275,8 +1275,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataSubvectorTheoretical <= 2'h0;
     end else begin
       if (allocate) begin
@@ -1286,8 +1286,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataSegment_curr <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1300,8 +1300,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataSegment_max <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1310,8 +1310,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataEmul_curr <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1324,8 +1324,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataEmul_max <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1334,8 +1334,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_0 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1352,8 +1352,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_1 <= 7'h01;
     end else begin
       if (allocate) begin
@@ -1370,8 +1370,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_2 <= 7'h02;
     end else begin
       if (allocate) begin
@@ -1388,8 +1388,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_3 <= 7'h03;
     end else begin
       if (allocate) begin
@@ -1406,8 +1406,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_4 <= 7'h04;
     end else begin
       if (allocate) begin
@@ -1424,8 +1424,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_5 <= 7'h05;
     end else begin
       if (allocate) begin
@@ -1442,8 +1442,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_6 <= 7'h06;
     end else begin
       if (allocate) begin
@@ -1460,8 +1460,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_7 <= 7'h07;
     end else begin
       if (allocate) begin
@@ -1478,8 +1478,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_8 <= 7'h08;
     end else begin
       if (allocate) begin
@@ -1496,8 +1496,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_9 <= 7'h09;
     end else begin
       if (allocate) begin
@@ -1514,8 +1514,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_10 <= 7'h0a;
     end else begin
       if (allocate) begin
@@ -1532,8 +1532,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_11 <= 7'h0b;
     end else begin
       if (allocate) begin
@@ -1550,8 +1550,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_12 <= 7'h0c;
     end else begin
       if (allocate) begin
@@ -1568,8 +1568,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_13 <= 7'h0d;
     end else begin
       if (allocate) begin
@@ -1586,8 +1586,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_14 <= 7'h0e;
     end else begin
       if (allocate) begin
@@ -1604,8 +1604,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_dataActiveCells_15 <= 7'h0f;
     end else begin
       if (allocate) begin
@@ -1622,8 +1622,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackSegment_curr <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1637,8 +1637,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackSegment_max <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1647,8 +1647,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackEmul_curr <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1661,8 +1661,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackEmul_max <= 3'h0;
     end else begin
       if (allocate) begin
@@ -1671,18 +1671,18 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_valid <= 1'h0;
     end else begin
-      vec_writebackActiveCells_valid <= (allocate ? |vectorOpcodes & (~io_uop_bits_store |
+      vec_writebackActiveCells_valid <= (allocate ? |vectorOpcodes & (~io_uop_bits_store_i |
           ~(|_decode_isTile_T_2)) : (vec_writebackActiveCells_valid & ~(step_nextWritebackEmul &
           _step_ret_vector_writebackEmul_T)) & ~allReleased);
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_0 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1699,8 +1699,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_1 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1717,8 +1717,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_2 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1735,8 +1735,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_3 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1753,8 +1753,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_4 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1771,8 +1771,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_5 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1789,8 +1789,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_6 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1807,8 +1807,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_7 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1825,8 +1825,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_8 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1843,8 +1843,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_9 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1861,8 +1861,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_10 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1879,8 +1879,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_11 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1897,8 +1897,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_12 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1915,8 +1915,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_13 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1933,8 +1933,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_14 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1951,8 +1951,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       vec_writebackActiveCells_bits_15 <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1969,8 +1969,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_leadIndex <= 7'h00;
     end else begin
       if (allocate) begin
@@ -1984,11 +1984,11 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_rowAddr <= 28'h0000000;
     end else begin
-      state_rowAddr <= (allocate ? io_uop_bits_addr[31:4] : (canMoveLead ? ((((((((((((((((moveLeadOH[0] ?
+      state_rowAddr <= (allocate ? io_uop_bits_addr_i[31:4] : (canMoveLead ? ((((((((((((((((moveLeadOH[0] ?
           rowCandidate[0] : 28'h0000000) | (moveLeadOH[1] ? rowCandidate[1] : 28'h0000000)) | (moveLeadOH[2]
           ? rowCandidate[2] : 28'h0000000)) | (moveLeadOH[3] ? rowCandidate[3] : 28'h0000000)) |
           (moveLeadOH[4] ? rowCandidate[4] : 28'h0000000)) | (moveLeadOH[5] ? rowCandidate[5] :
@@ -2002,24 +2002,24 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       state_isDone <= 1'h1;
     end else begin
       state_isDone <= ~allocate & allReleased;
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_valid <= 1'h0;
     end else begin
       txPending_valid <= ~txFire & txOutgoing_valid;
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_txid <= 3'h0;
     end else begin
       if (txFire) begin
@@ -2034,8 +2034,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_req_rowAddr <= 28'h0000000;
     end else begin
       if (txFire) begin
@@ -2050,8 +2050,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_req_offset <= 4'h0;
     end else begin
       if (txFire) begin
@@ -2066,8 +2066,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_req_size <= 5'h00;
     end else begin
       if (txFire) begin
@@ -2082,16 +2082,16 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_req_write <= 1'h0;
     end else begin
       txPending_bits_req_write <= ~txFire & txOutgoing_bits_req_write;
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_req_wdata <= 128'h00000000000000000000000000000000;
     end else begin
       if (txFire) begin
@@ -2106,8 +2106,8 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       txPending_bits_req_wmask <= 16'h0000;
     end else begin
       if (txFire) begin
@@ -2122,217 +2122,217 @@ module LsuSuperSlot (
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       io_busReq_prevPending <= 1'h0;
     end else begin
-      io_busReq_prevPending <= io_busReq_out_valid & ~io_busReq_ready;
+      io_busReq_prevPending <= io_busReq_out_valid & ~io_busReq_ready_i;
     end
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) begin
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) begin
       io_busReq_prevPending_1 <= 1'h0;
     end else begin
-      io_busReq_prevPending_1 <= io_busReq_out_valid & ~io_busReq_ready;
+      io_busReq_prevPending_1 <= io_busReq_out_valid & ~io_busReq_ready_i;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_txid <= io_busReq_out_bits_txid;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_req_rowAddr <= io_busReq_out_bits_req_rowAddr;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_req_offset <= io_busReq_out_bits_req_offset;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_req_size <= io_busReq_out_bits_req_size;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_req_write <= io_busReq_out_bits_req_write;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_req_wdata <= io_busReq_out_bits_req_wdata;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_req_wmask <= io_busReq_out_bits_req_wmask;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_txid <= io_busReq_out_bits_txid;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_req_rowAddr <= io_busReq_out_bits_req_rowAddr;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_req_offset <= io_busReq_out_bits_req_offset;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_req_size <= io_busReq_out_bits_req_size;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_req_write <= io_busReq_out_bits_req_write;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_req_wdata <= io_busReq_out_bits_req_wdata;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     io_busReq_prevBits_1_req_wmask <= io_busReq_out_bits_req_wmask;
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h0)) begin
       bookkeeping_0_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h0)) begin
       bookkeeping_0_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h0)) begin
       bookkeeping_0_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h1)) begin
       bookkeeping_1_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h1)) begin
       bookkeeping_1_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h1)) begin
       bookkeeping_1_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h2)) begin
       bookkeeping_2_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h2)) begin
       bookkeeping_2_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h2)) begin
       bookkeeping_2_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h3)) begin
       bookkeeping_3_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h3)) begin
       bookkeeping_3_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h3)) begin
       bookkeeping_3_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h4)) begin
       bookkeeping_4_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h4)) begin
       bookkeeping_4_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h4)) begin
       bookkeeping_4_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h5)) begin
       bookkeeping_5_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h5)) begin
       bookkeeping_5_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h5)) begin
       bookkeeping_5_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h6)) begin
       bookkeeping_6_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h6)) begin
       bookkeeping_6_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (txOutgoing_bits_txid == 3'h6)) begin
       bookkeeping_6_cellIndex <= entry_cellIndex;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (&txOutgoing_bits_txid)) begin
       bookkeeping_7_addr <= entry_y;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (&txOutgoing_bits_txid)) begin
       bookkeeping_7_mask <= starts;
     end
   end
 
-  always @(posedge clock) begin
+  always @(posedge clock_i) begin
     if (txFire & (&txOutgoing_bits_txid)) begin
       bookkeeping_7_cellIndex <= entry_cellIndex;
     end
@@ -2341,45 +2341,45 @@ module LsuSuperSlot (
   wire [127:0] starts = (reqValid ? started : 128'h00000000000000000000000000000000);
   wire [31:0] entry_y = {txOutgoing_bits_req_rowAddr, txOutgoing_bits_req_offset};
   IndexAllocatorShifting_1 txidAllocator(
-    .clock(clock),
-    .reset(reset),
-    .io_alloc_ready(txFire),
-    .io_alloc_valid(_txidAllocator_io_alloc_valid),
-    .io_alloc_bits(_txidAllocator_io_alloc_bits),
-    .io_free_valid(respValid),
-    .io_free_bits(respTxid)
+    .clock_i(clock_i),
+    .reset_i(reset_i),
+    .io_alloc_ready_i(txFire),
+    .io_alloc_valid_o(_txidAllocator_io_alloc_valid),
+    .io_alloc_bits_o(_txidAllocator_io_alloc_bits),
+    .io_free_valid_i(respValid),
+    .io_free_bits_i(respTxid)
   );
   Queue1_UInt3 faultQueue(
-    .clock(clock),
-    .reset(reset),
-    .io_enq_valid(txOutgoing_valid & isFault),
-    .io_enq_bits(txOutgoing_bits_txid),
-    .io_deq_ready(~io_busResp_valid),
-    .io_deq_valid(_faultQueue_io_deq_valid),
-    .io_deq_bits(_faultQueue_io_deq_bits)
+    .clock_i(clock_i),
+    .reset_i(reset_i),
+    .io_enq_valid_i(txOutgoing_valid & isFault),
+    .io_enq_bits_i(txOutgoing_bits_txid),
+    .io_deq_ready_i(~io_busResp_valid_i),
+    .io_deq_valid_o(_faultQueue_io_deq_valid),
+    .io_deq_bits_o(_faultQueue_io_deq_bits)
   );
-  assign io_uop_ready = allReleased;
-  assign io_vectorData_ready = (|waiting) & ~vec_isVme;
-  assign io_busReq_valid = io_busReq_out_valid;
-  assign io_busReq_bits_txid = io_busReq_out_bits_txid;
-  assign io_busReq_bits_req_rowAddr = io_busReq_out_bits_req_rowAddr;
-  assign io_busReq_bits_req_offset = io_busReq_out_bits_req_offset;
-  assign io_busReq_bits_req_size = io_busReq_out_bits_req_size;
-  assign io_busReq_bits_req_write = io_busReq_out_bits_req_write;
-  assign io_busReq_bits_req_wdata = io_busReq_out_bits_req_wdata;
-  assign io_busReq_bits_req_wmask = io_busReq_out_bits_req_wmask;
-  assign io_intWriteback_valid = req_y_valid;
-  assign io_intWriteback_bits_addr = state_rd;
-  assign io_intWriteback_bits_data = (state_float_writeback ? 32'h00000000 : scalarReq_bits);
-  assign io_floatWriteback_valid = writebackReq_float_valid;
-  assign io_floatWriteback_bits_addr = state_rd;
-  assign io_floatWriteback_bits_data = (state_float_writeback ? scalarReq_bits : 32'h00000000);
-  assign io_vectorWriteback_valid = io_vectorWriteback_valid_0;
-  assign io_vectorWriteback_bits_addr = (state_rd + ({2'h0, vec_writebackSegment_curr} * {1'h0, {1'h0,
+  assign io_uop_ready_o = allReleased;
+  assign io_vectorData_ready_o = (|waiting) & ~vec_isVme;
+  assign io_busReq_valid_o = io_busReq_out_valid;
+  assign io_busReq_bits_txid_o = io_busReq_out_bits_txid;
+  assign io_busReq_bits_req_rowAddr_o = io_busReq_out_bits_req_rowAddr;
+  assign io_busReq_bits_req_offset_o = io_busReq_out_bits_req_offset;
+  assign io_busReq_bits_req_size_o = io_busReq_out_bits_req_size;
+  assign io_busReq_bits_req_write_o = io_busReq_out_bits_req_write;
+  assign io_busReq_bits_req_wdata_o = io_busReq_out_bits_req_wdata;
+  assign io_busReq_bits_req_wmask_o = io_busReq_out_bits_req_wmask;
+  assign io_intWriteback_valid_o = req_y_valid;
+  assign io_intWriteback_bits_addr_o = state_rd;
+  assign io_intWriteback_bits_data_o = (state_float_writeback ? 32'h00000000 : scalarReq_bits);
+  assign io_floatWriteback_valid_o = writebackReq_float_valid;
+  assign io_floatWriteback_bits_addr_o = state_rd;
+  assign io_floatWriteback_bits_data_o = (state_float_writeback ? scalarReq_bits : 32'h00000000);
+  assign io_vectorWriteback_valid_o = io_vectorWriteback_valid_0;
+  assign io_vectorWriteback_bits_addr_o = (state_rd + ({2'h0, vec_writebackSegment_curr} * {1'h0, {1'h0,
       vec_vectorsPerSegMinusOneOrig} + 4'h1})) + {2'h0, vec_writebackEmul_curr};
-  assign io_vectorWriteback_bits_data = vectorWbData;
-  assign io_vectorWriteback_bits_last = state_write;
-  assign io_vectorWriteback_bits_ff_tail_index = {1'h0, {1'h0, {1'h0, {1'h0, {1'h0,
+  assign io_vectorWriteback_bits_data_o = vectorWbData;
+  assign io_vectorWriteback_bits_last_o = state_write;
+  assign io_vectorWriteback_bits_ff_tail_index_o = {1'h0, {1'h0, {1'h0, {1'h0, {1'h0,
       vec_writebackActiveCells_bits_0} < validLimit_1} + {1'h0, {1'h0, vec_writebackActiveCells_bits_1} <
       validLimit_1}} + {1'h0, {1'h0, {1'h0, vec_writebackActiveCells_bits_2} < validLimit_1} + {1'h0, {1'h0,
       vec_writebackActiveCells_bits_3} < validLimit_1}}} + {1'h0, {1'h0, {1'h0, {1'h0,
@@ -2392,16 +2392,16 @@ module LsuSuperSlot (
       vec_writebackActiveCells_bits_12} < validLimit_1} + {1'h0, {1'h0, vec_writebackActiveCells_bits_13} <
       validLimit_1}} + {1'h0, {1'h0, {1'h0, vec_writebackActiveCells_bits_14} < validLimit_1} + {1'h0,
       {1'h0, vec_writebackActiveCells_bits_15} < validLimit_1}}}};
-  assign io_vmeWriteback_valid = io_vmeWriteback_valid_0;
-  assign io_vmeWriteback_bits_data = vectorWbData;
-  assign io_pc = state_pc;
-  assign io_fault_valid = isNewFault & ~isFfNonZeroFault;
-  assign io_fault_bits_write = state_write;
-  assign io_fault_bits_addr = transactionAddresses[respTxid * 32+:32];
-  assign io_fault_bits_epc = state_pc;
-  assign io_fault_bits_vstart_valid = (|vec_segmentStep & isNewFault) & ~isFfNonZeroFault;
-  assign io_fault_bits_vstart_bits = faultElemAndCell_1[6:0];
-  assign io_vlUpdate_valid = isFfNonZeroFault;
-  assign io_vlUpdate_bits = faultElemAndCell_1;
-  assign io_ffActive = vec_faultOnlyFirst & ~state_isDone;
+  assign io_vmeWriteback_valid_o = io_vmeWriteback_valid_0;
+  assign io_vmeWriteback_bits_data_o = vectorWbData;
+  assign io_pc_o = state_pc;
+  assign io_fault_valid_o = isNewFault & ~isFfNonZeroFault;
+  assign io_fault_bits_write_o = state_write;
+  assign io_fault_bits_addr_o = transactionAddresses[respTxid * 32+:32];
+  assign io_fault_bits_epc_o = state_pc;
+  assign io_fault_bits_vstart_valid_o = (|vec_segmentStep & isNewFault) & ~isFfNonZeroFault;
+  assign io_fault_bits_vstart_bits_o = faultElemAndCell_1[6:0];
+  assign io_vlUpdate_valid_o = isFfNonZeroFault;
+  assign io_vlUpdate_bits_o = faultElemAndCell_1;
+  assign io_ffActive_o = vec_faultOnlyFirst & ~state_isDone;
 endmodule

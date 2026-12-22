@@ -2,26 +2,26 @@
 // 直接子实例  28 个，按下方实例名查找
 // CoralNPU M4 | rvv_backend_pmtrdt_unit_reduction | SV → Verilog
 module rvv_backend_pmtrdt_unit_reduction (
-	clk,
-	rst_n,
-	rdt_uop_valid,
-	rdt_uop,
-	rdt_uop_ready,
-	rdt_res_valid,
-	rdt_res,
-	rdt_res_ready,
-	trap_flush_rvv
+	clk_i,
+	rst_n_i,
+	rdt_uop_valid_i,
+	rdt_uop_i,
+	rdt_uop_ready_o,
+	rdt_res_valid_o,
+	rdt_res_o,
+	rdt_res_ready_i,
+	trap_flush_rvv_i
 );
 	reg _sv2v_0;
-	input wire clk;
-	input wire rst_n;
-	input rdt_uop_valid;
-	input wire [542:0] rdt_uop;
-	output reg rdt_uop_ready;
-	output reg rdt_res_valid;
-	output reg [260:0] rdt_res;
-	input rdt_res_ready;
-	input trap_flush_rvv;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input rdt_uop_valid_i;  // 输入 rdt uop 有效
+	input wire [542:0] rdt_uop_i;  // 输入 rdt uop
+	output reg rdt_uop_ready_o;  // 输出 rdt uop 就绪
+	output reg rdt_res_valid_o;  // 输出 rdt res 有效
+	output reg [260:0] rdt_res_o;  // 输出 rdt res
+	input rdt_res_ready_i;  // 输入 rdt res 就绪
+	input trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
 	localparam ALU_WIDTH = 32;
 	localparam ALU_BYTE = 4;
 	localparam ALU_NUM_T0 = 2;
@@ -158,7 +158,7 @@ module rvv_backend_pmtrdt_unit_reduction (
 		vm_last_opr = 1'b0;
 		case (vm_state)
 			1'd0:
-				if (rdt_uop_valid & ((vm_ctrl[16-:6] == VWRXUNARY0) | (vm_ctrl[16-:6] == VMUNARY0))) begin
+				if (rdt_uop_valid_i & ((vm_ctrl[16-:6] == VWRXUNARY0) | (vm_ctrl[16-:6] == VMUNARY0))) begin
 					if (vm_cnt < vm_ctrl[7-:8]) begin
 						next_vm_state = 1'd1;
 						state_en = 1'b1;
@@ -170,7 +170,7 @@ module rvv_backend_pmtrdt_unit_reduction (
 			default: begin
 				if (vm_cnt >= vm_ctrl_q[7-:8]) begin
 					next_vm_state = 1'd0;
-					state_en = (vm_ctrl_q[16-:6] == VMUNARY0 ? rdt_uop_valid : 1'b1);
+					state_en = (vm_ctrl_q[16-:6] == VMUNARY0 ? rdt_uop_valid_i : 1'b1);
 					vm_last_opr = 1'b1;
 				end
 				vm_en = 1'b1;
@@ -178,12 +178,12 @@ module rvv_backend_pmtrdt_unit_reduction (
 		endcase
 	end
 	cdffr_658CF #(.INIT(1'd0)) vm_state_reg(
-		.q(vm_state),
-		.d(next_vm_state),
-		.c(trap_flush_rvv),
-		.e((state_en & alu_t0_valid) & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vm_state),
+		.d_i(next_vm_state),
+		.c_i(trap_flush_rvv_i),
+		.e_i((state_en & alu_t0_valid) & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	always @(*) begin
 		if (_sv2v_0)
@@ -212,22 +212,22 @@ module rvv_backend_pmtrdt_unit_reduction (
 		endcase
 	end
 	cdffr_86348 vm_cnt_reg(
-		.q(vm_cnt_q),
-		.d(vm_cnt),
-		.c(trap_flush_rvv),
-		.e((vm_en & alu_t0_valid) & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vm_cnt_q),
+		.d_i(vm_cnt),
+		.c_i(trap_flush_rvv_i),
+		.e_i((vm_en & alu_t0_valid) & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	barrel_shifter #(.DATA_WIDTH(128)) u_tail(
-		.din(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
-		.shift_amount(rdt_uop[491:485]),
-		.shift_mode(2'b00),
-		.dout(vs2_m_tail_tmp)
+		.din_i(128'b11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111),
+		.shift_amount_i(rdt_uop_i[491:485]),
+		.shift_mode_i(2'b00),
+		.dout_o(vs2_m_tail_tmp)
 	);
-	assign vs2_m_tail = (rdt_uop[492] ? 'b0 : vs2_m_tail_tmp);
+	assign vs2_m_tail = (rdt_uop_i[492] ? 'b0 : vs2_m_tail_tmp);
 	assign vs2_m_body = ~vs2_m_tail;
-	assign vs2_m = (rdt_uop[212-:128] & (rdt_uop[475-:128] | {128 {rdt_uop[484]}})) & vs2_m_body;
+	assign vs2_m = (rdt_uop_i[212-:128] & (rdt_uop_i[475-:128] | {128 {rdt_uop_i[484]}})) & vs2_m_body;
 	always @(*) begin
 		if (_sv2v_0)
 			;
@@ -255,22 +255,22 @@ module rvv_backend_pmtrdt_unit_reduction (
 		endcase
 	end
 	edff_0A9DE vs2_m_reg(
-		.q(vs2_m_q),
-		.d(vs2_m_d),
-		.e((vm_en & alu_t0_valid) & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vs2_m_q),
+		.d_i(vs2_m_d),
+		.e_i((vm_en & alu_t0_valid) & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
-	assign vm_ctrl[16-:6] = rdt_uop[501-:6];
-	assign vm_ctrl[7-:8] = rdt_uop[483-:8];
-	assign vm_ctrl[10-:3] = rdt_uop[47-:3];
+	assign vm_ctrl[16-:6] = rdt_uop_i[501-:6];
+	assign vm_ctrl[7-:8] = rdt_uop_i[483-:8];
+	assign vm_ctrl[10-:3] = rdt_uop_i[47-:3];
 	cdffr_32FC7 vm_ctrl_reg(
-		.q(vm_ctrl_q),
-		.d(vm_ctrl),
-		.c(trap_flush_rvv),
-		.e(((vm_en & (vm_state == 1'd0)) & alu_t0_valid) & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vm_ctrl_q),
+		.d_i(vm_ctrl),
+		.c_i(trap_flush_rvv_i),
+		.e_i(((vm_en & (vm_state == 1'd0)) & alu_t0_valid) & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	always @(*) begin
 		if (_sv2v_0)
@@ -342,11 +342,11 @@ module rvv_backend_pmtrdt_unit_reduction (
 			always @(*) begin
 				if (_sv2v_0)
 					;
-				src2_t0[((i * 4) * 8) + 7-:8] = rdt_uop[85 + (8 * (8 * i))+:8];
-				src2_t0[(((i * 4) + 1) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 1))+:8];
-				src2_t0[(((i * 4) + 2) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 2))+:8];
-				src2_t0[(((i * 4) + 3) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 3))+:8];
-				case (rdt_uop[501-:6])
+				src2_t0[((i * 4) * 8) + 7-:8] = rdt_uop_i[85 + (8 * (8 * i))+:8];
+				src2_t0[(((i * 4) + 1) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 1))+:8];
+				src2_t0[(((i * 4) + 2) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 2))+:8];
+				src2_t0[(((i * 4) + 3) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 3))+:8];
+				case (rdt_uop_i[501-:6])
 					VMUNARY0, VWRXUNARY0: begin
 						src2_t0[((i * 4) * 8) + 7-:8] = vm_vs2[8 * (8 * i)+:8];
 						src2_t0[(((i * 4) + 1) * 8) + 7-:8] = vm_vs2[8 * ((8 * i) + 1)+:8];
@@ -372,89 +372,89 @@ module rvv_backend_pmtrdt_unit_reduction (
 							src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h00;
 					end
 					VREDMAX:
-						case (rdt_uop[215-:3])
+						case (rdt_uop_i[215-:3])
 							3'd4: begin
-								if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 									src2_t0[((i * 4) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h80;
 							end
 							3'd3: begin
-								if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 									src2_t0[((i * 4) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h80;
 							end
 							default: begin
-								if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 									src2_t0[((i * 4) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h80;
 							end
 						endcase
 					VREDMIN:
-						case (rdt_uop[215-:3])
+						case (rdt_uop_i[215-:3])
 							3'd4: begin
-								if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 									src2_t0[((i * 4) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h7f;
 							end
 							3'd3: begin
-								if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 									src2_t0[((i * 4) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h7f;
 							end
 							default: begin
-								if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 									src2_t0[((i * 4) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 									src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h7f;
 							end
 						endcase
 					VREDMINU, VREDAND: begin
-						if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 							src2_t0[((i * 4) * 8) + 7-:8] = 8'hff;
-						if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 							src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'hff;
-						if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 							src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'hff;
-						if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 							src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'hff;
 					end
 					default: begin
-						if (rdt_uop[53 + ((8 * i) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + ((8 * i) * 2)+:2] != 2'b11)
 							src2_t0[((i * 4) * 8) + 7-:8] = 8'h00;
-						if (rdt_uop[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 1) * 2)+:2] != 2'b11)
 							src2_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h00;
-						if (rdt_uop[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 2) * 2)+:2] != 2'b11)
 							src2_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h00;
-						if (rdt_uop[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 3) * 2)+:2] != 2'b11)
 							src2_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h00;
 					end
 				endcase
@@ -462,11 +462,11 @@ module rvv_backend_pmtrdt_unit_reduction (
 			always @(*) begin
 				if (_sv2v_0)
 					;
-				src1_t0[((i * 4) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 4))+:8];
-				src1_t0[(((i * 4) + 1) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 5))+:8];
-				src1_t0[(((i * 4) + 2) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 6))+:8];
-				src1_t0[(((i * 4) + 3) * 8) + 7-:8] = rdt_uop[85 + (8 * ((8 * i) + 7))+:8];
-				case (rdt_uop[501-:6])
+				src1_t0[((i * 4) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 4))+:8];
+				src1_t0[(((i * 4) + 1) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 5))+:8];
+				src1_t0[(((i * 4) + 2) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 6))+:8];
+				src1_t0[(((i * 4) + 3) * 8) + 7-:8] = rdt_uop_i[85 + (8 * ((8 * i) + 7))+:8];
+				case (rdt_uop_i[501-:6])
 					VMUNARY0, VWRXUNARY0: begin
 						src1_t0[((i * 4) * 8) + 7-:8] = vm_vs2[8 * ((8 * i) + 4)+:8];
 						src1_t0[(((i * 4) + 1) * 8) + 7-:8] = vm_vs2[8 * ((8 * i) + 5)+:8];
@@ -492,166 +492,166 @@ module rvv_backend_pmtrdt_unit_reduction (
 							src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h00;
 					end
 					VREDMAX:
-						case (rdt_uop[215-:3])
+						case (rdt_uop_i[215-:3])
 							3'd4: begin
-								if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 									src1_t0[((i * 4) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h80;
 							end
 							3'd3: begin
-								if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 									src1_t0[((i * 4) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h00;
-								if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h80;
 							end
 							default: begin
-								if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 									src1_t0[((i * 4) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h80;
-								if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h80;
 							end
 						endcase
 					VREDMIN:
-						case (rdt_uop[215-:3])
+						case (rdt_uop_i[215-:3])
 							3'd4: begin
-								if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 									src1_t0[((i * 4) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h7f;
 							end
 							3'd3: begin
-								if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 									src1_t0[((i * 4) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'hff;
-								if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h7f;
 							end
 							default: begin
-								if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 									src1_t0[((i * 4) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h7f;
-								if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+								if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 									src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h7f;
 							end
 						endcase
 					VREDMINU, VREDAND: begin
-						if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 							src1_t0[((i * 4) * 8) + 7-:8] = 8'hff;
-						if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 							src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'hff;
-						if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 							src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'hff;
-						if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 							src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'hff;
 					end
 					default: begin
-						if (rdt_uop[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 4) * 2)+:2] != 2'b11)
 							src1_t0[((i * 4) * 8) + 7-:8] = 8'h00;
-						if (rdt_uop[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 5) * 2)+:2] != 2'b11)
 							src1_t0[(((i * 4) + 1) * 8) + 7-:8] = 8'h00;
-						if (rdt_uop[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 6) * 2)+:2] != 2'b11)
 							src1_t0[(((i * 4) + 2) * 8) + 7-:8] = 8'h00;
-						if (rdt_uop[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
+						if (rdt_uop_i[53 + (((8 * i) + 7) * 2)+:2] != 2'b11)
 							src1_t0[(((i * 4) + 3) * 8) + 7-:8] = 8'h00;
 					end
 				endcase
 			end
 		end
 	endgenerate
-	assign wsum = (rdt_uop[501-:6] == VWREDSUMU) || (rdt_uop[501-:6] == VWREDSUM);
+	assign wsum = (rdt_uop_i[501-:6] == VWREDSUMU) || (rdt_uop_i[501-:6] == VWREDSUM);
 	cdffr_62329 wsum_h_reg(
-		.q(wsum_h),
-		.d(~wsum_h),
-		.c(trap_flush_rvv),
-		.e((wsum & alu_t0_valid) & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(wsum_h),
+		.d_i(~wsum_h),
+		.c_i(trap_flush_rvv_i),
+		.e_i((wsum & alu_t0_valid) & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		case (rdt_uop[215-:3])
+		case (rdt_uop_i[215-:3])
 			3'd3: begin : sv2v_autoblock_9
 				reg signed [31:0] j;
 				for (j = 0; j < 4; j = j + 1)
 					begin
-						widen_vs2[16 * (2 * j)+:16] = (wsum_h ? rdt_uop[149 + (16 * j)+:16] : rdt_uop[85 + (16 * j)+:16]);
-						widen_vs2[16 * ((2 * j) + 1)+:16] = (rdt_uop[501-:6] == VWREDSUM ? (wsum_h ? {16 {rdt_uop[148 + (16 * (j + 1))]}} : {16 {rdt_uop[84 + (16 * (j + 1))]}}) : {16 {1'sb0}});
-						widen_vs2_type[(4 * j) * 2+:2] = (wsum_h ? rdt_uop[53 + ((8 + (2 * j)) * 2)+:2] : rdt_uop[53 + ((2 * j) * 2)+:2]);
-						widen_vs2_type[((4 * j) + 1) * 2+:2] = (wsum_h ? rdt_uop[53 + (((8 + (2 * j)) + 1) * 2)+:2] : rdt_uop[53 + (((2 * j) + 1) * 2)+:2]);
-						widen_vs2_type[((4 * j) + 2) * 2+:2] = (wsum_h ? rdt_uop[53 + ((8 + (2 * j)) * 2)+:2] : rdt_uop[53 + ((2 * j) * 2)+:2]);
-						widen_vs2_type[((4 * j) + 3) * 2+:2] = (wsum_h ? rdt_uop[53 + (((8 + (2 * j)) + 1) * 2)+:2] : rdt_uop[53 + (((2 * j) + 1) * 2)+:2]);
+						widen_vs2[16 * (2 * j)+:16] = (wsum_h ? rdt_uop_i[149 + (16 * j)+:16] : rdt_uop_i[85 + (16 * j)+:16]);
+						widen_vs2[16 * ((2 * j) + 1)+:16] = (rdt_uop_i[501-:6] == VWREDSUM ? (wsum_h ? {16 {rdt_uop_i[148 + (16 * (j + 1))]}} : {16 {rdt_uop_i[84 + (16 * (j + 1))]}}) : {16 {1'sb0}});
+						widen_vs2_type[(4 * j) * 2+:2] = (wsum_h ? rdt_uop_i[53 + ((8 + (2 * j)) * 2)+:2] : rdt_uop_i[53 + ((2 * j) * 2)+:2]);
+						widen_vs2_type[((4 * j) + 1) * 2+:2] = (wsum_h ? rdt_uop_i[53 + (((8 + (2 * j)) + 1) * 2)+:2] : rdt_uop_i[53 + (((2 * j) + 1) * 2)+:2]);
+						widen_vs2_type[((4 * j) + 2) * 2+:2] = (wsum_h ? rdt_uop_i[53 + ((8 + (2 * j)) * 2)+:2] : rdt_uop_i[53 + ((2 * j) * 2)+:2]);
+						widen_vs2_type[((4 * j) + 3) * 2+:2] = (wsum_h ? rdt_uop_i[53 + (((8 + (2 * j)) + 1) * 2)+:2] : rdt_uop_i[53 + (((2 * j) + 1) * 2)+:2]);
 					end
 			end
 			default: begin : sv2v_autoblock_10
 				reg signed [31:0] j;
 				for (j = 0; j < 8; j = j + 1)
 					begin
-						widen_vs2[8 * (2 * j)+:8] = (wsum_h ? rdt_uop[149 + (8 * j)+:8] : rdt_uop[85 + (8 * j)+:8]);
-						widen_vs2[8 * ((2 * j) + 1)+:8] = (rdt_uop[501-:6] == VWREDSUM ? (wsum_h ? {8 {rdt_uop[148 + (8 * (j + 1))]}} : {8 {rdt_uop[84 + (8 * (j + 1))]}}) : {8 {1'sb0}});
-						widen_vs2_type[(2 * j) * 2+:2] = (wsum_h ? rdt_uop[53 + ((8 + j) * 2)+:2] : rdt_uop[53 + (j * 2)+:2]);
-						widen_vs2_type[((2 * j) + 1) * 2+:2] = (wsum_h ? rdt_uop[53 + ((8 + j) * 2)+:2] : rdt_uop[53 + (j * 2)+:2]);
+						widen_vs2[8 * (2 * j)+:8] = (wsum_h ? rdt_uop_i[149 + (8 * j)+:8] : rdt_uop_i[85 + (8 * j)+:8]);
+						widen_vs2[8 * ((2 * j) + 1)+:8] = (rdt_uop_i[501-:6] == VWREDSUM ? (wsum_h ? {8 {rdt_uop_i[148 + (8 * (j + 1))]}} : {8 {rdt_uop_i[84 + (8 * (j + 1))]}}) : {8 {1'sb0}});
+						widen_vs2_type[(2 * j) * 2+:2] = (wsum_h ? rdt_uop_i[53 + ((8 + j) * 2)+:2] : rdt_uop_i[53 + (j * 2)+:2]);
+						widen_vs2_type[((2 * j) + 1) * 2+:2] = (wsum_h ? rdt_uop_i[53 + ((8 + j) * 2)+:2] : rdt_uop_i[53 + (j * 2)+:2]);
 					end
 			end
 		endcase
 	end
-	assign alu_t0_valid = rdt_uop_valid & (rdt_uop_ready | !wsum_h);
-	assign alu_ctrl_t0[50-:32] = rdt_uop[542-:32];
-	assign alu_ctrl_t0[18-:4] = rdt_uop[510-:4];
+	assign alu_t0_valid = rdt_uop_valid_i & (rdt_uop_ready_o | !wsum_h);
+	assign alu_ctrl_t0[50-:32] = rdt_uop_i[542-:32];
+	assign alu_ctrl_t0[18-:4] = rdt_uop_i[510-:4];
 	assign alu_ctrl_t0[14] = vm_state;
-	assign alu_ctrl_t0[13-:6] = rdt_uop[501-:6];
-	assign alu_ctrl_t0[7-:3] = (vm_ctrl[16-:6] == VWRXUNARY0 ? 3'd3 : rdt_uop[47-:3]);
-	assign alu_ctrl_t0[4-:3] = (vm_ctrl[16-:6] == VWRXUNARY0 ? 3'd3 : rdt_uop[47-:3]);
-	assign alu_ctrl_t0[1] = rdt_uop[7] & ~wsum_h;
-	assign alu_ctrl_t0[0] = (vm_ctrl[16-:6] == VWRXUNARY0 ? vm_last_opr : (wsum ? rdt_uop[6] & wsum_h : rdt_uop[6]));
+	assign alu_ctrl_t0[13-:6] = rdt_uop_i[501-:6];
+	assign alu_ctrl_t0[7-:3] = (vm_ctrl[16-:6] == VWRXUNARY0 ? 3'd3 : rdt_uop_i[47-:3]);
+	assign alu_ctrl_t0[4-:3] = (vm_ctrl[16-:6] == VWRXUNARY0 ? 3'd3 : rdt_uop_i[47-:3]);
+	assign alu_ctrl_t0[1] = rdt_uop_i[7] & ~wsum_h;
+	assign alu_ctrl_t0[0] = (vm_ctrl[16-:6] == VWRXUNARY0 ? vm_last_opr : (wsum ? rdt_uop_i[6] & wsum_h : rdt_uop_i[6]));
 	generate
 		for (_gv_i_48 = 0; _gv_i_48 < ALU_NUM_T0; _gv_i_48 = _gv_i_48 + 1) begin : gen_alu_t0
 			localparam i = _gv_i_48;
 			rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(ALU_WIDTH)) u_alu_t0(
-				.src1(src1_t0[8 * (i * 4)+:32]),
-				.src2(src2_t0[8 * (i * 4)+:32]),
-				.ctrl(alu_ctrl_t0),
-				.dst(dst_t0[8 * (i * 4)+:32])
+				.src1_i(src1_t0[8 * (i * 4)+:32]),
+				.src2_i(src2_t0[8 * (i * 4)+:32]),
+				.ctrl_i(alu_ctrl_t0),
+				.dst_o(dst_t0[8 * (i * 4)+:32])
 			);
 			edff_59679 rdt_data_t0_reg(
-				.q(data_t1[8 * (i * 4)+:32]),
-				.d(dst_t0[8 * (i * 4)+:32]),
-				.e(alu_t0_valid & alu_t0_ready),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(data_t1[8 * (i * 4)+:32]),
+				.d_i(dst_t0[8 * (i * 4)+:32]),
+				.e_i(alu_t0_valid & alu_t0_ready),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 		end
 	endgenerate
 	assign vs2_m_t0 = (vm_state == 1'd0 ? vs2_m[15:0] : vs2_m_q[15:0]);
 	edff_2245F rdt_vs2_m_t0_reg(
-		.q(vs2_m_t1),
-		.d(vs2_m_t0),
-		.e(alu_t0_valid & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vs2_m_t1),
+		.d_i(vs2_m_t0),
+		.e_i(alu_t0_valid & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	always @(*) begin
 		if (_sv2v_0)
@@ -687,37 +687,37 @@ module rvv_backend_pmtrdt_unit_reduction (
 		end
 	end
 	edff_3594E rdt_vs2_m_sum_t0_reg(
-		.q(vs2_m_sum_t1),
-		.d(vs2_m_sum_t0),
-		.e(alu_t0_valid & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vs2_m_sum_t1),
+		.d_i(vs2_m_sum_t0),
+		.e_i(alu_t0_valid & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	handshake_ff_5F6B9 rdt_alu_ctrl_t0_reg(
-		.outdata(alu_ctrl_t1),
-		.outvalid(alu_t1_valid),
-		.outready(alu_t1_ready),
-		.indata(alu_ctrl_t0),
-		.invalid(alu_t0_valid),
-		.inready(alu_t0_ready),
-		.c(trap_flush_rvv),
-		.clk(clk),
-		.rst_n(rst_n)
+		.outdata_o(alu_ctrl_t1),
+		.outvalid_o(alu_t1_valid),
+		.outready_i(alu_t1_ready),
+		.indata_i(alu_ctrl_t0),
+		.invalid_i(alu_t0_valid),
+		.inready_o(alu_t0_ready),
+		.c_i(trap_flush_rvv_i),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
-	assign vs1_t0 = rdt_uop[217+:ALU_WIDTH];
+	assign vs1_t0 = rdt_uop_i[217+:ALU_WIDTH];
 	edff_59679 rdt_vs1_t0_reg(
-		.q(vs1_t1),
-		.d(vs1_t0),
-		.e(alu_t0_valid & alu_t0_ready),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vs1_t1),
+		.d_i(vs1_t0),
+		.e_i(alu_t0_valid & alu_t0_ready),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	function [31:0] f_mux_rdt_vm;
-		input [31:0] vs1_rdt;
-		input [31:0] pre_res;
-		input reg [5:0] funct6;
-		input reg [0:0] vm_state;
-		input first_uop_valid;
+		input [31:0] vs1_rdt;  // 输入 vs rdt
+		input [31:0] pre_res;  // 输入 pre res
+		input reg [5:0] funct6;  // 输入 funct
+		input reg [0:0] vm_state;  // 输入 vm state
+		input first_uop_valid;  // 输入 first uop 有效
 		case (funct6)
 			VMUNARY0, VWRXUNARY0:
 				case (vm_state)
@@ -732,9 +732,9 @@ module rvv_backend_pmtrdt_unit_reduction (
 		endcase
 	endfunction
 	function automatic [127:0] f_vmsum2src2;
-		input [27:0] vs2_m_sum;
-		input [15:0] vs2_m;
-		input reg [2:0] eew;
+		input [27:0] vs2_m_sum;  // 输入 vs m sum
+		input [15:0] vs2_m;  // 输入 vs m
+		input reg [2:0] eew;  // 输入 eew
 		localparam MIN_ = 1;
 		localparam MAX_ = 7;
 		reg [111:0] vs2_m_src2;
@@ -809,25 +809,25 @@ module rvv_backend_pmtrdt_unit_reduction (
 					src1_t1[(((i * 4) + 3) * 8) + 7-:8] = data_t1[(((((2 * i) + 1) * 4) + 3) * 8) + 7-:8];
 				end
 				rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(ALU_WIDTH)) u_alu_t1(
-					.src1(src1_t1[8 * (i * 4)+:32]),
-					.src2(src2_t1[8 * (i * 4)+:32]),
-					.ctrl(alu_ctrl_t1),
-					.dst(dst_t1[8 * (i * 4)+:32])
+					.src1_i(src1_t1[8 * (i * 4)+:32]),
+					.src2_i(src2_t1[8 * (i * 4)+:32]),
+					.ctrl_i(alu_ctrl_t1),
+					.dst_o(dst_t1[8 * (i * 4)+:32])
 				);
 				edff_59679 rdt_data_t1_reg(
-					.q(data_t2[8 * (i * 4)+:32]),
-					.d(dst_t1[8 * (i * 4)+:32]),
-					.e(alu_t1_valid & alu_t1_ready),
-					.clk(clk),
-					.rst_n(rst_n)
+					.q_o(data_t2[8 * (i * 4)+:32]),
+					.d_i(dst_t1[8 * (i * 4)+:32]),
+					.e_i(alu_t1_valid & alu_t1_ready),
+					.clk_i(clk_i),
+					.rst_n_i(rst_n_i)
 				);
 			end
 			edff_2245F rdt_vs2_m_t1_reg(
-				.q(vs2_m_t2),
-				.d(vs2_m_t1),
-				.e(alu_t1_valid & alu_t1_ready),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(vs2_m_t2),
+				.d_i(vs2_m_t1),
+				.e_i(alu_t1_valid & alu_t1_ready),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 			always @(*) begin
 				if (_sv2v_0)
@@ -853,29 +853,29 @@ module rvv_backend_pmtrdt_unit_reduction (
 				end
 			end
 			edff_3594E rdt_vs2_m_sum_t1_reg(
-				.q(vs2_m_sum_t2),
-				.d(vs2_m_sum_t1_tmp),
-				.e(alu_t1_valid & alu_t1_ready),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(vs2_m_sum_t2),
+				.d_i(vs2_m_sum_t1_tmp),
+				.e_i(alu_t1_valid & alu_t1_ready),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 			handshake_ff_5F6B9 rdt_alu_ctrl_t1_reg(
-				.outdata(alu_ctrl_t2),
-				.outvalid(alu_t2_valid),
-				.outready(alu_t2_ready),
-				.indata(alu_ctrl_t1),
-				.invalid(alu_t1_valid),
-				.inready(alu_t1_ready),
-				.c(trap_flush_rvv),
-				.clk(clk),
-				.rst_n(rst_n)
+				.outdata_o(alu_ctrl_t2),
+				.outvalid_o(alu_t2_valid),
+				.outready_i(alu_t2_ready),
+				.indata_i(alu_ctrl_t1),
+				.invalid_i(alu_t1_valid),
+				.inready_o(alu_t1_ready),
+				.c_i(trap_flush_rvv_i),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 			edff_59679 rdt_vs1_t1_reg(
-				.q(vs1_t2),
-				.d(vs1_t1),
-				.e(alu_t1_valid & alu_t1_ready),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(vs1_t2),
+				.d_i(vs1_t1),
+				.e_i(alu_t1_valid & alu_t1_ready),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 		end
 		if (1) begin : genblk8
@@ -883,71 +883,71 @@ module rvv_backend_pmtrdt_unit_reduction (
 			assign rdt_vs1 = vs1_rdt_vm_t2;
 			assign alu_ctrl = alu_ctrl_t2;
 			assign alu_ctrl_valid = alu_t2_valid;
-			assign alu_t2_ready = rdt_res_ready;
+			assign alu_t2_ready = rdt_res_ready_i;
 			assign viota_src2 = viota_src2_t2;
 			assign vs1_rdt_vm_t1 = f_mux_rdt_vm(vs1_t1, rdt_pre_dst, alu_ctrl_t1[13-:6], alu_ctrl_t1[14], alu_ctrl_t1[1]);
 			edff_3770F rdt_vs1_vm_t1_reg(
-				.q(vs1_rdt_vm_t2),
-				.d(vs1_rdt_vm_t1),
-				.e(alu_t1_valid & alu_t1_ready),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(vs1_rdt_vm_t2),
+				.d_i(vs1_rdt_vm_t1),
+				.e_i(alu_t1_valid & alu_t1_ready),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 			assign viota_src2_t1 = f_vmsum2src2(vs2_m_sum_t1, vs2_m_t1, alu_ctrl_t1[7-:3]);
 			edff_2E585 viota_src2_t1_reg(
-				.q(viota_src2_t2),
-				.d(viota_src2_t1),
-				.e(alu_t1_valid & alu_t1_ready),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(viota_src2_t2),
+				.d_i(viota_src2_t1),
+				.e_i(alu_t1_valid & alu_t1_ready),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
 		end
 	endgenerate
 	assign rdt_vs2_32b = rdt_vs2;
 	assign rdt_vs1_32b = rdt_vs1;
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(32)) u_alu_dst_32b(
-		.src1(rdt_vs2_32b),
-		.src2(rdt_vs1_32b),
-		.ctrl(alu_ctrl),
-		.dst(dst_32b)
+		.src1_i(rdt_vs2_32b),
+		.src2_i(rdt_vs1_32b),
+		.ctrl_i(alu_ctrl),
+		.dst_o(dst_32b)
 	);
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(16)) u_alu_16b(
-		.src1(rdt_vs2_32b[15:0]),
-		.src2(rdt_vs2_32b[31:16]),
-		.ctrl(alu_ctrl),
-		.dst(rdt_vs2_16b)
+		.src1_i(rdt_vs2_32b[15:0]),
+		.src2_i(rdt_vs2_32b[31:16]),
+		.ctrl_i(alu_ctrl),
+		.dst_o(rdt_vs2_16b)
 	);
 	assign rdt_vs1_16b = rdt_vs1[0+:16];
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(16)) u_alu_dst_16b(
-		.src1(rdt_vs2_16b),
-		.src2(rdt_vs1_16b),
-		.ctrl(alu_ctrl),
-		.dst(dst_16b)
+		.src1_i(rdt_vs2_16b),
+		.src2_i(rdt_vs1_16b),
+		.ctrl_i(alu_ctrl),
+		.dst_o(dst_16b)
 	);
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(8)) u_alu_8b_0(
-		.src1(rdt_vs2_32b[7:0]),
-		.src2(rdt_vs2_32b[15:8]),
-		.ctrl(alu_ctrl),
-		.dst(rdt_src2_8b)
+		.src1_i(rdt_vs2_32b[7:0]),
+		.src2_i(rdt_vs2_32b[15:8]),
+		.ctrl_i(alu_ctrl),
+		.dst_o(rdt_src2_8b)
 	);
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(8)) u_alu_8b_1(
-		.src1(rdt_vs2_32b[23:16]),
-		.src2(rdt_vs2_32b[31:24]),
-		.ctrl(alu_ctrl),
-		.dst(rdt_src1_8b)
+		.src1_i(rdt_vs2_32b[23:16]),
+		.src2_i(rdt_vs2_32b[31:24]),
+		.ctrl_i(alu_ctrl),
+		.dst_o(rdt_src1_8b)
 	);
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(8)) u_alu_8b_2(
-		.src1(rdt_src2_8b),
-		.src2(rdt_src1_8b),
-		.ctrl(alu_ctrl),
-		.dst(rdt_vs2_8b)
+		.src1_i(rdt_src2_8b),
+		.src2_i(rdt_src1_8b),
+		.ctrl_i(alu_ctrl),
+		.dst_o(rdt_vs2_8b)
 	);
 	assign rdt_vs1_8b = rdt_vs1[0+:8];
 	rvv_backend_pmtrdt_unit_reduction_alu #(.ALU_WIDTH(8)) u_alu_dst_8b(
-		.src1(rdt_vs2_8b),
-		.src2(rdt_vs1_8b),
-		.ctrl(alu_ctrl),
-		.dst(dst_8b)
+		.src1_i(rdt_vs2_8b),
+		.src2_i(rdt_vs1_8b),
+		.ctrl_i(alu_ctrl),
+		.dst_o(dst_8b)
 	);
 	always @(*) begin
 		if (_sv2v_0)
@@ -984,8 +984,8 @@ module rvv_backend_pmtrdt_unit_reduction (
 		endcase
 	end
 	function [31:0] f_rdtsum2src1;
-		input [31:0] sum;
-		input reg [2:0] eew;
+		input [31:0] sum;  // 输入 sum
+		input reg [2:0] eew;  // 输入 eew
 		case (eew)
 			3'd4: f_rdtsum2src1 = {sum[0+:32]};
 			3'd3: f_rdtsum2src1 = {2 {sum[0+:16]}};
@@ -994,8 +994,8 @@ module rvv_backend_pmtrdt_unit_reduction (
 	endfunction
 	assign viota_src1 = f_rdtsum2src1(rdt_vs1, alu_ctrl[7-:3]);
 	function [15:0] f_cout2cin;
-		input [15:0] cout;
-		input reg [2:0] eew;
+		input [15:0] cout;  // 输入 cout
+		input reg [2:0] eew;  // 输入 eew
 		reg signed [31:0] i;
 		for (i = 0; i < 4; i = i + 1)
 			begin
@@ -1027,42 +1027,42 @@ module rvv_backend_pmtrdt_unit_reduction (
 				.ADD_NUM(ALU_BYTE),
 				.ADD_WIDTH(8)
 			) u_adder(
-				.a(viota_src1),
-				.b(viota_src2[8 * (i * 4)+:32]),
-				.cin(viota_cin[i * 4+:4]),
-				.sum(viota_dst[8 * (i * 4)+:32]),
-				.cout(viota_cout[i * 4+:4])
+				.a_i(viota_src1),
+				.b_i(viota_src2[8 * (i * 4)+:32]),
+				.cin_i(viota_cin[i * 4+:4]),
+				.sum_o(viota_dst[8 * (i * 4)+:32]),
+				.cout_o(viota_cout[i * 4+:4])
 			);
 		end
 	endgenerate
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		rdt_res[260-:32] = alu_ctrl[50-:32];
-		rdt_res[228-:4] = alu_ctrl[18-:4];
+		rdt_res_o[260-:32] = alu_ctrl[50-:32];
+		rdt_res_o[228-:4] = alu_ctrl[18-:4];
 		case (alu_ctrl[13-:6])
-			VMUNARY0: rdt_res[224-:128] = viota_dst;
-			default: rdt_res[224-:128] = {{96 {1'b0}}, rdt_dst};
+			VMUNARY0: rdt_res_o[224-:128] = viota_dst;
+			default: rdt_res_o[224-:128] = {{96 {1'b0}}, rdt_dst};
 		endcase
-		rdt_res[96] = rdt_res_valid;
-		rdt_res[95-:16] = 1'sb0;
-		rdt_res[79-:80] = 1'sb0;
+		rdt_res_o[96] = rdt_res_valid_o;
+		rdt_res_o[95-:16] = 1'sb0;
+		rdt_res_o[79-:80] = 1'sb0;
 	end
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		case (rdt_uop[501-:6])
-			VWRXUNARY0: rdt_uop_ready = vm_last_opr & alu_t0_ready;
-			VWREDSUMU, VWREDSUM: rdt_uop_ready = wsum_h & alu_t0_ready;
-			default: rdt_uop_ready = alu_t0_ready;
+		case (rdt_uop_i[501-:6])
+			VWRXUNARY0: rdt_uop_ready_o = vm_last_opr & alu_t0_ready;
+			VWREDSUMU, VWREDSUM: rdt_uop_ready_o = wsum_h & alu_t0_ready;
+			default: rdt_uop_ready_o = alu_t0_ready;
 		endcase
 	end
 	always @(*) begin
 		if (_sv2v_0)
 			;
 		case (alu_ctrl[13-:6])
-			VMUNARY0: rdt_res_valid = alu_ctrl_valid;
-			default: rdt_res_valid = alu_ctrl[0] & alu_ctrl_valid;
+			VMUNARY0: rdt_res_valid_o = alu_ctrl_valid;
+			default: rdt_res_valid_o = alu_ctrl[0] & alu_ctrl_valid;
 		endcase
 	end
 	initial _sv2v_0 = 0;

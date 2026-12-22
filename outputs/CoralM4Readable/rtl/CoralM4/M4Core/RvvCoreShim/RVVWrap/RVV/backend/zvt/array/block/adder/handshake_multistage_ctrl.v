@@ -2,38 +2,38 @@
 // 直接子实例  cdffr_62329 ×1   cdffr_516E9_3CA87 ×1
 // CoralNPU M4 | handshake_multistage_ctrl | SV → Verilog
 module handshake_multistage_ctrl (
-	clk,
-	rst_n,
-	up_valid,
-	up_ready,
-	down_valid,
-	down_ready,
-	flush,
-	reg_enable,
-	valids,
-	busy
+	clk_i,
+	rst_n_i,
+	up_valid_i,
+	up_ready_o,
+	down_valid_o,
+	down_ready_i,
+	flush_i,
+	reg_enable_o,
+	valids_o,
+	busy_o
 );
 	parameter [31:0] NUM_PIPE_REGS = 1;
 	parameter REMV_PIPE_BUBBLE = 0;
 	localparam [31:0] N = NUM_PIPE_REGS;
-	input clk;
-	input rst_n;
-	input up_valid;
-	output wire up_ready;
-	output wire down_valid;
-	input down_ready;
-	input flush;
-	output wire [N - 1:0] reg_enable;
-	output wire [N:1] valids;
-	output wire busy;
+	input clk_i;  // 输入 时钟
+	input rst_n_i;  // 输入 复位 n
+	input up_valid_i;  // 输入 up 有效
+	output wire up_ready_o;  // 输出 up 就绪
+	output wire down_valid_o;  // 输出 down 有效
+	input down_ready_i;  // 输入 down 就绪
+	input flush_i;  // 输入 冲刷
+	output wire [N - 1:0] reg_enable_o;  // 输出 reg 使能
+	output wire [N:1] valids_o;  // 输出 valids
+	output wire busy_o;  // 输出 忙
 	wire [N:0] pip_valid;
 	wire [N:0] pip_ready;
-	assign pip_valid[0] = up_valid;
-	assign up_ready = pip_ready[0];
-	assign down_valid = pip_valid[NUM_PIPE_REGS];
-	assign pip_ready[NUM_PIPE_REGS] = down_ready;
-	assign valids = pip_valid[N:1];
-	assign busy = |pip_valid[N:1];
+	assign pip_valid[0] = up_valid_i;
+	assign up_ready_o = pip_ready[0];
+	assign down_valid_o = pip_valid[NUM_PIPE_REGS];
+	assign pip_ready[NUM_PIPE_REGS] = down_ready_i;
+	assign valids_o = pip_valid[N:1];
+	assign busy_o = |pip_valid[N:1];
 	generate
 		if (REMV_PIPE_BUBBLE) begin : remv_bubb
 			genvar _gv_i_19;
@@ -41,14 +41,14 @@ module handshake_multistage_ctrl (
 				localparam i = _gv_i_19;
 				assign pip_ready[i] = pip_ready[i + 1] | ~pip_valid[i + 1];
 				cdffr_62329 valid_reg(
-					.q(pip_valid[i + 1]),
-					.d(pip_valid[i]),
-					.c(flush),
-					.e(pip_ready[i]),
-					.clk(clk),
-					.rst_n(rst_n)
+					.q_o(pip_valid[i + 1]),
+					.d_i(pip_valid[i]),
+					.c_i(flush_i),
+					.e_i(pip_ready[i]),
+					.clk_i(clk_i),
+					.rst_n_i(rst_n_i)
 				);
-				assign reg_enable[i] = pip_valid[i] & pip_ready[i];
+				assign reg_enable_o[i] = pip_valid[i] & pip_ready[i];
 			end
 		end
 		else begin : keep_bubb
@@ -56,14 +56,14 @@ module handshake_multistage_ctrl (
 			assign can_shift = pip_ready[NUM_PIPE_REGS] | ~pip_valid[NUM_PIPE_REGS];
 			assign pip_ready[NUM_PIPE_REGS - 1:0] = {NUM_PIPE_REGS {can_shift}};
 			cdffr_516E9_3CA87 #(.T_NUM_PIPE_REGS(NUM_PIPE_REGS)) valid_shift_reg(
-				.q(pip_valid[N:1]),
-				.d(pip_valid[N - 1:0]),
-				.c(flush),
-				.e(can_shift),
-				.clk(clk),
-				.rst_n(rst_n)
+				.q_o(pip_valid[N:1]),
+				.d_i(pip_valid[N - 1:0]),
+				.c_i(flush_i),
+				.e_i(can_shift),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i)
 			);
-			assign reg_enable = {NUM_PIPE_REGS {can_shift}};
+			assign reg_enable_o = {NUM_PIPE_REGS {can_shift}};
 		end
 	endgenerate
 endmodule

@@ -1,111 +1,111 @@
 // 直接子实例  iteration_div_sqrt_mvp ×1
 // CoralNPU M4 | control_mvp | SV → Verilog
 module control_mvp (
-	Clk_CI,
-	Rst_RBI,
-	Div_start_SI,
-	Sqrt_start_SI,
-	Start_SI,
-	Kill_SI,
-	Special_case_SBI,
-	Special_case_dly_SBI,
-	Precision_ctl_SI,
-	Format_sel_SI,
-	Numerator_DI,
-	Exp_num_DI,
-	Denominator_DI,
-	Exp_den_DI,
-	Div_start_dly_SO,
-	Sqrt_start_dly_SO,
-	Div_enable_SO,
-	Sqrt_enable_SO,
-	Full_precision_SO,
-	FP32_SO,
-	FP64_SO,
-	FP16_SO,
-	FP16ALT_SO,
-	Ready_SO,
-	Done_SO,
-	Mant_result_prenorm_DO,
-	Exp_result_prenorm_DO
+	Clk_CI_i,
+	Rst_RBI_i,
+	Div_start_SI_i,
+	Sqrt_start_SI_i,
+	Start_SI_i,
+	Kill_SI_i,
+	Special_case_SBI_i,
+	Special_case_dly_SBI_i,
+	Precision_ctl_SI_i,
+	Format_sel_SI_i,
+	Numerator_DI_i,
+	Exp_num_DI_i,
+	Denominator_DI_i,
+	Exp_den_DI_i,
+	Div_start_dly_SO_o,
+	Sqrt_start_dly_SO_o,
+	Div_enable_SO_o,
+	Sqrt_enable_SO_o,
+	Full_precision_SO_o,
+	FP32_SO_o,
+	FP64_SO_o,
+	FP16_SO_o,
+	FP16ALT_SO_o,
+	Ready_SO_o,
+	Done_SO_o,
+	Mant_result_prenorm_DO_o,
+	Exp_result_prenorm_DO_o
 );
 	reg _sv2v_0;
-	input wire Clk_CI;
-	input wire Rst_RBI;
-	input wire Div_start_SI;
-	input wire Sqrt_start_SI;
-	input wire Start_SI;
-	input wire Kill_SI;
-	input wire Special_case_SBI;
-	input wire Special_case_dly_SBI;
+	input wire Clk_CI_i;  // 输入 时钟 CI
+	input wire Rst_RBI_i;  // 输入 复位 RBI
+	input wire Div_start_SI_i;  // 输入 除法 起始 SI
+	input wire Sqrt_start_SI_i;  // 输入 开方 起始 SI
+	input wire Start_SI_i;  // 输入 起始 SI
+	input wire Kill_SI_i;  // 输入 Kill SI
+	input wire Special_case_SBI_i;  // 输入 case SBI
+	input wire Special_case_dly_SBI_i;  // 输入 case dly SBI
 	localparam defs_div_sqrt_mvp_C_PC = 6;
-	input wire [5:0] Precision_ctl_SI;
-	input wire [1:0] Format_sel_SI;
+	input wire [5:0] Precision_ctl_SI_i;  // 输入 ctl SI
+	input wire [1:0] Format_sel_SI_i;  // 输入 选择 SI
 	localparam defs_div_sqrt_mvp_C_MANT_FP64 = 52;
-	input wire [defs_div_sqrt_mvp_C_MANT_FP64:0] Numerator_DI;
+	input wire [defs_div_sqrt_mvp_C_MANT_FP64:0] Numerator_DI_i;  // 输入 DI
 	localparam defs_div_sqrt_mvp_C_EXP_FP64 = 11;
-	input wire [defs_div_sqrt_mvp_C_EXP_FP64:0] Exp_num_DI;
-	input wire [defs_div_sqrt_mvp_C_MANT_FP64:0] Denominator_DI;
-	input wire [defs_div_sqrt_mvp_C_EXP_FP64:0] Exp_den_DI;
-	output wire Div_start_dly_SO;
-	output wire Sqrt_start_dly_SO;
-	output reg Div_enable_SO;
-	output reg Sqrt_enable_SO;
-	output wire Full_precision_SO;
-	output wire FP32_SO;
-	output wire FP64_SO;
-	output wire FP16_SO;
-	output wire FP16ALT_SO;
-	output reg Ready_SO;
-	output reg Done_SO;
-	output reg [56:0] Mant_result_prenorm_DO;
-	output wire [12:0] Exp_result_prenorm_DO;
+	input wire [defs_div_sqrt_mvp_C_EXP_FP64:0] Exp_num_DI_i;  // 输入 指数 num DI
+	input wire [defs_div_sqrt_mvp_C_MANT_FP64:0] Denominator_DI_i;  // 输入 DI
+	input wire [defs_div_sqrt_mvp_C_EXP_FP64:0] Exp_den_DI_i;  // 输入 指数 den DI
+	output wire Div_start_dly_SO_o;  // 输出 除法 起始 dly SO
+	output wire Sqrt_start_dly_SO_o;  // 输出 开方 起始 dly SO
+	output reg Div_enable_SO_o;  // 输出 除法 使能 SO
+	output reg Sqrt_enable_SO_o;  // 输出 开方 使能 SO
+	output wire Full_precision_SO_o;  // 输出 满 SO
+	output wire FP32_SO_o;  // 输出 FP SO
+	output wire FP64_SO_o;  // 输出 FP SO
+	output wire FP16_SO_o;  // 输出 FP SO
+	output wire FP16ALT_SO_o;  // 输出 FP ALT SO
+	output reg Ready_SO_o;  // 输出 就绪 SO
+	output reg Done_SO_o;  // 输出 完成 SO
+	output reg [56:0] Mant_result_prenorm_DO_o;  // 输出 Mant DO
+	output wire [12:0] Exp_result_prenorm_DO_o;  // 输出 指数 DO
 	reg [57:0] Partial_remainder_DN;
 	reg [57:0] Partial_remainder_DP;
 	reg [56:0] Quotient_DP;
 	wire [53:0] Numerator_se_D;
 	wire [53:0] Denominator_se_D;
 	reg [53:0] Denominator_se_DB;
-	assign Numerator_se_D = {1'b0, Numerator_DI};
-	assign Denominator_se_D = {1'b0, Denominator_DI};
+	assign Numerator_se_D = {1'b0, Numerator_DI_i};
+	assign Denominator_se_D = {1'b0, Denominator_DI_i};
 	localparam defs_div_sqrt_mvp_C_MANT_FP16 = 10;
 	localparam defs_div_sqrt_mvp_C_MANT_FP16ALT = 7;
 	localparam defs_div_sqrt_mvp_C_MANT_FP32 = 23;
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		if (FP32_SO)
+		if (FP32_SO_o)
 			Denominator_se_DB = {~Denominator_se_D[53:29], {29 {1'b0}}};
-		else if (FP64_SO)
+		else if (FP64_SO_o)
 			Denominator_se_DB = ~Denominator_se_D;
-		else if (FP16_SO)
+		else if (FP16_SO_o)
 			Denominator_se_DB = {~Denominator_se_D[53:42], {42 {1'b0}}};
 		else
 			Denominator_se_DB = {~Denominator_se_D[53:45], {45 {1'b0}}};
 	end
 	wire [53:0] Mant_D_sqrt_Norm;
-	assign Mant_D_sqrt_Norm = (Exp_num_DI[0] ? {1'b0, Numerator_DI} : {Numerator_DI, 1'b0});
+	assign Mant_D_sqrt_Norm = (Exp_num_DI_i[0] ? {1'b0, Numerator_DI_i} : {Numerator_DI_i, 1'b0});
 	reg [1:0] Format_sel_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Format_sel_S <= 'b0;
-		else if (Start_SI && Ready_SO)
-			Format_sel_S <= Format_sel_SI;
+		else if (Start_SI_i && Ready_SO_o)
+			Format_sel_S <= Format_sel_SI_i;
 		else
 			Format_sel_S <= Format_sel_S;
-	assign FP32_SO = Format_sel_S == 2'b00;
-	assign FP64_SO = Format_sel_S == 2'b01;
-	assign FP16_SO = Format_sel_S == 2'b10;
-	assign FP16ALT_SO = Format_sel_S == 2'b11;
+	assign FP32_SO_o = Format_sel_S == 2'b00;
+	assign FP64_SO_o = Format_sel_S == 2'b01;
+	assign FP16_SO_o = Format_sel_S == 2'b10;
+	assign FP16ALT_SO_o = Format_sel_S == 2'b11;
 	reg [5:0] Precision_ctl_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Precision_ctl_S <= 'b0;
-		else if (Start_SI && Ready_SO)
-			Precision_ctl_S <= Precision_ctl_SI;
+		else if (Start_SI_i && Ready_SO_o)
+			Precision_ctl_S <= Precision_ctl_SI_i;
 		else
 			Precision_ctl_S <= Precision_ctl_S;
-	assign Full_precision_SO = Precision_ctl_S == 6'h00;
+	assign Full_precision_SO_o = Precision_ctl_S == 6'h00;
 	reg [5:0] State_ctl_S;
 	wire [5:0] State_Two_iteration_unit_S;
 	wire [5:0] State_Four_iteration_unit_S;
@@ -119,22 +119,22 @@ module control_mvp (
 			2'b00:
 				case (Format_sel_S)
 					2'b00:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h1b;
 						else
 							State_ctl_S = Precision_ctl_S;
 					2'b01:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h38;
 						else
 							State_ctl_S = Precision_ctl_S;
 					2'b10:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h0e;
 						else
 							State_ctl_S = Precision_ctl_S;
 					2'b11:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h0b;
 						else
 							State_ctl_S = Precision_ctl_S;
@@ -142,22 +142,22 @@ module control_mvp (
 			2'b01:
 				case (Format_sel_S)
 					2'b00:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h0d;
 						else
 							State_ctl_S = State_Two_iteration_unit_S;
 					2'b01:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h1b;
 						else
 							State_ctl_S = State_Two_iteration_unit_S;
 					2'b10:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h06;
 						else
 							State_ctl_S = State_Two_iteration_unit_S;
 					2'b11:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h05;
 						else
 							State_ctl_S = State_Two_iteration_unit_S;
@@ -213,22 +213,22 @@ module control_mvp (
 			2'b11:
 				case (Format_sel_S)
 					2'b00:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h06;
 						else
 							State_ctl_S = State_Four_iteration_unit_S;
 					2'b01:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h0d;
 						else
 							State_ctl_S = State_Four_iteration_unit_S;
 					2'b10:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h03;
 						else
 							State_ctl_S = State_Four_iteration_unit_S;
 					2'b11:
-						if (Full_precision_SO)
+						if (Full_precision_SO_o)
 							State_ctl_S = 6'h02;
 						else
 							State_ctl_S = State_Four_iteration_unit_S;
@@ -236,87 +236,87 @@ module control_mvp (
 		endcase
 	end
 	reg Div_start_dly_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Div_start_dly_S <= 1'b0;
-		else if (Div_start_SI && Ready_SO)
+		else if (Div_start_SI_i && Ready_SO_o)
 			Div_start_dly_S <= 1'b1;
 		else
 			Div_start_dly_S <= 1'b0;
-	assign Div_start_dly_SO = Div_start_dly_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
-			Div_enable_SO <= 1'b0;
-		else if (Kill_SI)
-			Div_enable_SO <= 1'b0;
-		else if (Div_start_SI && Ready_SO)
-			Div_enable_SO <= 1'b1;
-		else if (Done_SO)
-			Div_enable_SO <= 1'b0;
+	assign Div_start_dly_SO_o = Div_start_dly_S;
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
+			Div_enable_SO_o <= 1'b0;
+		else if (Kill_SI_i)
+			Div_enable_SO_o <= 1'b0;
+		else if (Div_start_SI_i && Ready_SO_o)
+			Div_enable_SO_o <= 1'b1;
+		else if (Done_SO_o)
+			Div_enable_SO_o <= 1'b0;
 		else
-			Div_enable_SO <= Div_enable_SO;
+			Div_enable_SO_o <= Div_enable_SO_o;
 	reg Sqrt_start_dly_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Sqrt_start_dly_S <= 1'b0;
-		else if (Sqrt_start_SI && Ready_SO)
+		else if (Sqrt_start_SI_i && Ready_SO_o)
 			Sqrt_start_dly_S <= 1'b1;
 		else
 			Sqrt_start_dly_S <= 1'b0;
-	assign Sqrt_start_dly_SO = Sqrt_start_dly_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
-			Sqrt_enable_SO <= 1'b0;
-		else if (Kill_SI)
-			Sqrt_enable_SO <= 1'b0;
-		else if (Sqrt_start_SI && Ready_SO)
-			Sqrt_enable_SO <= 1'b1;
-		else if (Done_SO)
-			Sqrt_enable_SO <= 1'b0;
+	assign Sqrt_start_dly_SO_o = Sqrt_start_dly_S;
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
+			Sqrt_enable_SO_o <= 1'b0;
+		else if (Kill_SI_i)
+			Sqrt_enable_SO_o <= 1'b0;
+		else if (Sqrt_start_SI_i && Ready_SO_o)
+			Sqrt_enable_SO_o <= 1'b1;
+		else if (Done_SO_o)
+			Sqrt_enable_SO_o <= 1'b0;
 		else
-			Sqrt_enable_SO <= Sqrt_enable_SO;
+			Sqrt_enable_SO_o <= Sqrt_enable_SO_o;
 	reg [5:0] Crtl_cnt_S;
 	wire Start_dly_S;
 	assign Start_dly_S = Div_start_dly_S | Sqrt_start_dly_S;
 	wire Fsm_enable_S;
-	assign Fsm_enable_S = ((Start_dly_S | (|Crtl_cnt_S)) && ~Kill_SI) && Special_case_dly_SBI;
+	assign Fsm_enable_S = ((Start_dly_S | (|Crtl_cnt_S)) && ~Kill_SI_i) && Special_case_dly_SBI_i;
 	wire Final_state_S;
 	assign Final_state_S = Crtl_cnt_S == State_ctl_S;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Crtl_cnt_S <= 1'sb0;
-		else if (Final_state_S | Kill_SI)
+		else if (Final_state_S | Kill_SI_i)
 			Crtl_cnt_S <= 1'sb0;
 		else if (Fsm_enable_S)
 			Crtl_cnt_S <= Crtl_cnt_S + 1;
 		else
 			Crtl_cnt_S <= 1'sb0;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
-			Done_SO <= 1'b0;
-		else if (Start_SI && Ready_SO) begin
-			if (~Special_case_SBI)
-				Done_SO <= 1'b1;
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
+			Done_SO_o <= 1'b0;
+		else if (Start_SI_i && Ready_SO_o) begin
+			if (~Special_case_SBI_i)
+				Done_SO_o <= 1'b1;
 			else
-				Done_SO <= 1'b0;
+				Done_SO_o <= 1'b0;
 		end
 		else if (Final_state_S)
-			Done_SO <= 1'b1;
+			Done_SO_o <= 1'b1;
 		else
-			Done_SO <= 1'b0;
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
-			Ready_SO <= 1'b1;
-		else if (Start_SI && Ready_SO) begin
-			if (~Special_case_SBI)
-				Ready_SO <= 1'b1;
+			Done_SO_o <= 1'b0;
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
+			Ready_SO_o <= 1'b1;
+		else if (Start_SI_i && Ready_SO_o) begin
+			if (~Special_case_SBI_i)
+				Ready_SO_o <= 1'b1;
 			else
-				Ready_SO <= 1'b0;
+				Ready_SO_o <= 1'b0;
 		end
-		else if (Final_state_S | Kill_SI)
-			Ready_SO <= 1'b1;
+		else if (Final_state_S | Kill_SI_i)
+			Ready_SO_o <= 1'b1;
 		else
-			Ready_SO <= Ready_SO;
+			Ready_SO_o <= Ready_SO_o;
 	wire Qcnt_one_0;
 	wire Qcnt_one_1;
 	wire [1:0] Qcnt_one_2;
@@ -1611,25 +1611,25 @@ module control_mvp (
 	assign Sqrt_R3 = {Iteration_cell_sum_AMASK_D[2][57], Iteration_cell_sum_AMASK_D[2][54:0], Sqrt_DO[2]};
 	assign Sqrt_R4 = {Iteration_cell_sum_AMASK_D[3][57], Iteration_cell_sum_AMASK_D[3][54:0], Sqrt_DO[3]};
 	wire [57:0] Denominator_se_format_DB;
-	assign Denominator_se_format_DB = {Denominator_se_DB[53:45], (FP16ALT_SO ? FP16ALT_SO : Denominator_se_DB[44]), Denominator_se_DB[43:42], (FP16_SO ? FP16_SO : Denominator_se_DB[41]), Denominator_se_DB[40:29], (FP32_SO ? FP32_SO : Denominator_se_DB[28]), Denominator_se_DB[27:0], FP64_SO, 3'b000};
+	assign Denominator_se_format_DB = {Denominator_se_DB[53:45], (FP16ALT_SO_o ? FP16ALT_SO_o : Denominator_se_DB[44]), Denominator_se_DB[43:42], (FP16_SO_o ? FP16_SO_o : Denominator_se_DB[41]), Denominator_se_DB[40:29], (FP32_SO_o ? FP32_SO_o : Denominator_se_DB[28]), Denominator_se_DB[27:0], FP64_SO_o, 3'b000};
 	wire [57:0] First_iteration_cell_div_a_D;
 	wire [57:0] First_iteration_cell_div_b_D;
 	wire Sel_b_for_first_S;
-	assign First_iteration_cell_div_a_D = (Div_start_dly_S ? {Numerator_se_D[53:45], (FP16ALT_SO ? FP16ALT_SO : Numerator_se_D[44]), Numerator_se_D[43:42], (FP16_SO ? FP16_SO : Numerator_se_D[41]), Numerator_se_D[40:29], (FP32_SO ? FP32_SO : Numerator_se_D[28]), Numerator_se_D[27:0], FP64_SO, 3'b000} : {Partial_remainder_DP[56:48], (FP16ALT_SO ? Quotient_DP[0] : Partial_remainder_DP[47]), Partial_remainder_DP[46:45], (FP16_SO ? Quotient_DP[0] : Partial_remainder_DP[44]), Partial_remainder_DP[43:32], (FP32_SO ? Quotient_DP[0] : Partial_remainder_DP[31]), Partial_remainder_DP[30:3], FP64_SO && Quotient_DP[0], 3'b000});
+	assign First_iteration_cell_div_a_D = (Div_start_dly_S ? {Numerator_se_D[53:45], (FP16ALT_SO_o ? FP16ALT_SO_o : Numerator_se_D[44]), Numerator_se_D[43:42], (FP16_SO_o ? FP16_SO_o : Numerator_se_D[41]), Numerator_se_D[40:29], (FP32_SO_o ? FP32_SO_o : Numerator_se_D[28]), Numerator_se_D[27:0], FP64_SO_o, 3'b000} : {Partial_remainder_DP[56:48], (FP16ALT_SO_o ? Quotient_DP[0] : Partial_remainder_DP[47]), Partial_remainder_DP[46:45], (FP16_SO_o ? Quotient_DP[0] : Partial_remainder_DP[44]), Partial_remainder_DP[43:32], (FP32_SO_o ? Quotient_DP[0] : Partial_remainder_DP[31]), Partial_remainder_DP[30:3], FP64_SO_o && Quotient_DP[0], 3'b000});
 	assign Sel_b_for_first_S = (Div_start_dly_S ? 1 : Quotient_DP[0]);
 	assign First_iteration_cell_div_b_D = (Sel_b_for_first_S ? Denominator_se_format_DB : {Denominator_se_D, 4'b0000});
-	assign Iteration_cell_a_BMASK_D[0] = (Sqrt_enable_SO ? Sqrt_R0 : {First_iteration_cell_div_a_D});
-	assign Iteration_cell_b_BMASK_D[0] = (Sqrt_enable_SO ? Sqrt_Q0 : {First_iteration_cell_div_b_D});
+	assign Iteration_cell_a_BMASK_D[0] = (Sqrt_enable_SO_o ? Sqrt_R0 : {First_iteration_cell_div_a_D});
+	assign Iteration_cell_b_BMASK_D[0] = (Sqrt_enable_SO_o ? Sqrt_Q0 : {First_iteration_cell_div_b_D});
 	wire [57:0] Sec_iteration_cell_div_a_D;
 	wire [57:0] Sec_iteration_cell_div_b_D;
 	wire Sel_b_for_sec_S;
 	generate
 		if (|defs_div_sqrt_mvp_Iteration_unit_num_S) begin : genblk1
 			assign Sel_b_for_sec_S = ~Iteration_cell_sum_AMASK_D[0][57];
-			assign Sec_iteration_cell_div_a_D = {Iteration_cell_sum_AMASK_D[0][56:48], (FP16ALT_SO ? Sel_b_for_sec_S : Iteration_cell_sum_AMASK_D[0][47]), Iteration_cell_sum_AMASK_D[0][46:45], (FP16_SO ? Sel_b_for_sec_S : Iteration_cell_sum_AMASK_D[0][44]), Iteration_cell_sum_AMASK_D[0][43:32], (FP32_SO ? Sel_b_for_sec_S : Iteration_cell_sum_AMASK_D[0][31]), Iteration_cell_sum_AMASK_D[0][30:3], FP64_SO && Sel_b_for_sec_S, 3'b000};
+			assign Sec_iteration_cell_div_a_D = {Iteration_cell_sum_AMASK_D[0][56:48], (FP16ALT_SO_o ? Sel_b_for_sec_S : Iteration_cell_sum_AMASK_D[0][47]), Iteration_cell_sum_AMASK_D[0][46:45], (FP16_SO_o ? Sel_b_for_sec_S : Iteration_cell_sum_AMASK_D[0][44]), Iteration_cell_sum_AMASK_D[0][43:32], (FP32_SO_o ? Sel_b_for_sec_S : Iteration_cell_sum_AMASK_D[0][31]), Iteration_cell_sum_AMASK_D[0][30:3], FP64_SO_o && Sel_b_for_sec_S, 3'b000};
 			assign Sec_iteration_cell_div_b_D = (Sel_b_for_sec_S ? Denominator_se_format_DB : {Denominator_se_D, 4'b0000});
-			assign Iteration_cell_a_BMASK_D[1] = (Sqrt_enable_SO ? Sqrt_R1 : {Sec_iteration_cell_div_a_D});
-			assign Iteration_cell_b_BMASK_D[1] = (Sqrt_enable_SO ? Sqrt_Q1 : {Sec_iteration_cell_div_b_D});
+			assign Iteration_cell_a_BMASK_D[1] = (Sqrt_enable_SO_o ? Sqrt_R1 : {Sec_iteration_cell_div_a_D});
+			assign Iteration_cell_b_BMASK_D[1] = (Sqrt_enable_SO_o ? Sqrt_Q1 : {Sec_iteration_cell_div_b_D});
 		end
 	endgenerate
 	wire [57:0] Thi_iteration_cell_div_a_D;
@@ -1638,10 +1638,10 @@ module control_mvp (
 	generate
 		if (1'd1 | 1'd0) begin : genblk2
 			assign Sel_b_for_thi_S = ~Iteration_cell_sum_AMASK_D[1][57];
-			assign Thi_iteration_cell_div_a_D = {Iteration_cell_sum_AMASK_D[1][56:48], (FP16ALT_SO ? Sel_b_for_thi_S : Iteration_cell_sum_AMASK_D[1][47]), Iteration_cell_sum_AMASK_D[1][46:45], (FP16_SO ? Sel_b_for_thi_S : Iteration_cell_sum_AMASK_D[1][44]), Iteration_cell_sum_AMASK_D[1][43:32], (FP32_SO ? Sel_b_for_thi_S : Iteration_cell_sum_AMASK_D[1][31]), Iteration_cell_sum_AMASK_D[1][30:3], FP64_SO && Sel_b_for_thi_S, 3'b000};
+			assign Thi_iteration_cell_div_a_D = {Iteration_cell_sum_AMASK_D[1][56:48], (FP16ALT_SO_o ? Sel_b_for_thi_S : Iteration_cell_sum_AMASK_D[1][47]), Iteration_cell_sum_AMASK_D[1][46:45], (FP16_SO_o ? Sel_b_for_thi_S : Iteration_cell_sum_AMASK_D[1][44]), Iteration_cell_sum_AMASK_D[1][43:32], (FP32_SO_o ? Sel_b_for_thi_S : Iteration_cell_sum_AMASK_D[1][31]), Iteration_cell_sum_AMASK_D[1][30:3], FP64_SO_o && Sel_b_for_thi_S, 3'b000};
 			assign Thi_iteration_cell_div_b_D = (Sel_b_for_thi_S ? Denominator_se_format_DB : {Denominator_se_D, 4'b0000});
-			assign Iteration_cell_a_BMASK_D[2] = (Sqrt_enable_SO ? Sqrt_R2 : {Thi_iteration_cell_div_a_D});
-			assign Iteration_cell_b_BMASK_D[2] = (Sqrt_enable_SO ? Sqrt_Q2 : {Thi_iteration_cell_div_b_D});
+			assign Iteration_cell_a_BMASK_D[2] = (Sqrt_enable_SO_o ? Sqrt_R2 : {Thi_iteration_cell_div_a_D});
+			assign Iteration_cell_b_BMASK_D[2] = (Sqrt_enable_SO_o ? Sqrt_Q2 : {Thi_iteration_cell_div_b_D});
 		end
 	endgenerate
 	wire [57:0] Fou_iteration_cell_div_a_D;
@@ -1663,19 +1663,19 @@ module control_mvp (
 				assign Iteration_cell_b_D[i][j] = Mask_bits_ctl_S[j] && Iteration_cell_b_BMASK_D[i][j];
 				assign Iteration_cell_sum_AMASK_D[i][j] = Mask_bits_ctl_S[j] && Iteration_cell_sum_D[i][j];
 			end
-			assign Div_enable_SI[i] = Div_enable_SO;
+			assign Div_enable_SI[i] = Div_enable_SO_o;
 			assign Div_start_dly_SI[i] = Div_start_dly_S;
-			assign Sqrt_enable_SI[i] = Sqrt_enable_SO;
+			assign Sqrt_enable_SI[i] = Sqrt_enable_SO_o;
 			iteration_div_sqrt_mvp #(.WIDTH(58)) iteration_div_sqrt(
-				.A_DI(Iteration_cell_a_D[i]),
-				.B_DI(Iteration_cell_b_D[i]),
-				.Div_enable_SI(Div_enable_SI[i]),
-				.Div_start_dly_SI(Div_start_dly_SI[i]),
-				.Sqrt_enable_SI(Sqrt_enable_SI[i]),
-				.D_DI(Sqrt_DI[i]),
-				.D_DO(Sqrt_DO[i]),
-				.Sum_DO(Iteration_cell_sum_D[i]),
-				.Carry_out_DO(Iteration_cell_carry_D[i])
+				.A_DI_i(Iteration_cell_a_D[i]),
+				.B_DI_i(Iteration_cell_b_D[i]),
+				.Div_enable_SI_i(Div_enable_SI[i]),
+				.Div_start_dly_SI_i(Div_start_dly_SI[i]),
+				.Sqrt_enable_SI_i(Sqrt_enable_SI[i]),
+				.D_DI_i(Sqrt_DI[i]),
+				.D_DO_o(Sqrt_DO[i]),
+				.Sum_DO_o(Iteration_cell_sum_D[i]),
+				.Carry_out_DO_o(Iteration_cell_carry_D[i])
 			);
 		end
 	endgenerate
@@ -1685,28 +1685,28 @@ module control_mvp (
 		case (defs_div_sqrt_mvp_Iteration_unit_num_S)
 			2'b00:
 				if (Fsm_enable_S)
-					Partial_remainder_DN = (Sqrt_enable_SO ? Sqrt_R1 : Iteration_cell_sum_AMASK_D[0]);
+					Partial_remainder_DN = (Sqrt_enable_SO_o ? Sqrt_R1 : Iteration_cell_sum_AMASK_D[0]);
 				else
 					Partial_remainder_DN = Partial_remainder_DP;
 			2'b01:
 				if (Fsm_enable_S)
-					Partial_remainder_DN = (Sqrt_enable_SO ? Sqrt_R2 : Iteration_cell_sum_AMASK_D[1]);
+					Partial_remainder_DN = (Sqrt_enable_SO_o ? Sqrt_R2 : Iteration_cell_sum_AMASK_D[1]);
 				else
 					Partial_remainder_DN = Partial_remainder_DP;
 			2'b10:
 				if (Fsm_enable_S)
-					Partial_remainder_DN = (Sqrt_enable_SO ? Sqrt_R3 : Iteration_cell_sum_AMASK_D[2]);
+					Partial_remainder_DN = (Sqrt_enable_SO_o ? Sqrt_R3 : Iteration_cell_sum_AMASK_D[2]);
 				else
 					Partial_remainder_DN = Partial_remainder_DP;
 			2'b11:
 				if (Fsm_enable_S)
-					Partial_remainder_DN = (Sqrt_enable_SO ? Sqrt_R4 : Iteration_cell_sum_AMASK_D[3]);
+					Partial_remainder_DN = (Sqrt_enable_SO_o ? Sqrt_R4 : Iteration_cell_sum_AMASK_D[3]);
 				else
 					Partial_remainder_DN = Partial_remainder_DP;
 		endcase
 	end
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Partial_remainder_DP <= 1'sb0;
 		else
 			Partial_remainder_DP <= Partial_remainder_DN;
@@ -1717,28 +1717,28 @@ module control_mvp (
 		case (defs_div_sqrt_mvp_Iteration_unit_num_S)
 			2'b00:
 				if (Fsm_enable_S)
-					Quotient_DN = (Sqrt_enable_SO ? {Quotient_DP[55:0], Sqrt_quotinent_S[3]} : {Quotient_DP[55:0], Iteration_cell_carry_D[0]});
+					Quotient_DN = (Sqrt_enable_SO_o ? {Quotient_DP[55:0], Sqrt_quotinent_S[3]} : {Quotient_DP[55:0], Iteration_cell_carry_D[0]});
 				else
 					Quotient_DN = Quotient_DP;
 			2'b01:
 				if (Fsm_enable_S)
-					Quotient_DN = (Sqrt_enable_SO ? {Quotient_DP[54:0], Sqrt_quotinent_S[3:2]} : {Quotient_DP[54:0], Iteration_cell_carry_D[0], Iteration_cell_carry_D[1]});
+					Quotient_DN = (Sqrt_enable_SO_o ? {Quotient_DP[54:0], Sqrt_quotinent_S[3:2]} : {Quotient_DP[54:0], Iteration_cell_carry_D[0], Iteration_cell_carry_D[1]});
 				else
 					Quotient_DN = Quotient_DP;
 			2'b10:
 				if (Fsm_enable_S)
-					Quotient_DN = (Sqrt_enable_SO ? {Quotient_DP[53:0], Sqrt_quotinent_S[3:1]} : {Quotient_DP[53:0], Iteration_cell_carry_D[0], Iteration_cell_carry_D[1], Iteration_cell_carry_D[2]});
+					Quotient_DN = (Sqrt_enable_SO_o ? {Quotient_DP[53:0], Sqrt_quotinent_S[3:1]} : {Quotient_DP[53:0], Iteration_cell_carry_D[0], Iteration_cell_carry_D[1], Iteration_cell_carry_D[2]});
 				else
 					Quotient_DN = Quotient_DP;
 			2'b11:
 				if (Fsm_enable_S)
-					Quotient_DN = (Sqrt_enable_SO ? {Quotient_DP[defs_div_sqrt_mvp_C_MANT_FP64:0], Sqrt_quotinent_S} : {Quotient_DP[defs_div_sqrt_mvp_C_MANT_FP64:0], Iteration_cell_carry_D[0], Iteration_cell_carry_D[1], Iteration_cell_carry_D[2], Iteration_cell_carry_D[3]});
+					Quotient_DN = (Sqrt_enable_SO_o ? {Quotient_DP[defs_div_sqrt_mvp_C_MANT_FP64:0], Sqrt_quotinent_S} : {Quotient_DP[defs_div_sqrt_mvp_C_MANT_FP64:0], Iteration_cell_carry_D[0], Iteration_cell_carry_D[1], Iteration_cell_carry_D[2], Iteration_cell_carry_D[3]});
 				else
 					Quotient_DN = Quotient_DP;
 		endcase
 	end
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Quotient_DP <= 1'sb0;
 		else
 			Quotient_DP <= Quotient_DN;
@@ -1750,48 +1750,48 @@ module control_mvp (
 				case (Format_sel_S)
 					2'b00:
 						case (Precision_ctl_S)
-							6'h00: Mant_result_prenorm_DO = {Quotient_DP[26:0], {30 {1'b0}}};
-							6'h17, 6'h16, 6'h15: Mant_result_prenorm_DO = {Quotient_DP[defs_div_sqrt_mvp_C_MANT_FP32:0], {33 {1'b0}}};
-							6'h14, 6'h13, 6'h12: Mant_result_prenorm_DO = {Quotient_DP[20:0], {36 {1'b0}}};
-							6'h11, 6'h10, 6'h0f: Mant_result_prenorm_DO = {Quotient_DP[17:0], {39 {1'b0}}};
-							6'h0e, 6'h0d, 6'h0c: Mant_result_prenorm_DO = {Quotient_DP[14:0], {42 {1'b0}}};
-							6'h0b, 6'h0a, 6'h09: Mant_result_prenorm_DO = {Quotient_DP[11:0], {45 {1'b0}}};
-							6'h08, 6'h07, 6'h06: Mant_result_prenorm_DO = {Quotient_DP[8:0], {48 {1'b0}}};
-							default: Mant_result_prenorm_DO = {Quotient_DP[26:0], {30 {1'b0}}};
+							6'h00: Mant_result_prenorm_DO_o = {Quotient_DP[26:0], {30 {1'b0}}};
+							6'h17, 6'h16, 6'h15: Mant_result_prenorm_DO_o = {Quotient_DP[defs_div_sqrt_mvp_C_MANT_FP32:0], {33 {1'b0}}};
+							6'h14, 6'h13, 6'h12: Mant_result_prenorm_DO_o = {Quotient_DP[20:0], {36 {1'b0}}};
+							6'h11, 6'h10, 6'h0f: Mant_result_prenorm_DO_o = {Quotient_DP[17:0], {39 {1'b0}}};
+							6'h0e, 6'h0d, 6'h0c: Mant_result_prenorm_DO_o = {Quotient_DP[14:0], {42 {1'b0}}};
+							6'h0b, 6'h0a, 6'h09: Mant_result_prenorm_DO_o = {Quotient_DP[11:0], {45 {1'b0}}};
+							6'h08, 6'h07, 6'h06: Mant_result_prenorm_DO_o = {Quotient_DP[8:0], {48 {1'b0}}};
+							default: Mant_result_prenorm_DO_o = {Quotient_DP[26:0], {30 {1'b0}}};
 						endcase
 					2'b01:
 						case (Precision_ctl_S)
-							6'h00: Mant_result_prenorm_DO = Quotient_DP[56:0];
-							6'h34, 6'h33: Mant_result_prenorm_DO = {Quotient_DP[53:1], {4 {1'b0}}};
-							6'h32, 6'h31, 6'h30: Mant_result_prenorm_DO = {Quotient_DP[50:0], {6 {1'b0}}};
-							6'h2f, 6'h2e, 6'h2d: Mant_result_prenorm_DO = {Quotient_DP[47:0], {9 {1'b0}}};
-							6'h2c, 6'h2b, 6'h2a: Mant_result_prenorm_DO = {Quotient_DP[44:0], {12 {1'b0}}};
-							6'h29, 6'h28, 6'h27: Mant_result_prenorm_DO = {Quotient_DP[41:0], {15 {1'b0}}};
-							6'h26, 6'h25, 6'h24: Mant_result_prenorm_DO = {Quotient_DP[38:0], {18 {1'b0}}};
-							6'h23, 6'h22, 6'h21: Mant_result_prenorm_DO = {Quotient_DP[35:0], {21 {1'b0}}};
-							6'h20, 6'h1f, 6'h1e: Mant_result_prenorm_DO = {Quotient_DP[32:0], {24 {1'b0}}};
-							6'h1d, 6'h1c, 6'h1b: Mant_result_prenorm_DO = {Quotient_DP[29:0], {27 {1'b0}}};
-							6'h1a, 6'h19, 6'h18: Mant_result_prenorm_DO = {Quotient_DP[26:0], {30 {1'b0}}};
-							6'h17, 6'h16, 6'h15: Mant_result_prenorm_DO = {Quotient_DP[23:0], {33 {1'b0}}};
-							6'h14, 6'h13, 6'h12: Mant_result_prenorm_DO = {Quotient_DP[20:0], {36 {1'b0}}};
-							6'h11, 6'h10, 6'h0f: Mant_result_prenorm_DO = {Quotient_DP[17:0], {39 {1'b0}}};
-							6'h0e, 6'h0d, 6'h0c: Mant_result_prenorm_DO = {Quotient_DP[14:0], {42 {1'b0}}};
-							6'h0b, 6'h0a, 6'h09: Mant_result_prenorm_DO = {Quotient_DP[11:0], {45 {1'b0}}};
-							6'h08, 6'h07, 6'h06: Mant_result_prenorm_DO = {Quotient_DP[8:0], {48 {1'b0}}};
-							default: Mant_result_prenorm_DO = Quotient_DP[56:0];
+							6'h00: Mant_result_prenorm_DO_o = Quotient_DP[56:0];
+							6'h34, 6'h33: Mant_result_prenorm_DO_o = {Quotient_DP[53:1], {4 {1'b0}}};
+							6'h32, 6'h31, 6'h30: Mant_result_prenorm_DO_o = {Quotient_DP[50:0], {6 {1'b0}}};
+							6'h2f, 6'h2e, 6'h2d: Mant_result_prenorm_DO_o = {Quotient_DP[47:0], {9 {1'b0}}};
+							6'h2c, 6'h2b, 6'h2a: Mant_result_prenorm_DO_o = {Quotient_DP[44:0], {12 {1'b0}}};
+							6'h29, 6'h28, 6'h27: Mant_result_prenorm_DO_o = {Quotient_DP[41:0], {15 {1'b0}}};
+							6'h26, 6'h25, 6'h24: Mant_result_prenorm_DO_o = {Quotient_DP[38:0], {18 {1'b0}}};
+							6'h23, 6'h22, 6'h21: Mant_result_prenorm_DO_o = {Quotient_DP[35:0], {21 {1'b0}}};
+							6'h20, 6'h1f, 6'h1e: Mant_result_prenorm_DO_o = {Quotient_DP[32:0], {24 {1'b0}}};
+							6'h1d, 6'h1c, 6'h1b: Mant_result_prenorm_DO_o = {Quotient_DP[29:0], {27 {1'b0}}};
+							6'h1a, 6'h19, 6'h18: Mant_result_prenorm_DO_o = {Quotient_DP[26:0], {30 {1'b0}}};
+							6'h17, 6'h16, 6'h15: Mant_result_prenorm_DO_o = {Quotient_DP[23:0], {33 {1'b0}}};
+							6'h14, 6'h13, 6'h12: Mant_result_prenorm_DO_o = {Quotient_DP[20:0], {36 {1'b0}}};
+							6'h11, 6'h10, 6'h0f: Mant_result_prenorm_DO_o = {Quotient_DP[17:0], {39 {1'b0}}};
+							6'h0e, 6'h0d, 6'h0c: Mant_result_prenorm_DO_o = {Quotient_DP[14:0], {42 {1'b0}}};
+							6'h0b, 6'h0a, 6'h09: Mant_result_prenorm_DO_o = {Quotient_DP[11:0], {45 {1'b0}}};
+							6'h08, 6'h07, 6'h06: Mant_result_prenorm_DO_o = {Quotient_DP[8:0], {48 {1'b0}}};
+							default: Mant_result_prenorm_DO_o = Quotient_DP[56:0];
 						endcase
 					2'b10:
 						case (Precision_ctl_S)
-							6'b000000: Mant_result_prenorm_DO = {Quotient_DP[14:0], {42 {1'b0}}};
-							6'h0a, 6'h09: Mant_result_prenorm_DO = {Quotient_DP[11:1], {46 {1'b0}}};
-							6'h08, 6'h07, 6'h06: Mant_result_prenorm_DO = {Quotient_DP[8:0], {48 {1'b0}}};
-							default: Mant_result_prenorm_DO = {Quotient_DP[14:0], {42 {1'b0}}};
+							6'b000000: Mant_result_prenorm_DO_o = {Quotient_DP[14:0], {42 {1'b0}}};
+							6'h0a, 6'h09: Mant_result_prenorm_DO_o = {Quotient_DP[11:1], {46 {1'b0}}};
+							6'h08, 6'h07, 6'h06: Mant_result_prenorm_DO_o = {Quotient_DP[8:0], {48 {1'b0}}};
+							default: Mant_result_prenorm_DO_o = {Quotient_DP[14:0], {42 {1'b0}}};
 						endcase
 					2'b11:
 						case (Precision_ctl_S)
-							6'b000000: Mant_result_prenorm_DO = {Quotient_DP[11:0], {45 {1'b0}}};
-							6'h07, 6'h06: Mant_result_prenorm_DO = {Quotient_DP[8:1], {49 {1'b0}}};
-							default: Mant_result_prenorm_DO = {Quotient_DP[11:0], {45 {1'b0}}};
+							6'b000000: Mant_result_prenorm_DO_o = {Quotient_DP[11:0], {45 {1'b0}}};
+							6'h07, 6'h06: Mant_result_prenorm_DO_o = {Quotient_DP[8:1], {49 {1'b0}}};
+							default: Mant_result_prenorm_DO_o = {Quotient_DP[11:0], {45 {1'b0}}};
 						endcase
 				endcase
 			end
@@ -1834,16 +1834,16 @@ module control_mvp (
 			end
 		endcase
 	end
-	assign Exp_add_a_D = {(Sqrt_start_dly_S ? {Exp_num_DI[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI[defs_div_sqrt_mvp_C_EXP_FP64:1]} : {Exp_num_DI[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI})};
+	assign Exp_add_a_D = {(Sqrt_start_dly_S ? {Exp_num_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI_i[defs_div_sqrt_mvp_C_EXP_FP64:1]} : {Exp_num_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], Exp_num_DI_i})};
 	localparam defs_div_sqrt_mvp_C_EXP_ZERO_FP64 = 11'h000;
-	assign Exp_add_b_D = {(Sqrt_start_dly_S ? {1'b0, defs_div_sqrt_mvp_C_EXP_ZERO_FP64, Exp_num_DI[0]} : {~Exp_den_DI[defs_div_sqrt_mvp_C_EXP_FP64], ~Exp_den_DI[defs_div_sqrt_mvp_C_EXP_FP64], ~Exp_den_DI})};
+	assign Exp_add_b_D = {(Sqrt_start_dly_S ? {1'b0, defs_div_sqrt_mvp_C_EXP_ZERO_FP64, Exp_num_DI_i[0]} : {~Exp_den_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], ~Exp_den_DI_i[defs_div_sqrt_mvp_C_EXP_FP64], ~Exp_den_DI_i})};
 	assign Exp_add_c_D = {(Div_start_dly_S ? {C_BIAS_AONE} : {C_HALF_BIAS})};
 	assign Exp_result_prenorm_DN = (Start_dly_S ? {(Exp_add_a_D + Exp_add_b_D) + Exp_add_c_D} : Exp_result_prenorm_DP);
-	always @(posedge Clk_CI or negedge Rst_RBI)
-		if (~Rst_RBI)
+	always @(posedge Clk_CI_i or negedge Rst_RBI_i)
+		if (~Rst_RBI_i)
 			Exp_result_prenorm_DP <= 1'sb0;
 		else
 			Exp_result_prenorm_DP <= Exp_result_prenorm_DN;
-	assign Exp_result_prenorm_DO = Exp_result_prenorm_DP;
+	assign Exp_result_prenorm_DO_o = Exp_result_prenorm_DP;
 	initial _sv2v_0 = 0;
 endmodule

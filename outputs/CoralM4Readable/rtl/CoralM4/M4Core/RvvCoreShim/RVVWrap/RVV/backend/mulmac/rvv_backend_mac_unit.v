@@ -2,26 +2,26 @@
 // 直接子实例  15 个，按下方实例名查找
 // CoralNPU M4 | rvv_backend_mac_unit | SV → Verilog
 module rvv_backend_mac_unit (
-	mac2rob_uop_valid,
-	mac2rob_uop_data,
-	clk,
-	rst_n,
-	rs2mac_uop_valid,
-	rs2mac_uop_data,
-	mac_pipe_vld_en,
-	mac_pipe_data_en,
-	trap_flush_rvv
+	mac2rob_uop_valid_o,
+	mac2rob_uop_data_o,
+	clk_i,
+	rst_n_i,
+	rs2mac_uop_valid_i,
+	rs2mac_uop_data_i,
+	mac_pipe_vld_en_i,
+	mac_pipe_data_en_i,
+	trap_flush_rvv_i
 );
 	reg _sv2v_0;
-	input clk;
-	input rst_n;
-	input rs2mac_uop_valid;
-	input wire [438:0] rs2mac_uop_data;
-	input mac_pipe_vld_en;
-	input mac_pipe_data_en;
-	input trap_flush_rvv;
-	output wire mac2rob_uop_valid;
-	output reg [260:0] mac2rob_uop_data;
+	input clk_i;  // 输入 时钟
+	input rst_n_i;  // 输入 复位 n
+	input rs2mac_uop_valid_i;  // 输入 rs mac uop 有效
+	input wire [438:0] rs2mac_uop_data_i;  // 输入 rs mac uop 数据
+	input mac_pipe_vld_en_i;  // 输入 mac pipe vld 使能
+	input mac_pipe_data_en_i;  // 输入 mac pipe 数据 使能
+	input trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
+	output wire mac2rob_uop_valid_o;  // 输出 mac rob uop 有效
+	output reg [260:0] mac2rob_uop_data_o;  // 输出 mac rob uop 数据
 	wire [3:0] mac_uop_rob_entry;
 	wire [5:0] mac_uop_funct6;
 	wire [2:0] mac_uop_funct3;
@@ -121,17 +121,17 @@ module rvv_backend_mac_unit (
 	genvar _gv_z_1;
 	genvar _gv_x_1;
 	genvar _gv_y_1;
-	assign mac_uop_rob_entry = rs2mac_uop_data[406-:4];
-	assign mac_uop_funct6 = rs2mac_uop_data[402-:6];
-	assign mac_uop_funct3 = rs2mac_uop_data[396-:3];
-	assign mac_uop_xrm = rs2mac_uop_data[393-:2];
-	assign mac_top_vs_eew = rs2mac_uop_data[132-:3];
-	assign mac_uop_vs1_data = rs2mac_uop_data[391-:128];
-	assign mac_uop_vs2_data = rs2mac_uop_data[261-:128];
-	assign mac_uop_vs3_data = rs2mac_uop_data[129-:128];
-	assign mac_uop_rs1_data = rs2mac_uop_data[295:264];
-	assign mac_uop_index = rs2mac_uop_data[0];
-	assign mac_uop_pc = rs2mac_uop_data[438-:32];
+	assign mac_uop_rob_entry = rs2mac_uop_data_i[406-:4];
+	assign mac_uop_funct6 = rs2mac_uop_data_i[402-:6];
+	assign mac_uop_funct3 = rs2mac_uop_data_i[396-:3];
+	assign mac_uop_xrm = rs2mac_uop_data_i[393-:2];
+	assign mac_top_vs_eew = rs2mac_uop_data_i[132-:3];
+	assign mac_uop_vs1_data = rs2mac_uop_data_i[391-:128];
+	assign mac_uop_vs2_data = rs2mac_uop_data_i[261-:128];
+	assign mac_uop_vs3_data = rs2mac_uop_data_i[129-:128];
+	assign mac_uop_rs1_data = rs2mac_uop_data_i[295:264];
+	assign mac_uop_index = rs2mac_uop_data_i[0];
+	assign mac_uop_pc = rs2mac_uop_data_i[438-:32];
 	localparam OPIVV = 3'b000;
 	localparam OPIVX = 3'b100;
 	localparam OPMVV = 3'b010;
@@ -153,11 +153,11 @@ module rvv_backend_mac_unit (
 	localparam VWMULSU = 6'b111010;
 	localparam VWMULU = 6'b111000;
 	function automatic [127:0] sv2v_cast_128;
-		input reg [127:0] inp;
+		input reg [127:0] inp;  // 输入 inp
 		sv2v_cast_128 = inp;
 	endfunction
 	always @(*)
-		case ({rs2mac_uop_valid, mac_uop_funct3})
+		case ({rs2mac_uop_valid_i, mac_uop_funct3})
 			{1'b1, OPMVV}: begin
 				is_vv = 1'b1;
 				case (mac_uop_funct6)
@@ -649,27 +649,27 @@ module rvv_backend_mac_unit (
 				reg signed [31:0] i;
 				for (i = 0; i < 4; i = i + 1)
 					begin
-						mac8_en[16 * i] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 5] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 10] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 15] = mac_pipe_data_en;
+						mac8_en[16 * i] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 5] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 10] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 15] = mac_pipe_data_en_i;
 					end
 			end
 			3'd3: begin : sv2v_autoblock_2
 				reg signed [31:0] i;
 				for (i = 0; i < 4; i = i + 1)
 					begin
-						mac8_en[16 * i] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 1] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 4] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 5] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 10] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 11] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 14] = mac_pipe_data_en;
-						mac8_en[(16 * i) + 15] = mac_pipe_data_en;
+						mac8_en[16 * i] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 1] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 4] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 5] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 10] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 11] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 14] = mac_pipe_data_en_i;
+						mac8_en[(16 * i) + 15] = mac_pipe_data_en_i;
 					end
 			end
-			3'd4: mac8_en = {64 {mac_pipe_data_en}};
+			3'd4: mac8_en = {64 {mac_pipe_data_en_i}};
 		endcase
 	end
 	generate
@@ -680,114 +680,114 @@ module rvv_backend_mac_unit (
 				for (_gv_y_1 = 0; _gv_y_1 < 4; _gv_y_1 = _gv_y_1 + 1) begin : cnt_src1_axis
 					localparam y = _gv_y_1;
 					rvv_backend_mul_unit_mul8 u_mul8(
-						.res(mac8_out[(((z * 16) + (y * 4)) + x) * 16+:16]),
-						.src0(mac8_in0[((z * 4) + x) * 8+:8]),
-						.src0_is_signed(mac8_in0_is_signed[(z * 4) + x]),
-						.src1(mac8_in1[((z * 4) + y) * 8+:8]),
-						.src1_is_signed(mac8_in1_is_signed[(z * 4) + y])
+						.res_o(mac8_out[(((z * 16) + (y * 4)) + x) * 16+:16]),
+						.src0_i(mac8_in0[((z * 4) + x) * 8+:8]),
+						.src0_is_signed_i(mac8_in0_is_signed[(z * 4) + x]),
+						.src1_i(mac8_in1[((z * 4) + y) * 8+:8]),
+						.src1_is_signed_i(mac8_in1_is_signed[(z * 4) + y])
 					);
 					edff_2245F u_mul8_delay(
-						.q(mac8_out_d1[(((z * 16) + (y * 4)) + x) * 16+:16]),
-						.clk(clk),
-						.rst_n(rst_n),
-						.e(mac8_en[((z * 16) + (y * 4)) + x]),
-						.d(mac8_out[(((z * 16) + (y * 4)) + x) * 16+:16])
+						.q_o(mac8_out_d1[(((z * 16) + (y * 4)) + x) * 16+:16]),
+						.clk_i(clk_i),
+						.rst_n_i(rst_n_i),
+						.e_i(mac8_en[((z * 16) + (y * 4)) + x]),
+						.d_i(mac8_out[(((z * 16) + (y * 4)) + x) * 16+:16])
 					);
 				end
 			end
 		end
 	endgenerate
 	cdffr_62329 u_valid_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.c(trap_flush_rvv),
-		.e(mac_pipe_vld_en),
-		.d(rs2mac_uop_valid),
-		.q(rs2mac_uop_valid_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.c_i(trap_flush_rvv_i),
+		.e_i(mac_pipe_vld_en_i),
+		.d_i(rs2mac_uop_valid_i),
+		.q_o(rs2mac_uop_valid_d1)
 	);
 	edff_0A9DE u_addsrc_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_addsrc),
-		.q(mac_addsrc_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_addsrc),
+		.q_o(mac_addsrc_d1)
 	);
 	edff_D401E u_src2_is_signed_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_src2_is_signed),
-		.q(mac_src2_is_signed_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_src2_is_signed),
+		.q_o(mac_src2_is_signed_d1)
 	);
 	edff_D401E u_src1_is_signed_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_src1_is_signed),
-		.q(mac_src1_is_signed_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_src1_is_signed),
+		.q_o(mac_src1_is_signed_d1)
 	);
 	edff_D401E u_is_widen_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_is_widen),
-		.q(mac_is_widen_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_is_widen),
+		.q_o(mac_is_widen_d1)
 	);
 	edff_D401E u_keep_low_bits_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_keep_low_bits),
-		.q(mac_keep_low_bits_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_keep_low_bits),
+		.q_o(mac_keep_low_bits_d1)
 	);
 	edff_D401E u_is_vsmul_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(is_vsmul),
-		.q(is_vsmul_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(is_vsmul),
+		.q_o(is_vsmul_d1)
 	);
 	edff_D401E u_mul_reverse_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_mul_reverse),
-		.q(mac_mul_reverse_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_mul_reverse),
+		.q_o(mac_mul_reverse_d1)
 	);
 	edff_D401E u_is_vmac_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(is_vmac),
-		.q(is_vmac_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(is_vmac),
+		.q_o(is_vmac_d1)
 	);
 	edff_E977D u_xrm_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_uop_xrm),
-		.q(mac_uop_xrm_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_uop_xrm),
+		.q_o(mac_uop_xrm_d1)
 	);
 	edff_749BE u_eew_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_top_vs_eew),
-		.q(mac_top_vs_eew_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_top_vs_eew),
+		.q_o(mac_top_vs_eew_d1)
 	);
 	edff_A0ABF u_rob_entry_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_uop_rob_entry),
-		.q(mac_uop_rob_entry_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_uop_rob_entry),
+		.q_o(mac_uop_rob_entry_d1)
 	);
 	edff_59679 u_PC_delay(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(!trap_flush_rvv & mac_pipe_data_en),
-		.d(mac_uop_pc),
-		.q(mac_uop_pc_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(!trap_flush_rvv_i & mac_pipe_data_en_i),
+		.d_i(mac_uop_pc),
+		.q_o(mac_uop_pc_d1)
 	);
 	assign mac_addsrc_widen_d1 = {2 {mac_addsrc_d1}};
 	always @(*)
@@ -920,34 +920,34 @@ module rvv_backend_mac_unit (
 	end
 	wire [32:1] sv2v_tmp_881B1;
 	assign sv2v_tmp_881B1 = mac_uop_pc_d1;
-	always @(*) mac2rob_uop_data[260-:32] = sv2v_tmp_881B1;
-	assign mac2rob_uop_valid = rs2mac_uop_valid_d1;
+	always @(*) mac2rob_uop_data_o[260-:32] = sv2v_tmp_881B1;
+	assign mac2rob_uop_valid_o = rs2mac_uop_valid_d1;
 	wire [4:1] sv2v_tmp_72679;
 	assign sv2v_tmp_72679 = mac_uop_rob_entry_d1;
-	always @(*) mac2rob_uop_data[228-:4] = sv2v_tmp_72679;
+	always @(*) mac2rob_uop_data_o[228-:4] = sv2v_tmp_72679;
 	wire [1:1] sv2v_tmp_864D9;
 	assign sv2v_tmp_864D9 = rs2mac_uop_valid_d1;
-	always @(*) mac2rob_uop_data[96] = sv2v_tmp_864D9;
+	always @(*) mac2rob_uop_data_o[96] = sv2v_tmp_864D9;
 	wire [16:1] sv2v_tmp_E43FE;
 	assign sv2v_tmp_E43FE = (is_vsmul_d1 ? update_vxsat : 'b0);
-	always @(*) mac2rob_uop_data[95-:16] = sv2v_tmp_E43FE;
+	always @(*) mac2rob_uop_data_o[95-:16] = sv2v_tmp_E43FE;
 	wire [80:1] sv2v_tmp_4491C;
 	assign sv2v_tmp_4491C = 'b0;
-	always @(*) mac2rob_uop_data[79-:80] = sv2v_tmp_4491C;
+	always @(*) mac2rob_uop_data_o[79-:80] = sv2v_tmp_4491C;
 	always @(*) begin
 		if (_sv2v_0)
 			;
 		case (mac_top_vs_eew_d1)
 			3'd4: begin
-				mac2rob_uop_data[224-:128] = mac_rslt_eew32_d1;
+				mac2rob_uop_data_o[224-:128] = mac_rslt_eew32_d1;
 				update_vxsat = update_vxsat_eew32_d1;
 			end
 			3'd3: begin
-				mac2rob_uop_data[224-:128] = mac_rslt_eew16_d1;
+				mac2rob_uop_data_o[224-:128] = mac_rslt_eew16_d1;
 				update_vxsat = update_vxsat_eew16_d1;
 			end
 			default: begin
-				mac2rob_uop_data[224-:128] = mac_rslt_eew8_d1;
+				mac2rob_uop_data_o[224-:128] = mac_rslt_eew8_d1;
 				update_vxsat = update_vxsat_eew8_d1;
 			end
 		endcase

@@ -2,93 +2,93 @@
 // 原始实现  hdl/chisel/src/bus/RawTlulToSram.scala
 // TL-UL 请求 A → SRAM 单拍访问 → 标签与数据汇合 → 应答 D。
 module RawTlulToSram (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // tl_a
-  output wire            io_tl_a_ready,
-  input  wire            io_tl_a_valid,
-  input  wire [2:0]      io_tl_a_bits_opcode,
-  input  wire [3:0]      io_tl_a_bits_size,
-  input  wire [7:0]      io_tl_a_bits_source,
-  input  wire [31:0]     io_tl_a_bits_address,
-  input  wire [15:0]     io_tl_a_bits_mask,
-  input  wire [127:0]    io_tl_a_bits_data,
+  output wire            io_tl_a_ready_o,  // 输出 tl a 就绪
+  input  wire            io_tl_a_valid_i,  // 输入 tl a 有效
+  input  wire [2:0]      io_tl_a_bits_opcode_i,  // 输入 tl a 位域 操作码
+  input  wire [3:0]      io_tl_a_bits_size_i,  // 输入 tl a 位域 长度
+  input  wire [7:0]      io_tl_a_bits_source_i,  // 输入 tl a 位域 源
+  input  wire [31:0]     io_tl_a_bits_address_i,  // 输入 tl a 位域 地址
+  input  wire [15:0]     io_tl_a_bits_mask_i,  // 输入 tl a 位域 掩码
+  input  wire [127:0]    io_tl_a_bits_data_i,  // 输入 tl a 位域 数据
 
   // tl_d
-  input  wire            io_tl_d_ready,
-  output wire            io_tl_d_valid,
-  output wire [2:0]      io_tl_d_bits_opcode,
-  output wire [2:0]      io_tl_d_bits_param,
-  output wire [3:0]      io_tl_d_bits_size,
-  output wire [7:0]      io_tl_d_bits_source,
-  output wire            io_tl_d_bits_sink,
-  output wire [127:0]    io_tl_d_bits_data,
-  output wire            io_tl_d_bits_error,
-  output wire            io_sram_enable,
-  output wire            io_sram_write,
+  input  wire            io_tl_d_ready_i,  // 输入 tl d 就绪
+  output wire            io_tl_d_valid_o,  // 输出 tl d 有效
+  output wire [2:0]      io_tl_d_bits_opcode_o,  // 输出 tl d 位域 操作码
+  output wire [2:0]      io_tl_d_bits_param_o,  // 输出 tl d 位域 param
+  output wire [3:0]      io_tl_d_bits_size_o,  // 输出 tl d 位域 长度
+  output wire [7:0]      io_tl_d_bits_source_o,  // 输出 tl d 位域 源
+  output wire            io_tl_d_bits_sink_o,  // 输出 tl d 位域 sink
+  output wire [127:0]    io_tl_d_bits_data_o,  // 输出 tl d 位域 数据
+  output wire            io_tl_d_bits_error_o,  // 输出 tl d 位域 错误
+  output wire            io_sram_enable_o,  // 输出 sram 使能
+  output wire            io_sram_write_o,  // 输出 sram 写
 
   // sram
-  output wire [9:0]      io_sram_addr,
-  output wire [127:0]    io_sram_wdata,
-  output wire [15:0]     io_sram_wmask,
-  input  wire [127:0]    io_sram_rdata,
-  input  wire            io_sram_rvalid
+  output wire [9:0]      io_sram_addr_o,  // 输出 sram 地址
+  output wire [127:0]    io_sram_wdata_o,  // 输出 sram wdata
+  output wire [15:0]     io_sram_wmask_o,  // 输出 sram wmask
+  input  wire [127:0]    io_sram_rdata_i,  // 输入 sram rdata
+  input  wire            io_sram_rvalid_i  // 输入 sram
 );
 
   // ① 队列或流水级已有应答时，仅在旧应答被取走的同拍才能再次启动。
   reg pending;
   wire buffered;
-  wire consumed = io_tl_d_ready && io_tl_d_valid;
-  assign io_tl_a_ready = consumed || (!pending && !buffered);
-  wire accepted = io_tl_a_ready && io_tl_a_valid;
+  wire consumed = io_tl_d_ready_i && io_tl_d_valid_o;
+  assign io_tl_a_ready_o = consumed || (!pending && !buffered);
+  wire accepted = io_tl_a_ready_o && io_tl_a_valid_i;
 
-  assign io_sram_enable = accepted;
-  assign io_sram_write  = io_tl_a_bits_opcode <= 3'd1;
-  assign io_sram_addr   = io_tl_a_bits_address[13:4];
-  assign io_sram_wdata  = io_tl_a_bits_data;
-  assign io_sram_wmask  = io_tl_a_bits_mask;
+  assign io_sram_enable_o = accepted;
+  assign io_sram_write_o  = io_tl_a_bits_opcode_i <= 3'd1;
+  assign io_sram_addr_o   = io_tl_a_bits_address_i[13:4];
+  assign io_sram_wdata_o  = io_tl_a_bits_data_i;
+  assign io_sram_wmask_o  = io_tl_a_bits_mask_i;
 
   // ② 请求标签与 SRAM 同步返回。只有 pending 有效时才使用标签。
   reg [7:0] source;
   reg [3:0] size;
   reg is_read;
-  always @(posedge clock or posedge reset) begin
-    if (reset) pending <= 0;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) pending <= 0;
     else pending <= accepted;
   end
 
-  always @(posedge clock) begin
-    if (accepted) source <= io_tl_a_bits_source;
+  always @(posedge clock_i) begin
+    if (accepted) source <= io_tl_a_bits_source_i;
   end
 
-  always @(posedge clock) begin
-    if (accepted) size <= io_tl_a_bits_size;
+  always @(posedge clock_i) begin
+    if (accepted) size <= io_tl_a_bits_size_i;
   end
 
-  always @(posedge clock) begin
-    if (accepted) is_read <= io_tl_a_bits_opcode == 3'd4;
+  always @(posedge clock_i) begin
+    if (accepted) is_read <= io_tl_a_bits_opcode_i == 3'd4;
   end
 
   // ③ D 被阻塞时，队列替 SRAM 保留返回数据。
   Queue1_TileLink_D_ChannelBase d_q (
-    .clock                      (clock),
-    .reset                      (reset),
-    .io_enq_ready               (),
-    .io_enq_valid               (pending && io_sram_rvalid),
-    .io_enq_bits_opcode         ({2'b0, is_read}),
-    .io_enq_bits_size           (size),
-    .io_enq_bits_source         (source),
-    .io_enq_bits_data           (io_sram_rdata),
-    .io_count                   (buffered),
-    .io_deq_ready               (io_tl_d_ready),
-    .io_deq_valid               (io_tl_d_valid),
-    .io_deq_bits_opcode         (io_tl_d_bits_opcode),
-    .io_deq_bits_param          (io_tl_d_bits_param),
-    .io_deq_bits_size           (io_tl_d_bits_size),
-    .io_deq_bits_source         (io_tl_d_bits_source),
-    .io_deq_bits_sink           (io_tl_d_bits_sink),
-    .io_deq_bits_data           (io_tl_d_bits_data),
-    .io_deq_bits_error          (io_tl_d_bits_error)
+    .clock_i                      (clock_i),
+    .reset_i                      (reset_i),
+    .io_enq_ready_o               (),
+    .io_enq_valid_i               (pending && io_sram_rvalid_i),
+    .io_enq_bits_opcode_i         ({2'b0, is_read}),
+    .io_enq_bits_size_i           (size),
+    .io_enq_bits_source_i         (source),
+    .io_enq_bits_data_i           (io_sram_rdata_i),
+    .io_count_o                   (buffered),
+    .io_deq_ready_i               (io_tl_d_ready_i),
+    .io_deq_valid_o               (io_tl_d_valid_o),
+    .io_deq_bits_opcode_o         (io_tl_d_bits_opcode_o),
+    .io_deq_bits_param_o          (io_tl_d_bits_param_o),
+    .io_deq_bits_size_o           (io_tl_d_bits_size_o),
+    .io_deq_bits_source_o         (io_tl_d_bits_source_o),
+    .io_deq_bits_sink_o           (io_tl_d_bits_sink_o),
+    .io_deq_bits_data_o           (io_tl_d_bits_data_o),
+    .io_deq_bits_error_o          (io_tl_d_bits_error_o)
   );
 endmodule

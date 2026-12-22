@@ -1,55 +1,55 @@
-// 入口 uopVld / uopRdy → zvtCtrl → zvtPeArray ↔ zvtMt → retire_rows。访存走单独的 LSU 接口。flush 取消在途操作。
+// 入口 uopVld_i / uopRdy_o → zvtCtrl → zvtPeArray ↔ zvtMt → retire_rows。访存走单独的 LSU 接口。flush_i 取消在途操作。
 // 原始实现  hdl/verilog/rvv/design/Zvt/zvt.sv
 // 直接子实例  21 个，按下方实例名查找
 // CoralNPU M4 | zvt | SV → Verilog
 module zvt (
-	clk,
-	rst_n,
-	uopVld,
-	uop,
-	uopRdy,
-	res_vme2rvv_vld,
-	res_vme2rvv,
-	res_vme2rvv_rdy,
-	uop_vme2lsu_vld,
-	uop_vme2lsu,
-	uop_vme2lsu_rdy,
-	uop_lsu2vme_vld,
-	uop_lsu2vme,
-	uop_lsu2vme_rdy,
-	fpexpVld,
-	fpexp,
-	fpexpRdy,
-	vmeRtVld,
-	vmeRt,
-	vmeRtRdy,
-	flush,
-	zvtBusy
+	clk_i,
+	rst_n_i,
+	uopVld_i,
+	uop_i,
+	uopRdy_o,
+	res_vme2rvv_vld_o,
+	res_vme2rvv_o,
+	res_vme2rvv_rdy_i,
+	uop_vme2lsu_vld_o,
+	uop_vme2lsu_o,
+	uop_vme2lsu_rdy_i,
+	uop_lsu2vme_vld_i,
+	uop_lsu2vme_i,
+	uop_lsu2vme_rdy_o,
+	fpexpVld_o,
+	fpexp_o,
+	fpexpRdy_i,
+	vmeRtVld_o,
+	vmeRt_o,
+	vmeRtRdy_i,
+	flush_i,
+	zvtBusy_o
 );
 	reg _sv2v_0;
-	input wire clk;
-	input wire rst_n;
-	input wire [3:0] uopVld;
-	input wire [1487:0] uop;
-	output wire [3:0] uopRdy;
-	output wire res_vme2rvv_vld;
-	output wire [260:0] res_vme2rvv;
-	input wire res_vme2rvv_rdy;
-	output wire uop_vme2lsu_vld;
-	output wire [162:0] uop_vme2lsu;
-	input wire uop_vme2lsu_rdy;
-	input wire uop_lsu2vme_vld;
-	input wire [162:0] uop_lsu2vme;
-	output wire uop_lsu2vme_rdy;
-	output wire vmeRtVld;
-	output wire [8241:0] vmeRt;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire [3:0] uopVld_i;  // 输入 uopVld
+	input wire [1487:0] uop_i;  // 输入 uop
+	output wire [3:0] uopRdy_o;  // 输出 uopRdy
+	output wire res_vme2rvv_vld_o;  // 输出 res 矩阵单元 rvv vld
+	output wire [260:0] res_vme2rvv_o;  // 输出 res 矩阵单元 rvv
+	input wire res_vme2rvv_rdy_i;  // 输入 res 矩阵单元 rvv rdy
+	output wire uop_vme2lsu_vld_o;  // 输出 uop 矩阵单元 访存单元 vld
+	output wire [162:0] uop_vme2lsu_o;  // 输出 uop 矩阵单元 访存单元
+	input wire uop_vme2lsu_rdy_i;  // 输入 uop 矩阵单元 访存单元 rdy
+	input wire uop_lsu2vme_vld_i;  // 输入 uop 访存单元 矩阵单元 vld
+	input wire [162:0] uop_lsu2vme_i;  // 输入 uop 访存单元 矩阵单元
+	output wire uop_lsu2vme_rdy_o;  // 输出 uop 访存单元 矩阵单元 rdy
+	output wire vmeRtVld_o;  // 输出 vmeRtVld
+	output wire [8241:0] vmeRt_o;  // 输出 vmeRt
     reg [8241:8192] retire_control;
-	input wire vmeRtRdy;
-	output wire fpexpVld;
-	output wire [4:0] fpexp;
-	input wire fpexpRdy;
-	input wire flush;
-	output wire zvtBusy;
+	input wire vmeRtRdy_i;  // 输入 vmeRtRdy
+	output wire fpexpVld_o;  // 输出 fpexpVld
+	output wire [4:0] fpexp_o;  // 输出 fpexp
+	input wire fpexpRdy_i;  // 输入 fpexpRdy
+	input wire flush_i;  // 输入 冲刷
+	output wire zvtBusy_o;  // 输出 zvtBusy
 	wire vmelsuVld;
 	wire [162:0] vmelsu;
 	wire vmelsuRdy;
@@ -66,7 +66,7 @@ module zvt (
 	wire [127:0] peReadPc;
 	wire [127:0] peWritePc;
 	function automatic signed [31:0] sv2v_cast_32_signed;
-		input reg signed [31:0] inp;
+		input reg signed [31:0] inp;  // 输入 inp
 		sv2v_cast_32_signed = inp;
 	endfunction
 	wire [((4 * sv2v_cast_32_signed((1 * 16) / 4)) * 4) - 1:0] peReadMtIdx;
@@ -94,47 +94,47 @@ module zvt (
 
   // zvtCtrl  |  接收矩阵微操作
 	zvt_ctrl zvtCtrl(
-		.clk(clk),
-		.rst_n(rst_n),
-		.uopVld(uopVld),
-		.uop(uop),
-		.uopRdy(uopRdy),
-		.resVme2rvvVld(res_vme2rvv_vld),
-		.resVme2rvv(res_vme2rvv),
-		.resVme2rvvRdy(res_vme2rvv_rdy),
-		.vmelsuVld(vmelsuVld),
-		.vmelsu(vmelsu),
-		.vmelsuRdy(vmelsuRdy),
-		.vmelsuresVld(vmelsuresVld),
-		.vmelsures(vmelsures),
-		.vmelsuresRdy(vmelsuresRdy),
-		.peCmdVld(peCmdVld),
-		.peCmdRdy(peCmdRdy),
-		.peBusy(peBusy || |blkRtVld),
-		.peReadMtIdx(peReadMtIdx),
-		.peReadSubIdx(peReadSubIdx),
-		.peReadPc(peReadPc),
-		.peWritePc(peWritePc),
-		.peWriteEn(peWriteEn),
-		.peWriteMtIdx(peWriteMtIdx),
-		.peWriteSubIdx(peWriteSubIdx),
-		.peWriteData(peWriteData),
-		.readMtIdx(readMtIdx),
-		.readSubIdx(readSubIdx),
-		.readData(readData),
-		.writeEn(writeEn),
-		.writeMtIdx(writeMtIdx),
-		.writeSubIdx(writeSubIdx),
-		.writeData(writeData),
-		.rtCmdVld(rtCmdVld),
-		.rtCmd(rtCmd),
-		.rtCmdRdy(rtCmdRdy),
-		.miscRtVld(miscRtVld),
-		.miscRtInfo(miscRtInfo)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.uopVld_i(uopVld_i),
+		.uop_i(uop_i),
+		.uopRdy_o(uopRdy_o),
+		.resVme2rvvVld_o(res_vme2rvv_vld_o),
+		.resVme2rvv_o(res_vme2rvv_o),
+		.resVme2rvvRdy_i(res_vme2rvv_rdy_i),
+		.vmelsuVld_o(vmelsuVld),
+		.vmelsu_o(vmelsu),
+		.vmelsuRdy_i(vmelsuRdy),
+		.vmelsuresVld_i(vmelsuresVld),
+		.vmelsures_i(vmelsures),
+		.vmelsuresRdy_o(vmelsuresRdy),
+		.peCmdVld_o(peCmdVld),
+		.peCmdRdy_i(peCmdRdy),
+		.peBusy_i(peBusy || |blkRtVld),
+		.peReadMtIdx_i(peReadMtIdx),
+		.peReadSubIdx_i(peReadSubIdx),
+		.peReadPc_i(peReadPc),
+		.peWritePc_i(peWritePc),
+		.peWriteEn_i(peWriteEn),
+		.peWriteMtIdx_i(peWriteMtIdx),
+		.peWriteSubIdx_i(peWriteSubIdx),
+		.peWriteData_i(peWriteData),
+		.readMtIdx_o(readMtIdx),
+		.readSubIdx_o(readSubIdx),
+		.readData_i(readData),
+		.writeEn_o(writeEn),
+		.writeMtIdx_o(writeMtIdx),
+		.writeSubIdx_o(writeSubIdx),
+		.writeData_o(writeData),
+		.rtCmdVld_o(rtCmdVld),
+		.rtCmd_o(rtCmd),
+		.rtCmdRdy_i(rtCmdRdy),
+		.miscRtVld_o(miscRtVld),
+		.miscRtInfo_o(miscRtInfo)
 	);
 	assign vmelsuRdy = ~vmelsuAfull;
-	assign uop_vme2lsu_vld = ~vmelsuAempty;
-	assign uop_lsu2vme_rdy = ~vmelsuresAfull;
+	assign uop_vme2lsu_vld_o = ~vmelsuAempty;
+	assign uop_lsu2vme_rdy_o = ~vmelsuresAfull;
 	assign vmelsuresVld = ~vmelsuresAempty;
 	multi_fifo_2C795 #(
 		.M(1),
@@ -142,22 +142,22 @@ module zvt (
 		.DEPTH(2),
 		.ASYNC_RSTN(1'b1)
 	) u_vmelsu_rs(
-		.clk(clk),
-		.rst_n(rst_n),
-		.push(vmelsuVld & vmelsuRdy),
-		.pushRdy(),
-		.datain(vmelsu),
-		.pop(uop_vme2lsu_vld & uop_vme2lsu_rdy),
-		.dataout(uop_vme2lsu),
-		.full(),
-		.almost_full(vmelsuAfull),
-		.empty(),
-		.almost_empty(vmelsuAempty),
-		.fifo_data(),
-		.wptr(),
-		.rptr(),
-		.entry_count(),
-		.clear(flush)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.push_i(vmelsuVld & vmelsuRdy),
+		.pushRdy_o(),
+		.datain_i(vmelsu),
+		.pop_i(uop_vme2lsu_vld_o & uop_vme2lsu_rdy_i),
+		.dataout_o(uop_vme2lsu_o),
+		.full_o(),
+		.almost_full_o(vmelsuAfull),
+		.empty_o(),
+		.almost_empty_o(vmelsuAempty),
+		.fifo_data_o(),
+		.wptr_o(),
+		.rptr_o(),
+		.entry_count_o(),
+		.clear_i(flush_i)
 	);
 	multi_fifo_CA2A0 #(
 		.M(1),
@@ -165,47 +165,47 @@ module zvt (
 		.DEPTH(2),
 		.ASYNC_RSTN(1'b1)
 	) u_vmelsures_rs(
-		.clk(clk),
-		.rst_n(rst_n),
-		.push(uop_lsu2vme_vld & uop_lsu2vme_rdy),
-		.pushRdy(),
-		.datain(uop_lsu2vme),
-		.pop(vmelsuresVld & vmelsuresRdy),
-		.dataout(vmelsures),
-		.full(),
-		.almost_full(vmelsuresAfull),
-		.empty(),
-		.almost_empty(vmelsuresAempty),
-		.fifo_data(),
-		.wptr(),
-		.rptr(),
-		.entry_count(),
-		.clear(flush)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.push_i(uop_lsu2vme_vld_i & uop_lsu2vme_rdy_o),
+		.pushRdy_o(),
+		.datain_i(uop_lsu2vme_i),
+		.pop_i(vmelsuresVld & vmelsuresRdy),
+		.dataout_o(vmelsures),
+		.full_o(),
+		.almost_full_o(vmelsuresAfull),
+		.empty_o(),
+		.almost_empty_o(vmelsuresAempty),
+		.fifo_data_o(),
+		.wptr_o(),
+		.rptr_o(),
+		.entry_count_o(),
+		.clear_i(flush_i)
 	);
 
   // zvtPeArray  |  把输入分配到并行计算块
 	zvt_pe_array zvtPeArray(
-		.clk(clk),
-		.rst_n(rst_n),
-		.peCmdVld(peCmdVld),
-		.peCmd(uop),
-		.peCmdRdy(peCmdRdy),
-		.readMtIdx(peReadMtIdx),
-		.readSubIdx(peReadSubIdx),
-		.readData(readData),
-		.readPc(peReadPc),
-		.writePc(peWritePc),
-		.writeEn(peWriteEn),
-		.writeMtIdx(peWriteMtIdx),
-		.writeSubIdx(peWriteSubIdx),
-		.writeData(peWriteData),
-		.fpexpVld(fpexpVld),
-		.fpexp(fpexp),
-		.fpexpRdy(fpexpRdy),
-		.peRtVld(peRtVld),
-		.peRtInfo(peRtInfo),
-		.flush(flush),
-		.busy(peBusy)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.peCmdVld_i(peCmdVld),
+		.peCmd_i(uop_i),
+		.peCmdRdy_o(peCmdRdy),
+		.readMtIdx_o(peReadMtIdx),
+		.readSubIdx_o(peReadSubIdx),
+		.readData_i(readData),
+		.readPc_o(peReadPc),
+		.writePc_o(peWritePc),
+		.writeEn_o(peWriteEn),
+		.writeMtIdx_o(peWriteMtIdx),
+		.writeSubIdx_o(peWriteSubIdx),
+		.writeData_o(peWriteData),
+		.fpexpVld_o(fpexpVld_o),
+		.fpexp_o(fpexp_o),
+		.fpexpRdy_i(fpexpRdy_i),
+		.peRtVld_o(peRtVld),
+		.peRtInfo_o(peRtInfo),
+		.flush_i(flush_i),
+		.busy_o(peBusy)
 	);
 	wire vmeRtCmdVld;
 	wire vmeRtCmdVldD1;
@@ -219,22 +219,22 @@ module zvt (
 		.DEPTH(8),
 		.ASYNC_RSTN(1'b1)
 	) rtCmdRs(
-		.clk(clk),
-		.rst_n(rst_n),
-		.push(rtCmdVld),
-		.datain(rtCmd),
-		.pushRdy(rtCmdRdy),
-		.pop(vmeRtCmdPop),
-		.dataout(vmeRtCmd),
-		.full(),
-		.almost_full(),
-		.empty(),
-		.almost_empty(rtCmdAempty),
-		.fifo_data(),
-		.wptr(),
-		.rptr(),
-		.entry_count(),
-		.clear(flush)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.push_i(rtCmdVld),
+		.datain_i(rtCmd),
+		.pushRdy_o(rtCmdRdy),
+		.pop_i(vmeRtCmdPop),
+		.dataout_o(vmeRtCmd),
+		.full_o(),
+		.almost_full_o(),
+		.empty_o(),
+		.almost_empty_o(rtCmdAempty),
+		.fifo_data_o(),
+		.wptr_o(),
+		.rptr_o(),
+		.entry_count_o(),
+		.clear_i(flush_i)
 	);
 	assign vmeRtCmdVld = ~rtCmdAempty;
 	always @(*) begin
@@ -246,60 +246,60 @@ module zvt (
 			vmeRtCmdPop = 'b0;
 	end
 	dff regVmeRtCmdVldD1(
-		.q(vmeRtCmdVldD1),
-		.d(vmeRtCmdPop),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vmeRtCmdVldD1),
+		.d_i(vmeRtCmdPop),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	edff_7F4C4 regVmeRtCmdD1(
-		.q(vmeRtCmdD1),
-		.d(vmeRtCmd),
-		.e(vmeRtCmdPop),
-		.clk(clk),
-		.rst_n(rst_n)
+		.q_o(vmeRtCmdD1),
+		.d_i(vmeRtCmd),
+		.e_i(vmeRtCmdPop),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i)
 	);
 	dff regMiscRtVld(
-		.q(miscRtVldD1),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(miscRtVld)
+		.q_o(miscRtVldD1),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(miscRtVld)
 	);
 	dff regBlk0RtVld(
-		.q(blkRtVld[0]),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(peRtVld[0])
+		.q_o(blkRtVld[0]),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(peRtVld[0])
 	);
 	dff regBlk1RtVld(
-		.q(blkRtVld[1]),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(blkRtVld[0])
+		.q_o(blkRtVld[1]),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(blkRtVld[0])
 	);
 	dff regBlk3RtVld(
-		.q(blkRtVld[3]),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(blkRtVld[1])
+		.q_o(blkRtVld[3]),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(blkRtVld[1])
 	);
 	assign blkRtVld[2] = blkRtVld[1];
 	wire [31:0] miscRtInfoPcD1;
 	wire [127:0] pcBlkD1;
 	dff #(.WIDTH(32)) regMiscRtInfoPc(
-		.q(miscRtInfoPcD1),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(miscRtInfo[35-:32])
+		.q_o(miscRtInfoPcD1),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(miscRtInfo[35-:32])
 	);
 	genvar _gv_i_68;
 	generate
 		for (_gv_i_68 = 0; _gv_i_68 < 4; _gv_i_68 = _gv_i_68 + 1) begin : genblk1
 			localparam i = _gv_i_68;
 			dff #(.WIDTH(32)) regBlk0Pc(
-				.q(pcBlkD1[i * 32+:32]),
-				.clk(clk),
-				.rst_n(rst_n),
-				.d(peRtInfo[(i * 41) + 40-:32])
+				.q_o(pcBlkD1[i * 32+:32]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.d_i(peRtInfo[(i * 41) + 40-:32])
 			);
 		end
 	endgenerate
@@ -329,10 +329,10 @@ module zvt (
 		for (_gv_i_69 = 0; _gv_i_69 < 4; _gv_i_69 = _gv_i_69 + 1) begin : genblk2
 			localparam i = _gv_i_69;
 			dff #(.WIDTH(5)) regBlk0Status(
-				.q(statusBlkD1[i * 5+:5]),
-				.clk(clk),
-				.rst_n(rst_n),
-				.d(statusBlk[i * 5+:5])
+				.q_o(statusBlkD1[i * 5+:5]),
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.d_i(statusBlk[i * 5+:5])
 			);
 		end
 	endgenerate
@@ -342,28 +342,28 @@ module zvt (
 	wire [3:0] blk2RtMtIdx;
 	wire [3:0] blk3RtMtIdx;
 	dff #(.WIDTH(4)) regMiscRtMtIdx(
-		.q(miscRtMtIdxD1),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(miscRtInfo[3-:4])
+		.q_o(miscRtMtIdxD1),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(miscRtInfo[3-:4])
 	);
 	dff #(.WIDTH(4)) regBlk0RtMtIdx(
-		.q(blk0RtMtIdx),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(peRtInfo[8-:4])
+		.q_o(blk0RtMtIdx),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(peRtInfo[8-:4])
 	);
 	dff #(.WIDTH(4)) regBlk1RtMtIdx(
-		.q(blk1RtMtIdx),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(blk0RtMtIdx)
+		.q_o(blk1RtMtIdx),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(blk0RtMtIdx)
 	);
 	dff #(.WIDTH(4)) regBlk3RtMtIdx(
-		.q(blk3RtMtIdx),
-		.clk(clk),
-		.rst_n(rst_n),
-		.d(blk1RtMtIdx)
+		.q_o(blk3RtMtIdx),
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.d_i(blk1RtMtIdx)
 	);
 	assign blk2RtMtIdx = blk1RtMtIdx;
 	reg [63:0] rvviMtIdx;
@@ -561,18 +561,18 @@ module zvt (
 
   // zvtMt  |  矩阵寄存器存储体
 	zvt_mt zvtMt(
-		.clk(clk),
-		.rst_n(rst_n),
-		.readMtIdx(readMtIdx),
-		.readSubIdx(readSubIdx),
-		.readData(readData),
-		.rvviMtIdx(rvviMtIdx),
-		.rvviSubIdx(rvviSubIdx),
-		.rvviReadData(rvviMtData),
-		.writeEn(writeEn),
-		.writeMtIdx(writeMtIdx),
-		.writeSubIdx(writeSubIdx),
-		.writeData(writeData)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.readMtIdx_i(readMtIdx),
+		.readSubIdx_i(readSubIdx),
+		.readData_o(readData),
+		.rvviMtIdx_i(rvviMtIdx),
+		.rvviSubIdx_i(rvviSubIdx),
+		.rvviReadData_o(rvviMtData),
+		.writeEn_i(writeEn),
+		.writeMtIdx_i(writeMtIdx),
+		.writeSubIdx_i(writeSubIdx),
+		.writeData_i(writeData)
 	);
 	wire [17239:0] mtInfo;
 	wire [3:0] mtInfoRdy;
@@ -602,27 +602,27 @@ module zvt (
 				.DEPTH(8),
 				.ASYNC_RSTN(1'b1)
 			) mtInfoRs(
-				.clk(clk),
-				.rst_n(rst_n),
-				.push(mtInfo[(i * 4310) + 4309]),
-				.datain(mtInfo[i * 4310+:4310]),
-				.pushRdy(mtInfoRdy[i]),
-				.pop(vmeRtVld & vmeRtRdy),
-				.dataout(mtRtInfo[i * 4310+:4310]),
-				.full(),
-				.almost_full(),
-				.empty(),
-				.almost_empty(mtInfoAempty[i]),
-				.fifo_data(),
-				.wptr(),
-				.rptr(),
-				.entry_count(),
-				.clear(flush)
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.push_i(mtInfo[(i * 4310) + 4309]),
+				.datain_i(mtInfo[i * 4310+:4310]),
+				.pushRdy_o(mtInfoRdy[i]),
+				.pop_i(vmeRtVld_o & vmeRtRdy_i),
+				.dataout_o(mtRtInfo[i * 4310+:4310]),
+				.full_o(),
+				.almost_full_o(),
+				.empty_o(),
+				.almost_empty_o(mtInfoAempty[i]),
+				.fifo_data_o(),
+				.wptr_o(),
+				.rptr_o(),
+				.entry_count_o(),
+				.clear_i(flush_i)
 			);
 			assign mtRtInfoVld[i] = ~mtInfoAempty[i];
 		end
 	endgenerate
-	assign vmeRtVld = vmeRtCmdVldD1 && &mtRtInfoVld;
+	assign vmeRtVld_o = vmeRtCmdVldD1 && &mtRtInfoVld;
 	wire [32:1] sv2v_tmp_52C4B;
 	assign sv2v_tmp_52C4B = vmeRtCmdD1[52-:32];
 	always @(*) retire_control[8241-:32] = sv2v_tmp_52C4B;
@@ -670,11 +670,11 @@ module zvt (
 	end
 	// 退休包高 50 位为控制字段，低 8192 位为四个矩阵块的行数据。
     M4TileRetire retire_rows (
-        .valid      (vmeRtVld),
-        .block_info (mtRtInfo),
-        .rows       (vmeRt[8191:0])
+        .valid_i      (vmeRtVld_o),
+        .block_info_i (mtRtInfo),
+        .rows_o       (vmeRt_o[8191:0])
     );
-    assign vmeRt[8241:8192] = retire_control;
-assign zvtBusy = ((peBusy || !vmelsuAempty) || !vmelsuresAempty) || !rtCmdAempty;
+    assign vmeRt_o[8241:8192] = retire_control;
+assign zvtBusy_o = ((peBusy || !vmelsuAempty) || !vmelsuresAempty) || !rtCmdAempty;
 	initial _sv2v_0 = 0;
 endmodule

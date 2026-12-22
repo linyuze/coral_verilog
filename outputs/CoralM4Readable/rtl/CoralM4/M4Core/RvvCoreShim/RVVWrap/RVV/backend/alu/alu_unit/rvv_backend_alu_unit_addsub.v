@@ -1,17 +1,17 @@
 // 原始实现  hdl/verilog/rvv/design/rvv_backend_alu_unit_addsub.sv
 // CoralNPU M4 | rvv_backend_alu_unit_addsub | SV → Verilog
 module rvv_backend_alu_unit_addsub (
-	alu_uop_valid,
-	alu_uop,
-	result_valid,
-	result
+	alu_uop_valid_i,
+	alu_uop_i,
+	result_valid_o,
+	result_o
 );
 	reg _sv2v_0;
 	parameter CMP_SUPPORT = 1'b0;
-	input wire alu_uop_valid;
-	input wire [596:0] alu_uop;
-	output reg result_valid;
-	output reg [505:0] result;
+	input wire alu_uop_valid_i;  // 输入 算术逻辑单元 uop 有效
+	input wire [596:0] alu_uop_i;  // 输入 算术逻辑单元 uop
+	output reg result_valid_o;  // 输出 有效
+	output reg [505:0] result_o;  // 输出 result
 	wire [5:0] uop_funct6;
 	wire [2:0] uop_funct3;
 	wire vm;
@@ -31,15 +31,15 @@ module rvv_backend_alu_unit_addsub (
 	reg [15:0] cout8;
 	reg [0:0] opcode;
 	genvar _gv_j_7;
-	assign uop_funct6 = alu_uop[560-:6];
-	assign uop_funct3 = alu_uop[554-:3];
-	assign vm = alu_uop[535];
-	assign v0_data = alu_uop[532-:128];
-	assign vs1_data = alu_uop[266-:128];
-	assign rs1_data = alu_uop[170:139];
-	assign vs2_data = alu_uop[136-:128];
-	assign vs2_eew = alu_uop[7-:3];
-	assign uop_index = alu_uop[2-:3];
+	assign uop_funct6 = alu_uop_i[560-:6];
+	assign uop_funct3 = alu_uop_i[554-:3];
+	assign vm = alu_uop_i[535];
+	assign v0_data = alu_uop_i[532-:128];
+	assign vs1_data = alu_uop_i[266-:128];
+	assign rs1_data = alu_uop_i[170:139];
+	assign vs2_data = alu_uop_i[136-:128];
+	assign vs2_eew = alu_uop_i[7-:3];
+	assign uop_index = alu_uop_i[2-:3];
 	localparam OPIVI = 3'b011;
 	localparam OPIVV = 3'b000;
 	localparam OPIVX = 3'b100;
@@ -83,51 +83,51 @@ module rvv_backend_alu_unit_addsub (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result_valid = 'b0;
+		result_valid_o = 'b0;
 		if (CMP_SUPPORT)
 			case (uop_funct3)
 				OPIVV:
 					case (uop_funct6[5-:6])
-						VADD, VSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE, VMINU, VMIN, VMAXU, VMAX: result_valid = alu_uop_valid;
+						VADD, VSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE, VMINU, VMIN, VMAXU, VMAX: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPIVX:
 					case (uop_funct6[5-:6])
-						VADD, VSUB, VRSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE, VMSGTU, VMSGT, VMINU, VMIN, VMAXU, VMAX: result_valid = alu_uop_valid;
+						VADD, VSUB, VRSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMADC, VMSBC, VMSEQ, VMSNE, VMSLTU, VMSLT, VMSLEU, VMSLE, VMSGTU, VMSGT, VMINU, VMIN, VMAXU, VMAX: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPIVI:
 					case (uop_funct6[5-:6])
-						VADD, VRSUB, VSADD, VSADDU, VADC, VMADC, VMSEQ, VMSNE, VMSLEU, VMSLE, VMSGTU, VMSGT: result_valid = alu_uop_valid;
+						VADD, VRSUB, VSADD, VSADDU, VADC, VMADC, VMSEQ, VMSNE, VMSLEU, VMSLE, VMSGTU, VMSGT: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPMVV:
 					case (uop_funct6[5-:6])
-						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid = alu_uop_valid;
+						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPMVX:
 					case (uop_funct6[5-:6])
-						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid = alu_uop_valid;
+						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid_o = alu_uop_valid_i;
 					endcase
 			endcase
 		else
 			case (uop_funct3)
 				OPIVV:
 					case (uop_funct6[5-:6])
-						VADD, VSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMINU, VMIN, VMAXU, VMAX: result_valid = alu_uop_valid;
+						VADD, VSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMINU, VMIN, VMAXU, VMAX: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPIVX:
 					case (uop_funct6[5-:6])
-						VADD, VSUB, VRSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMINU, VMIN, VMAXU, VMAX: result_valid = alu_uop_valid;
+						VADD, VSUB, VRSUB, VSADD, VSSUB, VSADDU, VSSUBU, VADC, VSBC, VMINU, VMIN, VMAXU, VMAX: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPIVI:
 					case (uop_funct6[5-:6])
-						VADD, VRSUB, VSADD, VSADDU, VADC: result_valid = alu_uop_valid;
+						VADD, VRSUB, VSADD, VSADDU, VADC: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPMVV:
 					case (uop_funct6[5-:6])
-						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid = alu_uop_valid;
+						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid_o = alu_uop_valid_i;
 					endcase
 				OPMVX:
 					case (uop_funct6[5-:6])
-						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid = alu_uop_valid;
+						VWADDU, VWADD, VWSUBU, VWSUB, VWADDU_W, VWADD_W, VWSUBU_W, VWSUB_W, VAADDU, VAADD, VASUBU, VASUB: result_valid_o = alu_uop_valid_i;
 					endcase
 			endcase
 	end
@@ -994,7 +994,7 @@ module rvv_backend_alu_unit_addsub (
 		end
 	end
 	function automatic [15:0] sv2v_cast_16;
-		input reg [15:0] inp;
+		input reg [15:0] inp;  // 输入 inp
 		sv2v_cast_16 = inp;
 	endfunction
 	always @(*) begin
@@ -1127,7 +1127,7 @@ module rvv_backend_alu_unit_addsub (
 			endcase
 	end
 	function automatic [8:0] sv2v_cast_9;
-		input reg [8:0] inp;
+		input reg [8:0] inp;  // 输入 inp
 		sv2v_cast_9 = inp;
 	endfunction
 	always @(*) begin
@@ -1145,73 +1145,73 @@ module rvv_backend_alu_unit_addsub (
 		end
 	end
 	wire [32:1] sv2v_tmp_DEA74;
-	assign sv2v_tmp_DEA74 = alu_uop[596-:32];
-	always @(*) result[505-:32] = sv2v_tmp_DEA74;
+	assign sv2v_tmp_DEA74 = alu_uop_i[596-:32];
+	always @(*) result_o[505-:32] = sv2v_tmp_DEA74;
 	wire [4:1] sv2v_tmp_8A32B;
-	assign sv2v_tmp_8A32B = alu_uop[564-:4];
-	always @(*) result[473-:4] = sv2v_tmp_8A32B;
+	assign sv2v_tmp_8A32B = alu_uop_i[564-:4];
+	always @(*) result_o[473-:4] = sv2v_tmp_8A32B;
 	wire [1:1] sv2v_tmp_1102A;
 	assign sv2v_tmp_1102A = opcode;
-	always @(*) result[469] = sv2v_tmp_1102A;
+	always @(*) result_o[469] = sv2v_tmp_1102A;
 	wire [6:1] sv2v_tmp_0A615;
-	assign sv2v_tmp_0A615 = alu_uop[560-:6];
-	always @(*) result[468-:6] = sv2v_tmp_0A615;
+	assign sv2v_tmp_0A615 = alu_uop_i[560-:6];
+	always @(*) result_o[468-:6] = sv2v_tmp_0A615;
 	wire [3:1] sv2v_tmp_16DC8;
-	assign sv2v_tmp_16DC8 = alu_uop[554-:3];
-	always @(*) result[462-:3] = sv2v_tmp_16DC8;
+	assign sv2v_tmp_16DC8 = alu_uop_i[554-:3];
+	always @(*) result_o[462-:3] = sv2v_tmp_16DC8;
 	wire [1:1] sv2v_tmp_143DA;
 	assign sv2v_tmp_143DA = 'b1;
-	always @(*) result[459] = sv2v_tmp_143DA;
+	always @(*) result_o[459] = sv2v_tmp_143DA;
 	wire [1:1] sv2v_tmp_B75EE;
-	assign sv2v_tmp_B75EE = alu_uop[551];
-	always @(*) result[458] = sv2v_tmp_B75EE;
+	assign sv2v_tmp_B75EE = alu_uop_i[551];
+	always @(*) result_o[458] = sv2v_tmp_B75EE;
 	wire [7:1] sv2v_tmp_312FA;
-	assign sv2v_tmp_312FA = alu_uop[550-:7];
-	always @(*) result[457-:7] = sv2v_tmp_312FA;
+	assign sv2v_tmp_312FA = alu_uop_i[550-:7];
+	always @(*) result_o[457-:7] = sv2v_tmp_312FA;
 	wire [8:1] sv2v_tmp_1D9AF;
-	assign sv2v_tmp_1D9AF = alu_uop[543-:8];
-	always @(*) result[450-:8] = sv2v_tmp_1D9AF;
+	assign sv2v_tmp_1D9AF = alu_uop_i[543-:8];
+	always @(*) result_o[450-:8] = sv2v_tmp_1D9AF;
 	wire [1:1] sv2v_tmp_FA617;
-	assign sv2v_tmp_FA617 = alu_uop[535];
-	always @(*) result[442] = sv2v_tmp_FA617;
+	assign sv2v_tmp_FA617 = alu_uop_i[535];
+	always @(*) result_o[442] = sv2v_tmp_FA617;
 	wire [2:1] sv2v_tmp_2B52F;
-	assign sv2v_tmp_2B52F = alu_uop[534-:2];
-	always @(*) result[441-:2] = sv2v_tmp_2B52F;
+	assign sv2v_tmp_2B52F = alu_uop_i[534-:2];
+	always @(*) result_o[441-:2] = sv2v_tmp_2B52F;
 	wire [3:1] sv2v_tmp_4552F;
-	assign sv2v_tmp_4552F = alu_uop[7-:3];
-	always @(*) result[183-:3] = sv2v_tmp_4552F;
+	assign sv2v_tmp_4552F = alu_uop_i[7-:3];
+	always @(*) result_o[183-:3] = sv2v_tmp_4552F;
 	wire [1:1] sv2v_tmp_99365;
 	assign sv2v_tmp_99365 = 'b0;
-	always @(*) result[52] = sv2v_tmp_99365;
+	always @(*) result_o[52] = sv2v_tmp_99365;
 	wire [16:1] sv2v_tmp_7CBCD;
 	assign sv2v_tmp_7CBCD = src2_sgn;
-	always @(*) result[35-:16] = sv2v_tmp_7CBCD;
+	always @(*) result_o[35-:16] = sv2v_tmp_7CBCD;
 	wire [16:1] sv2v_tmp_586C0;
 	assign sv2v_tmp_586C0 = src1_sgn;
-	always @(*) result[19-:16] = sv2v_tmp_586C0;
+	always @(*) result_o[19-:16] = sv2v_tmp_586C0;
 	wire [1:1] sv2v_tmp_01EEA;
-	assign sv2v_tmp_01EEA = alu_uop[3];
-	always @(*) result[3] = sv2v_tmp_01EEA;
+	assign sv2v_tmp_01EEA = alu_uop_i[3];
+	always @(*) result_o[3] = sv2v_tmp_01EEA;
 	wire [3:1] sv2v_tmp_5FE00;
-	assign sv2v_tmp_5FE00 = alu_uop[2-:3];
-	always @(*) result[2-:3] = sv2v_tmp_5FE00;
+	assign sv2v_tmp_5FE00 = alu_uop_i[2-:3];
+	always @(*) result_o[2-:3] = sv2v_tmp_5FE00;
 	wire [128:1] sv2v_tmp_B916A;
 	assign sv2v_tmp_B916A = product8;
-	always @(*) result[180-:128] = sv2v_tmp_B916A;
+	always @(*) result_o[180-:128] = sv2v_tmp_B916A;
 	wire [16:1] sv2v_tmp_A50F0;
 	assign sv2v_tmp_A50F0 = cout8;
-	always @(*) result[51-:16] = sv2v_tmp_A50F0;
+	always @(*) result_o[51-:16] = sv2v_tmp_A50F0;
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		result[439-:128] = v0_data;
-		result[311-:128] = alu_uop[403-:128];
+		result_o[439-:128] = v0_data;
+		result_o[311-:128] = alu_uop_i[403-:128];
 		case (uop_funct3)
 			OPIVV, OPIVX:
 				case (uop_funct6[5-:6])
 					VMINU, VMIN, VMAXU, VMAX: begin
-						result[439-:128] = src2_data;
-						result[311-:128] = src1_data;
+						result_o[439-:128] = src2_data;
+						result_o[311-:128] = src1_data;
 					end
 				endcase
 		endcase

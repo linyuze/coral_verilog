@@ -3,22 +3,22 @@
 // 指令口 → 锁存操作码和目的编号 → 下一拍用寄存器堆返回的 A、B 计算 → 写回。
 // 每拍可接收一条指令。气泡只撤销 valid，地址和操作码保持。
 module Alu (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // req
-  input  wire            io_req_valid,
-  input  wire [4:0]      io_req_bits_addr,
-  input  wire [5:0]      io_req_bits_op,
-  input  wire            io_rs1_valid,
-  input  wire [31:0]     io_rs1_data,
-  input  wire            io_rs2_valid,
-  input  wire [31:0]     io_rs2_data,
+  input  wire            io_req_valid_i,  // 输入 请求 有效
+  input  wire [4:0]      io_req_bits_addr_i,  // 输入 请求 位域 地址
+  input  wire [5:0]      io_req_bits_op_i,  // 输入 请求 位域 操作码
+  input  wire            io_rs1_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs1_data_i,  // 输入 rs 数据
+  input  wire            io_rs2_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs2_data_i,  // 输入 rs 数据
 
   // rd
-  output wire            io_rd_valid,
-  output wire [4:0]      io_rd_bits_addr,
-  output wire [31:0]     io_rd_bits_data
+  output wire            io_rd_valid_o,  // 输出 读 有效
+  output wire [4:0]      io_rd_bits_addr_o,  // 输出 读 位域 地址
+  output wire [31:0]     io_rd_bits_data_o  // 输出 读 位域 数据
 );
 
   // ① 编码与发射端一致。M4 数据通路宽 32 位，W 变体复用同一运算。
@@ -65,25 +65,25 @@ module Alu (
   reg [4:0] destination;
   reg [5:0] operation;
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) valid <= 0;
-    else valid <= io_req_valid;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) valid <= 0;
+    else valid <= io_req_valid_i;
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) destination <= 0;
-    else if (io_req_valid) destination <= io_req_bits_addr;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) destination <= 0;
+    else if (io_req_valid_i) destination <= io_req_bits_addr_i;
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) operation <= 0;
-    else if (io_req_valid) operation <= io_req_bits_op;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) operation <= 0;
+    else if (io_req_valid_i) operation <= io_req_bits_op_i;
   end
 
 
   // ② 操作数来自本拍读口。若在这里再打一拍，结果就会落到后一条指令。
-  wire [31:0] a = io_rs1_data;
-  wire [31:0] b = io_rs2_data;
+  wire [31:0] a = io_rs1_data_i;
+  wire [31:0] b = io_rs2_data_i;
   wire [4:0] shamt = b[4:0];
   wire less_signed = $signed(a) < $signed(b);
   wire less_unsigned = a < b;
@@ -94,7 +94,7 @@ module Alu (
 
   // 统计位数。循环中后一次命中覆盖前一次，因此从低到高扫描得到最高位的 1。
   function [5:0] leading_zeros;
-    input [31:0] value;
+    input [31:0] value;  // 输入 value
     integer i;
     begin
       leading_zeros = 32;
@@ -104,7 +104,7 @@ module Alu (
   endfunction
 
   function [5:0] trailing_zeros;
-    input [31:0] value;
+    input [31:0] value;  // 输入 value
     integer i;
     begin
       trailing_zeros = 32;
@@ -114,7 +114,7 @@ module Alu (
   endfunction
 
   function [5:0] population;
-    input [31:0] value;
+    input [31:0] value;  // 输入 value
     integer i;
     begin
       population = 0;
@@ -161,7 +161,7 @@ module Alu (
     endcase
   end
 
-  assign io_rd_valid     = valid;
-  assign io_rd_bits_addr = destination;
-  assign io_rd_bits_data = result;
+  assign io_rd_valid_o     = valid;
+  assign io_rd_bits_addr_o = destination;
+  assign io_rd_bits_data_o = result;
 endmodule

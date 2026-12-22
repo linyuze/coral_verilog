@@ -3,322 +3,322 @@
 // 标量核 ⇄ 向量指令、源操作数、访存和写回 ⇄ RvvCoreWrapper。
 // 本层维护向量 CSR 并拆分矩阵退休数据，计算单元位于子模块内。
 module RvvCoreShim (
-  input  wire            clock,
-  input  wire            reset,
+  input  wire            clock_i,  // 输入 时钟
+  input  wire            reset_i,  // 输入 复位
 
   // inst_0
-  output wire            io_inst_0_ready,
-  input  wire            io_inst_0_valid,
-  input  wire [31:0]     io_inst_0_bits_pc,
-  input  wire [1:0]      io_inst_0_bits_opcode,
-  input  wire [24:0]     io_inst_0_bits_bits,
-  input  wire [3:0]      io_inst_0_bits_rob_tag,
+  output wire            io_inst_0_ready_o,  // 输出 指令 就绪
+  input  wire            io_inst_0_valid_i,  // 输入 指令 有效
+  input  wire [31:0]     io_inst_0_bits_pc_i,  // 输入 指令 位域 程序计数
+  input  wire [1:0]      io_inst_0_bits_opcode_i,  // 输入 指令 位域 操作码
+  input  wire [24:0]     io_inst_0_bits_bits_i,  // 输入 指令 位域 位域
+  input  wire [3:0]      io_inst_0_bits_rob_tag_i,  // 输入 指令 位域 rob 标签
 
   // inst_1
-  output wire            io_inst_1_ready,
-  input  wire            io_inst_1_valid,
-  input  wire [31:0]     io_inst_1_bits_pc,
-  input  wire [1:0]      io_inst_1_bits_opcode,
-  input  wire [24:0]     io_inst_1_bits_bits,
-  input  wire [3:0]      io_inst_1_bits_rob_tag,
+  output wire            io_inst_1_ready_o,  // 输出 指令 就绪
+  input  wire            io_inst_1_valid_i,  // 输入 指令 有效
+  input  wire [31:0]     io_inst_1_bits_pc_i,  // 输入 指令 位域 程序计数
+  input  wire [1:0]      io_inst_1_bits_opcode_i,  // 输入 指令 位域 操作码
+  input  wire [24:0]     io_inst_1_bits_bits_i,  // 输入 指令 位域 位域
+  input  wire [3:0]      io_inst_1_bits_rob_tag_i,  // 输入 指令 位域 rob 标签
 
   // inst_2
-  output wire            io_inst_2_ready,
-  input  wire            io_inst_2_valid,
-  input  wire [31:0]     io_inst_2_bits_pc,
-  input  wire [1:0]      io_inst_2_bits_opcode,
-  input  wire [24:0]     io_inst_2_bits_bits,
-  input  wire [3:0]      io_inst_2_bits_rob_tag,
+  output wire            io_inst_2_ready_o,  // 输出 指令 就绪
+  input  wire            io_inst_2_valid_i,  // 输入 指令 有效
+  input  wire [31:0]     io_inst_2_bits_pc_i,  // 输入 指令 位域 程序计数
+  input  wire [1:0]      io_inst_2_bits_opcode_i,  // 输入 指令 位域 操作码
+  input  wire [24:0]     io_inst_2_bits_bits_i,  // 输入 指令 位域 位域
+  input  wire [3:0]      io_inst_2_bits_rob_tag_i,  // 输入 指令 位域 rob 标签
 
   // inst_3
-  output wire            io_inst_3_ready,
-  input  wire            io_inst_3_valid,
-  input  wire [31:0]     io_inst_3_bits_pc,
-  input  wire [1:0]      io_inst_3_bits_opcode,
-  input  wire [24:0]     io_inst_3_bits_bits,
-  input  wire [3:0]      io_inst_3_bits_rob_tag,
-  input  wire            io_rs_0_valid,
-  input  wire [31:0]     io_rs_0_data,
-  input  wire            io_rs_1_valid,
-  input  wire [31:0]     io_rs_1_data,
-  input  wire            io_rs_2_valid,
-  input  wire [31:0]     io_rs_2_data,
-  input  wire            io_rs_3_valid,
-  input  wire [31:0]     io_rs_3_data,
-  input  wire            io_rs_4_valid,
-  input  wire [31:0]     io_rs_4_data,
-  input  wire            io_rs_5_valid,
-  input  wire [31:0]     io_rs_5_data,
-  input  wire            io_rs_6_valid,
-  input  wire [31:0]     io_rs_6_data,
-  input  wire            io_rs_7_valid,
-  input  wire [31:0]     io_rs_7_data,
+  output wire            io_inst_3_ready_o,  // 输出 指令 就绪
+  input  wire            io_inst_3_valid_i,  // 输入 指令 有效
+  input  wire [31:0]     io_inst_3_bits_pc_i,  // 输入 指令 位域 程序计数
+  input  wire [1:0]      io_inst_3_bits_opcode_i,  // 输入 指令 位域 操作码
+  input  wire [24:0]     io_inst_3_bits_bits_i,  // 输入 指令 位域 位域
+  input  wire [3:0]      io_inst_3_bits_rob_tag_i,  // 输入 指令 位域 rob 标签
+  input  wire            io_rs_0_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_0_data_i,  // 输入 rs 数据
+  input  wire            io_rs_1_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_1_data_i,  // 输入 rs 数据
+  input  wire            io_rs_2_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_2_data_i,  // 输入 rs 数据
+  input  wire            io_rs_3_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_3_data_i,  // 输入 rs 数据
+  input  wire            io_rs_4_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_4_data_i,  // 输入 rs 数据
+  input  wire            io_rs_5_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_5_data_i,  // 输入 rs 数据
+  input  wire            io_rs_6_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_6_data_i,  // 输入 rs 数据
+  input  wire            io_rs_7_valid_i,  // 输入 rs 有效
+  input  wire [31:0]     io_rs_7_data_i,  // 输入 rs 数据
 
   // rd_0
-  output wire            io_rd_0_valid,
-  output wire [4:0]      io_rd_0_bits_addr,
-  output wire [31:0]     io_rd_0_bits_data,
+  output wire            io_rd_0_valid_o,  // 输出 读 有效
+  output wire [4:0]      io_rd_0_bits_addr_o,  // 输出 读 位域 地址
+  output wire [31:0]     io_rd_0_bits_data_o,  // 输出 读 位域 数据
 
   // rd_1
-  output wire            io_rd_1_valid,
-  output wire [4:0]      io_rd_1_bits_addr,
-  output wire [31:0]     io_rd_1_bits_data,
+  output wire            io_rd_1_valid_o,  // 输出 读 有效
+  output wire [4:0]      io_rd_1_bits_addr_o,  // 输出 读 位域 地址
+  output wire [31:0]     io_rd_1_bits_data_o,  // 输出 读 位域 数据
 
   // rd_2
-  output wire            io_rd_2_valid,
-  output wire [4:0]      io_rd_2_bits_addr,
-  output wire [31:0]     io_rd_2_bits_data,
+  output wire            io_rd_2_valid_o,  // 输出 读 有效
+  output wire [4:0]      io_rd_2_bits_addr_o,  // 输出 读 位域 地址
+  output wire [31:0]     io_rd_2_bits_data_o,  // 输出 读 位域 数据
 
   // rd_3
-  output wire            io_rd_3_valid,
-  output wire [4:0]      io_rd_3_bits_addr,
-  output wire [31:0]     io_rd_3_bits_data,
-  input  wire [31:0]     io_frs_0,
-  input  wire [31:0]     io_frs_1,
-  input  wire [31:0]     io_frs_2,
-  input  wire [31:0]     io_frs_3,
+  output wire            io_rd_3_valid_o,  // 输出 读 有效
+  output wire [4:0]      io_rd_3_bits_addr_o,  // 输出 读 位域 地址
+  output wire [31:0]     io_rd_3_bits_data_o,  // 输出 读 位域 数据
+  input  wire [31:0]     io_frs_0_i,  // 输入 frs
+  input  wire [31:0]     io_frs_1_i,  // 输入 frs
+  input  wire [31:0]     io_frs_2_i,  // 输入 frs
+  input  wire [31:0]     io_frs_3_i,  // 输入 frs
 
   // rvv2lsu_0
-  input  wire            io_rvv2lsu_0_ready,
-  output wire            io_rvv2lsu_0_valid,
-  output wire            io_rvv2lsu_0_bits_idx_valid,
-  output wire [127:0]    io_rvv2lsu_0_bits_idx_bits_data,
-  output wire            io_rvv2lsu_0_bits_vregfile_valid,
-  output wire [127:0]    io_rvv2lsu_0_bits_vregfile_bits_data,
-  output wire            io_rvv2lsu_0_bits_mask_valid,
-  output wire [15:0]     io_rvv2lsu_0_bits_mask_bits,
+  input  wire            io_rvv2lsu_0_ready_i,  // 输入 rvv 访存单元 就绪
+  output wire            io_rvv2lsu_0_valid_o,  // 输出 rvv 访存单元 有效
+  output wire            io_rvv2lsu_0_bits_idx_valid_o,  // 输出 rvv 访存单元 位域 索引 有效
+  output wire [127:0]    io_rvv2lsu_0_bits_idx_bits_data_o,  // 输出 rvv 访存单元 位域 索引 位域 数据
+  output wire            io_rvv2lsu_0_bits_vregfile_valid_o,  // 输出 rvv 访存单元 位域 有效
+  output wire [127:0]    io_rvv2lsu_0_bits_vregfile_bits_data_o,  // 输出 rvv 访存单元 位域 位域 数据
+  output wire            io_rvv2lsu_0_bits_mask_valid_o,  // 输出 rvv 访存单元 位域 掩码 有效
+  output wire [15:0]     io_rvv2lsu_0_bits_mask_bits_o,  // 输出 rvv 访存单元 位域 掩码 位域
 
   // lsu2rvv_0
-  output wire            io_lsu2rvv_0_ready,
-  input  wire            io_lsu2rvv_0_valid,
-  input  wire [4:0]      io_lsu2rvv_0_bits_addr,
-  input  wire [127:0]    io_lsu2rvv_0_bits_data,
-  input  wire            io_lsu2rvv_0_bits_last,
-  input  wire [4:0]      io_lsu2rvv_0_bits_ff_tail_index,
+  output wire            io_lsu2rvv_0_ready_o,  // 输出 访存单元 rvv 就绪
+  input  wire            io_lsu2rvv_0_valid_i,  // 输入 访存单元 rvv 有效
+  input  wire [4:0]      io_lsu2rvv_0_bits_addr_i,  // 输入 访存单元 rvv 位域 地址
+  input  wire [127:0]    io_lsu2rvv_0_bits_data_i,  // 输入 访存单元 rvv 位域 数据
+  input  wire            io_lsu2rvv_0_bits_last_i,  // 输入 访存单元 rvv 位域 末拍
+  input  wire [4:0]      io_lsu2rvv_0_bits_ff_tail_index_i,  // 输入 访存单元 rvv 位域 ff tail 索引
 
   // vme2lsu
-  input  wire            io_vme2lsu_ready,
-  output wire            io_vme2lsu_valid,
-  output wire [127:0]    io_vme2lsu_bits_data,
+  input  wire            io_vme2lsu_ready_i,  // 输入 矩阵单元 访存单元 就绪
+  output wire            io_vme2lsu_valid_o,  // 输出 矩阵单元 访存单元 有效
+  output wire [127:0]    io_vme2lsu_bits_data_o,  // 输出 矩阵单元 访存单元 位域 数据
 
   // lsu2vme
-  output wire            io_lsu2vme_ready,
-  input  wire            io_lsu2vme_valid,
-  input  wire [127:0]    io_lsu2vme_bits_data,
+  output wire            io_lsu2vme_ready_o,  // 输出 访存单元 矩阵单元 就绪
+  input  wire            io_lsu2vme_valid_i,  // 输入 访存单元 矩阵单元 有效
+  input  wire [127:0]    io_lsu2vme_bits_data_i,  // 输入 访存单元 矩阵单元 位域 数据
 
   // configState
-  output wire            io_configState_valid,
-  output wire [7:0]      io_configState_bits_vl,
-  output wire [6:0]      io_configState_bits_vstart,
-  output wire            io_configState_bits_ma,
-  output wire            io_configState_bits_ta,
-  output wire [2:0]      io_configState_bits_sew,
-  output wire [2:0]      io_configState_bits_lmul,
-  output wire [2:0]      io_configState_bits_lmul_orig,
-  output wire            io_configState_bits_vill,
-  output wire            io_configState_bits_altfmt,
-  output wire [31:0]     io_configState_bits_mtype,
-  output wire [1:0]      io_configState_bits_mtwiden,
+  output wire            io_configState_valid_o,  // 输出 有效
+  output wire [7:0]      io_configState_bits_vl_o,  // 输出 位域 vl
+  output wire [6:0]      io_configState_bits_vstart_o,  // 输出 位域
+  output wire            io_configState_bits_ma_o,  // 输出 位域 ma
+  output wire            io_configState_bits_ta_o,  // 输出 位域 ta
+  output wire [2:0]      io_configState_bits_sew_o,  // 输出 位域 sew
+  output wire [2:0]      io_configState_bits_lmul_o,  // 输出 位域 lmul
+  output wire [2:0]      io_configState_bits_lmul_orig_o,  // 输出 位域 lmul orig
+  output wire            io_configState_bits_vill_o,  // 输出 位域 vill
+  output wire            io_configState_bits_altfmt_o,  // 输出 位域
+  output wire [31:0]     io_configState_bits_mtype_o,  // 输出 位域 mtype
+  output wire [1:0]      io_configState_bits_mtwiden_o,  // 输出 位域
 
   // async_rd
-  input  wire            io_async_rd_ready,
-  output wire            io_async_rd_valid,
-  output wire [4:0]      io_async_rd_bits_addr,
-  output wire [31:0]     io_async_rd_bits_data,
+  input  wire            io_async_rd_ready_i,  // 输入 async 读 就绪
+  output wire            io_async_rd_valid_o,  // 输出 async 读 有效
+  output wire [4:0]      io_async_rd_bits_addr_o,  // 输出 async 读 位域 地址
+  output wire [31:0]     io_async_rd_bits_data_o,  // 输出 async 读 位域 数据
 
   // async_frd
-  input  wire            io_async_frd_ready,
-  output wire            io_async_frd_valid,
-  output wire [4:0]      io_async_frd_bits_addr,
-  output wire [31:0]     io_async_frd_bits_data,
+  input  wire            io_async_frd_ready_i,  // 输入 async frd 就绪
+  output wire            io_async_frd_valid_o,  // 输出 async frd 有效
+  output wire [4:0]      io_async_frd_bits_addr_o,  // 输出 async frd 位域 地址
+  output wire [31:0]     io_async_frd_bits_data_o,  // 输出 async frd 位域 数据
 
   // trap
-  output wire            io_trap_valid,
-  output wire [31:0]     io_trap_bits_pc,
-  output wire [1:0]      io_trap_bits_opcode,
-  output wire [24:0]     io_trap_bits_bits,
-  output wire [3:0]      io_trap_bits_rob_tag,
-  output wire [6:0]      io_csr_vstart,
-  output wire [1:0]      io_csr_vxrm,
-  output wire            io_csr_vxsat,
-  input  wire [2:0]      io_csr_frm,
-  input  wire            io_csr_vstart_write_valid,
-  input  wire [6:0]      io_csr_vstart_write_bits,
-  input  wire            io_csr_vxrm_write_valid,
-  input  wire [1:0]      io_csr_vxrm_write_bits,
-  input  wire            io_csr_vxsat_write_valid,
-  input  wire            io_csr_vxsat_write_bits,
-  output wire            io_csr_fflags_valid,
-  output wire [4:0]      io_csr_fflags_bits,
-  output wire            io_rvv_idle,
-  output wire [3:0]      io_queue_capacity,
-  input  wire            io_flush,
-  input  wire            io_clear_vstart,
-  input  wire            io_vl_update_valid,
-  input  wire [7:0]      io_vl_update_bits,
+  output wire            io_trap_valid_o,  // 输出 陷阱 有效
+  output wire [31:0]     io_trap_bits_pc_o,  // 输出 陷阱 位域 程序计数
+  output wire [1:0]      io_trap_bits_opcode_o,  // 输出 陷阱 位域 操作码
+  output wire [24:0]     io_trap_bits_bits_o,  // 输出 陷阱 位域 位域
+  output wire [3:0]      io_trap_bits_rob_tag_o,  // 输出 陷阱 位域 rob 标签
+  output wire [6:0]      io_csr_vstart_o,  // 输出 控制状态寄存器
+  output wire [1:0]      io_csr_vxrm_o,  // 输出 控制状态寄存器 vxrm
+  output wire            io_csr_vxsat_o,  // 输出 控制状态寄存器 vxsat
+  input  wire [2:0]      io_csr_frm_i,  // 输入 控制状态寄存器 frm
+  input  wire            io_csr_vstart_write_valid_i,  // 输入 控制状态寄存器 写 有效
+  input  wire [6:0]      io_csr_vstart_write_bits_i,  // 输入 控制状态寄存器 写 位域
+  input  wire            io_csr_vxrm_write_valid_i,  // 输入 控制状态寄存器 vxrm 写 有效
+  input  wire [1:0]      io_csr_vxrm_write_bits_i,  // 输入 控制状态寄存器 vxrm 写 位域
+  input  wire            io_csr_vxsat_write_valid_i,  // 输入 控制状态寄存器 vxsat 写 有效
+  input  wire            io_csr_vxsat_write_bits_i,  // 输入 控制状态寄存器 vxsat 写 位域
+  output wire            io_csr_fflags_valid_o,  // 输出 控制状态寄存器 有效
+  output wire [4:0]      io_csr_fflags_bits_o,  // 输出 控制状态寄存器 位域
+  output wire            io_rvv_idle_o,  // 输出 rvv idle
+  output wire [3:0]      io_queue_capacity_o,  // 输出 队列
+  input  wire            io_flush_i,  // 输入 冲刷
+  input  wire            io_clear_vstart_i,  // 输入 清除
+  input  wire            io_vl_update_valid_i,  // 输入 vl 有效
+  input  wire [7:0]      io_vl_update_bits_i,  // 输入 vl 位域
 
   // rd_rob2rt_o_0
-  output wire            io_rd_rob2rt_o_0_valid,
+  output wire            io_rd_rob2rt_o_0_valid_o,  // 输出 读 rob rt o 有效
 
   // rd_rob2rt_o_0_w
-  output wire            io_rd_rob2rt_o_0_w_valid,
-  output wire [4:0]      io_rd_rob2rt_o_0_w_index,
+  output wire            io_rd_rob2rt_o_0_w_valid_o,  // 输出 读 rob rt o w 有效
+  output wire [4:0]      io_rd_rob2rt_o_0_w_index_o,  // 输出 读 rob rt o w 索引
 
   // rd_rob2rt_o_0_w
-  output wire [127:0]    io_rd_rob2rt_o_0_w_data,
-  output wire            io_rd_rob2rt_o_0_last_uop_valid,
-  output wire [3:0]      io_rd_rob2rt_o_0_rob_tag,
+  output wire [127:0]    io_rd_rob2rt_o_0_w_data_o,  // 输出 读 rob rt o w 数据
+  output wire            io_rd_rob2rt_o_0_last_uop_valid_o,  // 输出 读 rob rt o 末拍 uop 有效
+  output wire [3:0]      io_rd_rob2rt_o_0_rob_tag_o,  // 输出 读 rob rt o rob 标签
 
   // rd_rob2rt_o_1
-  output wire            io_rd_rob2rt_o_1_valid,
+  output wire            io_rd_rob2rt_o_1_valid_o,  // 输出 读 rob rt o 有效
 
   // rd_rob2rt_o_1_w
-  output wire            io_rd_rob2rt_o_1_w_valid,
-  output wire [4:0]      io_rd_rob2rt_o_1_w_index,
+  output wire            io_rd_rob2rt_o_1_w_valid_o,  // 输出 读 rob rt o w 有效
+  output wire [4:0]      io_rd_rob2rt_o_1_w_index_o,  // 输出 读 rob rt o w 索引
 
   // rd_rob2rt_o_1_w
-  output wire [127:0]    io_rd_rob2rt_o_1_w_data,
-  output wire            io_rd_rob2rt_o_1_last_uop_valid,
-  output wire [3:0]      io_rd_rob2rt_o_1_rob_tag,
+  output wire [127:0]    io_rd_rob2rt_o_1_w_data_o,  // 输出 读 rob rt o w 数据
+  output wire            io_rd_rob2rt_o_1_last_uop_valid_o,  // 输出 读 rob rt o 末拍 uop 有效
+  output wire [3:0]      io_rd_rob2rt_o_1_rob_tag_o,  // 输出 读 rob rt o rob 标签
 
   // rd_rob2rt_o_2
-  output wire            io_rd_rob2rt_o_2_valid,
+  output wire            io_rd_rob2rt_o_2_valid_o,  // 输出 读 rob rt o 有效
 
   // rd_rob2rt_o_2_w
-  output wire            io_rd_rob2rt_o_2_w_valid,
-  output wire [4:0]      io_rd_rob2rt_o_2_w_index,
+  output wire            io_rd_rob2rt_o_2_w_valid_o,  // 输出 读 rob rt o w 有效
+  output wire [4:0]      io_rd_rob2rt_o_2_w_index_o,  // 输出 读 rob rt o w 索引
 
   // rd_rob2rt_o_2_w
-  output wire [127:0]    io_rd_rob2rt_o_2_w_data,
-  output wire            io_rd_rob2rt_o_2_last_uop_valid,
-  output wire [3:0]      io_rd_rob2rt_o_2_rob_tag,
+  output wire [127:0]    io_rd_rob2rt_o_2_w_data_o,  // 输出 读 rob rt o w 数据
+  output wire            io_rd_rob2rt_o_2_last_uop_valid_o,  // 输出 读 rob rt o 末拍 uop 有效
+  output wire [3:0]      io_rd_rob2rt_o_2_rob_tag_o,  // 输出 读 rob rt o rob 标签
 
   // rd_rob2rt_o_3
-  output wire            io_rd_rob2rt_o_3_valid,
+  output wire            io_rd_rob2rt_o_3_valid_o,  // 输出 读 rob rt o 有效
 
   // rd_rob2rt_o_3_w
-  output wire            io_rd_rob2rt_o_3_w_valid,
-  output wire [4:0]      io_rd_rob2rt_o_3_w_index,
+  output wire            io_rd_rob2rt_o_3_w_valid_o,  // 输出 读 rob rt o w 有效
+  output wire [4:0]      io_rd_rob2rt_o_3_w_index_o,  // 输出 读 rob rt o w 索引
 
   // rd_rob2rt_o_3_w
-  output wire [127:0]    io_rd_rob2rt_o_3_w_data,
-  output wire            io_rd_rob2rt_o_3_last_uop_valid,
-  output wire [3:0]      io_rd_rob2rt_o_3_rob_tag,
+  output wire [127:0]    io_rd_rob2rt_o_3_w_data_o,  // 输出 读 rob rt o w 数据
+  output wire            io_rd_rob2rt_o_3_last_uop_valid_o,  // 输出 读 rob rt o 末拍 uop 有效
+  output wire [3:0]      io_rd_rob2rt_o_3_rob_tag_o,  // 输出 读 rob rt o rob 标签
 
   // rd_rob2rt_o_4
-  output wire            io_rd_rob2rt_o_4_valid,
+  output wire            io_rd_rob2rt_o_4_valid_o,  // 输出 读 rob rt o 有效
 
   // rd_rob2rt_o_4_w
-  output wire            io_rd_rob2rt_o_4_w_valid,
-  output wire [4:0]      io_rd_rob2rt_o_4_w_index,
+  output wire            io_rd_rob2rt_o_4_w_valid_o,  // 输出 读 rob rt o w 有效
+  output wire [4:0]      io_rd_rob2rt_o_4_w_index_o,  // 输出 读 rob rt o w 索引
 
   // rd_rob2rt_o_4_w
-  output wire [127:0]    io_rd_rob2rt_o_4_w_data,
-  output wire            io_rd_rob2rt_o_4_last_uop_valid,
-  output wire [3:0]      io_rd_rob2rt_o_4_rob_tag,
+  output wire [127:0]    io_rd_rob2rt_o_4_w_data_o,  // 输出 读 rob rt o w 数据
+  output wire            io_rd_rob2rt_o_4_last_uop_valid_o,  // 输出 读 rob rt o 末拍 uop 有效
+  output wire [3:0]      io_rd_rob2rt_o_4_rob_tag_o,  // 输出 读 rob rt o rob 标签
 
   // rd_rob2rt_o_5
-  output wire            io_rd_rob2rt_o_5_valid,
+  output wire            io_rd_rob2rt_o_5_valid_o,  // 输出 读 rob rt o 有效
 
   // rd_rob2rt_o_5_w
-  output wire            io_rd_rob2rt_o_5_w_valid,
-  output wire [4:0]      io_rd_rob2rt_o_5_w_index,
+  output wire            io_rd_rob2rt_o_5_w_valid_o,  // 输出 读 rob rt o w 有效
+  output wire [4:0]      io_rd_rob2rt_o_5_w_index_o,  // 输出 读 rob rt o w 索引
 
   // rd_rob2rt_o_5_w
-  output wire [127:0]    io_rd_rob2rt_o_5_w_data,
-  output wire            io_rd_rob2rt_o_5_last_uop_valid,
-  output wire [3:0]      io_rd_rob2rt_o_5_rob_tag,
+  output wire [127:0]    io_rd_rob2rt_o_5_w_data_o,  // 输出 读 rob rt o w 数据
+  output wire            io_rd_rob2rt_o_5_last_uop_valid_o,  // 输出 读 rob rt o 末拍 uop 有效
+  output wire [3:0]      io_rd_rob2rt_o_5_rob_tag_o,  // 输出 读 rob rt o rob 标签
 
   // vmeRt
-  output wire            io_vmeRt_valid,
-  output wire [3:0]      io_vmeRt_bits_rob_tag,
-  output wire            io_vmeRt_bits_is_store,
-  output wire [3:0]      io_vmeRt_bits_mask,
-  output wire [3:0]      io_vmeRt_bits_idx,
-  output wire [127:0]    io_vmeRt_bits_data_0_0,
-  output wire [127:0]    io_vmeRt_bits_data_0_1,
-  output wire [127:0]    io_vmeRt_bits_data_0_2,
-  output wire [127:0]    io_vmeRt_bits_data_0_3,
-  output wire [127:0]    io_vmeRt_bits_data_0_4,
-  output wire [127:0]    io_vmeRt_bits_data_0_5,
-  output wire [127:0]    io_vmeRt_bits_data_0_6,
-  output wire [127:0]    io_vmeRt_bits_data_0_7,
-  output wire [127:0]    io_vmeRt_bits_data_0_8,
-  output wire [127:0]    io_vmeRt_bits_data_0_9,
-  output wire [127:0]    io_vmeRt_bits_data_0_10,
-  output wire [127:0]    io_vmeRt_bits_data_0_11,
-  output wire [127:0]    io_vmeRt_bits_data_0_12,
-  output wire [127:0]    io_vmeRt_bits_data_0_13,
-  output wire [127:0]    io_vmeRt_bits_data_0_14,
-  output wire [127:0]    io_vmeRt_bits_data_0_15,
-  output wire [127:0]    io_vmeRt_bits_data_1_0,
-  output wire [127:0]    io_vmeRt_bits_data_1_1,
-  output wire [127:0]    io_vmeRt_bits_data_1_2,
-  output wire [127:0]    io_vmeRt_bits_data_1_3,
-  output wire [127:0]    io_vmeRt_bits_data_1_4,
-  output wire [127:0]    io_vmeRt_bits_data_1_5,
-  output wire [127:0]    io_vmeRt_bits_data_1_6,
-  output wire [127:0]    io_vmeRt_bits_data_1_7,
-  output wire [127:0]    io_vmeRt_bits_data_1_8,
-  output wire [127:0]    io_vmeRt_bits_data_1_9,
-  output wire [127:0]    io_vmeRt_bits_data_1_10,
-  output wire [127:0]    io_vmeRt_bits_data_1_11,
-  output wire [127:0]    io_vmeRt_bits_data_1_12,
-  output wire [127:0]    io_vmeRt_bits_data_1_13,
-  output wire [127:0]    io_vmeRt_bits_data_1_14,
-  output wire [127:0]    io_vmeRt_bits_data_1_15,
-  output wire [127:0]    io_vmeRt_bits_data_2_0,
-  output wire [127:0]    io_vmeRt_bits_data_2_1,
-  output wire [127:0]    io_vmeRt_bits_data_2_2,
-  output wire [127:0]    io_vmeRt_bits_data_2_3,
-  output wire [127:0]    io_vmeRt_bits_data_2_4,
-  output wire [127:0]    io_vmeRt_bits_data_2_5,
-  output wire [127:0]    io_vmeRt_bits_data_2_6,
-  output wire [127:0]    io_vmeRt_bits_data_2_7,
-  output wire [127:0]    io_vmeRt_bits_data_2_8,
-  output wire [127:0]    io_vmeRt_bits_data_2_9,
-  output wire [127:0]    io_vmeRt_bits_data_2_10,
-  output wire [127:0]    io_vmeRt_bits_data_2_11,
-  output wire [127:0]    io_vmeRt_bits_data_2_12,
-  output wire [127:0]    io_vmeRt_bits_data_2_13,
-  output wire [127:0]    io_vmeRt_bits_data_2_14,
-  output wire [127:0]    io_vmeRt_bits_data_2_15,
-  output wire [127:0]    io_vmeRt_bits_data_3_0,
-  output wire [127:0]    io_vmeRt_bits_data_3_1,
-  output wire [127:0]    io_vmeRt_bits_data_3_2,
-  output wire [127:0]    io_vmeRt_bits_data_3_3,
-  output wire [127:0]    io_vmeRt_bits_data_3_4,
-  output wire [127:0]    io_vmeRt_bits_data_3_5,
-  output wire [127:0]    io_vmeRt_bits_data_3_6,
-  output wire [127:0]    io_vmeRt_bits_data_3_7,
-  output wire [127:0]    io_vmeRt_bits_data_3_8,
-  output wire [127:0]    io_vmeRt_bits_data_3_9,
-  output wire [127:0]    io_vmeRt_bits_data_3_10,
-  output wire [127:0]    io_vmeRt_bits_data_3_11,
-  output wire [127:0]    io_vmeRt_bits_data_3_12,
-  output wire [127:0]    io_vmeRt_bits_data_3_13,
-  output wire [127:0]    io_vmeRt_bits_data_3_14,
-  output wire [127:0]    io_vmeRt_bits_data_3_15,
+  output wire            io_vmeRt_valid_o,  // 输出 vmeRt 有效
+  output wire [3:0]      io_vmeRt_bits_rob_tag_o,  // 输出 vmeRt 位域 rob 标签
+  output wire            io_vmeRt_bits_is_store_o,  // 输出 vmeRt 位域 is store
+  output wire [3:0]      io_vmeRt_bits_mask_o,  // 输出 vmeRt 位域 掩码
+  output wire [3:0]      io_vmeRt_bits_idx_o,  // 输出 vmeRt 位域 索引
+  output wire [127:0]    io_vmeRt_bits_data_0_0_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_1_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_2_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_3_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_4_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_5_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_6_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_7_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_8_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_9_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_10_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_11_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_12_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_13_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_14_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_0_15_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_0_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_1_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_2_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_3_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_4_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_5_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_6_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_7_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_8_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_9_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_10_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_11_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_12_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_13_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_14_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_1_15_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_0_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_1_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_2_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_3_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_4_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_5_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_6_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_7_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_8_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_9_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_10_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_11_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_12_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_13_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_14_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_2_15_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_0_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_1_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_2_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_3_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_4_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_5_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_6_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_7_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_8_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_9_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_10_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_11_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_12_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_13_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_14_o,  // 输出 vmeRt 位域 数据
+  output wire [127:0]    io_vmeRt_bits_data_3_15_o,  // 输出 vmeRt 位域 数据
 
   // vmeMtypeWb_0
-  output wire            io_vmeMtypeWb_0_valid,
-  output wire [3:0]      io_vmeMtypeWb_0_bits_rob_tag,
-  output wire [31:0]     io_vmeMtypeWb_0_bits_data,
+  output wire            io_vmeMtypeWb_0_valid_o,  // 输出 有效
+  output wire [3:0]      io_vmeMtypeWb_0_bits_rob_tag_o,  // 输出 位域 rob 标签
+  output wire [31:0]     io_vmeMtypeWb_0_bits_data_o,  // 输出 位域 数据
 
   // vmeMtypeWb_1
-  output wire            io_vmeMtypeWb_1_valid,
-  output wire [3:0]      io_vmeMtypeWb_1_bits_rob_tag,
-  output wire [31:0]     io_vmeMtypeWb_1_bits_data,
+  output wire            io_vmeMtypeWb_1_valid_o,  // 输出 有效
+  output wire [3:0]      io_vmeMtypeWb_1_bits_rob_tag_o,  // 输出 位域 rob 标签
+  output wire [31:0]     io_vmeMtypeWb_1_bits_data_o,  // 输出 位域 数据
 
   // vmeMtypeWb_2
-  output wire            io_vmeMtypeWb_2_valid,
-  output wire [3:0]      io_vmeMtypeWb_2_bits_rob_tag,
-  output wire [31:0]     io_vmeMtypeWb_2_bits_data,
+  output wire            io_vmeMtypeWb_2_valid_o,  // 输出 有效
+  output wire [3:0]      io_vmeMtypeWb_2_bits_rob_tag_o,  // 输出 位域 rob 标签
+  output wire [31:0]     io_vmeMtypeWb_2_bits_data_o,  // 输出 位域 数据
 
   // vmeMtypeWb_3
-  output wire            io_vmeMtypeWb_3_valid,
-  output wire [3:0]      io_vmeMtypeWb_3_bits_rob_tag,
-  output wire [31:0]     io_vmeMtypeWb_3_bits_data
+  output wire            io_vmeMtypeWb_3_valid_o,  // 输出 有效
+  output wire [3:0]      io_vmeMtypeWb_3_bits_rob_tag_o,  // 输出 位域 rob 标签
+  output wire [31:0]     io_vmeMtypeWb_3_bits_data_o  // 输出 位域 数据
 );
 
   // ① 向量控制寄存器。标量 CSR 写优先于向量核回写。饱和位会累积。
@@ -329,295 +329,295 @@ module RvvCoreShim (
   wire [6:0] vector_start;
   wire [1:0] vector_rm;
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) vstart <= 0;
-    else if (io_csr_vstart_write_valid) vstart <= io_csr_vstart_write_bits;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) vstart <= 0;
+    else if (io_csr_vstart_write_valid_i) vstart <= io_csr_vstart_write_bits_i;
     else if (vector_update) vstart <= vector_start;
-    else if (io_clear_vstart) vstart <= 0;
+    else if (io_clear_vstart_i) vstart <= 0;
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) vxrm <= 0;
-    else if (io_csr_vxrm_write_valid) vxrm <= io_csr_vxrm_write_bits;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) vxrm <= 0;
+    else if (io_csr_vxrm_write_valid_i) vxrm <= io_csr_vxrm_write_bits_i;
     else if (vector_update) vxrm <= vector_rm;
   end
 
-  always @(posedge clock or posedge reset) begin
-    if (reset) vxsat <= 0;
-    else if (io_csr_vxsat_write_valid) vxsat <= io_csr_vxsat_write_bits;
+  always @(posedge clock_i or posedge reset_i) begin
+    if (reset_i) vxsat <= 0;
+    else if (io_csr_vxsat_write_valid_i) vxsat <= io_csr_vxsat_write_bits_i;
     else if (sat_valid) vxsat <= vxsat || sat_event;
     else if (vector_update) vxsat <= vector_sat;
   end
-  assign io_csr_vstart = vstart;
-  assign io_csr_vxrm = vxrm;
-  assign io_csr_vxsat = vxsat;
+  assign io_csr_vstart_o = vstart;
+  assign io_csr_vxrm_o = vxrm;
+  assign io_csr_vxsat_o = vxsat;
 
   // ② 同拍旁路。配置变更时抑制旧快照，直到新状态稳定。
-  wire [6:0] current_start = io_csr_vstart_write_valid ? io_csr_vstart_write_bits :
+  wire [6:0] current_start = io_csr_vstart_write_valid_i ? io_csr_vstart_write_bits_i :
                              vector_update ? vector_start : vstart;
-  wire [1:0] current_rm = io_csr_vxrm_write_valid ? io_csr_vxrm_write_bits : vxrm;
-  wire current_sat = io_csr_vxsat_write_valid ? io_csr_vxsat_write_bits : vxsat;
-  wire start_changed = io_csr_vstart_write_valid || vector_update;
+  wire [1:0] current_rm = io_csr_vxrm_write_valid_i ? io_csr_vxrm_write_bits_i : vxrm;
+  wire current_sat = io_csr_vxsat_write_valid_i ? io_csr_vxsat_write_bits_i : vxsat;
+  wire start_changed = io_csr_vstart_write_valid_i || vector_update;
   wire config_valid;
   wire [31:0] matrix_type;
-  assign io_configState_valid = config_valid && !start_changed && !io_vl_update_valid &&
-                                !io_csr_vxrm_write_valid && !io_csr_vxsat_write_valid;
-  assign io_configState_bits_mtype = matrix_type;
-  assign io_configState_bits_mtwiden = matrix_type[1:0];
+  assign io_configState_valid_o = config_valid && !start_changed && !io_vl_update_valid_i &&
+                                !io_csr_vxrm_write_valid_i && !io_csr_vxsat_write_valid_i;
+  assign io_configState_bits_mtype_o = matrix_type;
+  assign io_configState_bits_mtwiden_o = matrix_type[1:0];
 
   // ③ 每组 2048 位按 16 行解包，每行 128 位。第 0 行位于最低有效位。
   wire [2047:0] tile [0:3];
   assign {
-      io_vmeRt_bits_data_0_15, io_vmeRt_bits_data_0_14,
-      io_vmeRt_bits_data_0_13, io_vmeRt_bits_data_0_12,
-      io_vmeRt_bits_data_0_11, io_vmeRt_bits_data_0_10,
-      io_vmeRt_bits_data_0_9, io_vmeRt_bits_data_0_8,
-      io_vmeRt_bits_data_0_7, io_vmeRt_bits_data_0_6,
-      io_vmeRt_bits_data_0_5, io_vmeRt_bits_data_0_4,
-      io_vmeRt_bits_data_0_3, io_vmeRt_bits_data_0_2,
-      io_vmeRt_bits_data_0_1, io_vmeRt_bits_data_0_0
+      io_vmeRt_bits_data_0_15_o, io_vmeRt_bits_data_0_14_o,
+      io_vmeRt_bits_data_0_13_o, io_vmeRt_bits_data_0_12_o,
+      io_vmeRt_bits_data_0_11_o, io_vmeRt_bits_data_0_10_o,
+      io_vmeRt_bits_data_0_9_o, io_vmeRt_bits_data_0_8_o,
+      io_vmeRt_bits_data_0_7_o, io_vmeRt_bits_data_0_6_o,
+      io_vmeRt_bits_data_0_5_o, io_vmeRt_bits_data_0_4_o,
+      io_vmeRt_bits_data_0_3_o, io_vmeRt_bits_data_0_2_o,
+      io_vmeRt_bits_data_0_1_o, io_vmeRt_bits_data_0_0_o
   } = tile[0];
   assign {
-      io_vmeRt_bits_data_1_15, io_vmeRt_bits_data_1_14,
-      io_vmeRt_bits_data_1_13, io_vmeRt_bits_data_1_12,
-      io_vmeRt_bits_data_1_11, io_vmeRt_bits_data_1_10,
-      io_vmeRt_bits_data_1_9, io_vmeRt_bits_data_1_8,
-      io_vmeRt_bits_data_1_7, io_vmeRt_bits_data_1_6,
-      io_vmeRt_bits_data_1_5, io_vmeRt_bits_data_1_4,
-      io_vmeRt_bits_data_1_3, io_vmeRt_bits_data_1_2,
-      io_vmeRt_bits_data_1_1, io_vmeRt_bits_data_1_0
+      io_vmeRt_bits_data_1_15_o, io_vmeRt_bits_data_1_14_o,
+      io_vmeRt_bits_data_1_13_o, io_vmeRt_bits_data_1_12_o,
+      io_vmeRt_bits_data_1_11_o, io_vmeRt_bits_data_1_10_o,
+      io_vmeRt_bits_data_1_9_o, io_vmeRt_bits_data_1_8_o,
+      io_vmeRt_bits_data_1_7_o, io_vmeRt_bits_data_1_6_o,
+      io_vmeRt_bits_data_1_5_o, io_vmeRt_bits_data_1_4_o,
+      io_vmeRt_bits_data_1_3_o, io_vmeRt_bits_data_1_2_o,
+      io_vmeRt_bits_data_1_1_o, io_vmeRt_bits_data_1_0_o
   } = tile[1];
   assign {
-      io_vmeRt_bits_data_2_15, io_vmeRt_bits_data_2_14,
-      io_vmeRt_bits_data_2_13, io_vmeRt_bits_data_2_12,
-      io_vmeRt_bits_data_2_11, io_vmeRt_bits_data_2_10,
-      io_vmeRt_bits_data_2_9, io_vmeRt_bits_data_2_8,
-      io_vmeRt_bits_data_2_7, io_vmeRt_bits_data_2_6,
-      io_vmeRt_bits_data_2_5, io_vmeRt_bits_data_2_4,
-      io_vmeRt_bits_data_2_3, io_vmeRt_bits_data_2_2,
-      io_vmeRt_bits_data_2_1, io_vmeRt_bits_data_2_0
+      io_vmeRt_bits_data_2_15_o, io_vmeRt_bits_data_2_14_o,
+      io_vmeRt_bits_data_2_13_o, io_vmeRt_bits_data_2_12_o,
+      io_vmeRt_bits_data_2_11_o, io_vmeRt_bits_data_2_10_o,
+      io_vmeRt_bits_data_2_9_o, io_vmeRt_bits_data_2_8_o,
+      io_vmeRt_bits_data_2_7_o, io_vmeRt_bits_data_2_6_o,
+      io_vmeRt_bits_data_2_5_o, io_vmeRt_bits_data_2_4_o,
+      io_vmeRt_bits_data_2_3_o, io_vmeRt_bits_data_2_2_o,
+      io_vmeRt_bits_data_2_1_o, io_vmeRt_bits_data_2_0_o
   } = tile[2];
   assign {
-      io_vmeRt_bits_data_3_15, io_vmeRt_bits_data_3_14,
-      io_vmeRt_bits_data_3_13, io_vmeRt_bits_data_3_12,
-      io_vmeRt_bits_data_3_11, io_vmeRt_bits_data_3_10,
-      io_vmeRt_bits_data_3_9, io_vmeRt_bits_data_3_8,
-      io_vmeRt_bits_data_3_7, io_vmeRt_bits_data_3_6,
-      io_vmeRt_bits_data_3_5, io_vmeRt_bits_data_3_4,
-      io_vmeRt_bits_data_3_3, io_vmeRt_bits_data_3_2,
-      io_vmeRt_bits_data_3_1, io_vmeRt_bits_data_3_0
+      io_vmeRt_bits_data_3_15_o, io_vmeRt_bits_data_3_14_o,
+      io_vmeRt_bits_data_3_13_o, io_vmeRt_bits_data_3_12_o,
+      io_vmeRt_bits_data_3_11_o, io_vmeRt_bits_data_3_10_o,
+      io_vmeRt_bits_data_3_9_o, io_vmeRt_bits_data_3_8_o,
+      io_vmeRt_bits_data_3_7_o, io_vmeRt_bits_data_3_6_o,
+      io_vmeRt_bits_data_3_5_o, io_vmeRt_bits_data_3_4_o,
+      io_vmeRt_bits_data_3_3_o, io_vmeRt_bits_data_3_2_o,
+      io_vmeRt_bits_data_3_1_o, io_vmeRt_bits_data_3_0_o
   } = tile[3];
 
   // ④ 数据端口按功能分组。
   RvvCoreWrapper rvvCoreWrapper (
     // 时钟、配置及控制
-    .clk                                 (clock),
-    .rstn                                (!reset),
-    .vstart                              (current_start),
-    .vstart_valid                        (start_changed),
-    .vxrm                                (current_rm),
-    .vxsat                               (current_sat),
-    .frm                                 (io_csr_frm),
-    .flush                               (io_flush),
-    .lsu_vl_update_valid                 (io_vl_update_valid),
-    .lsu_vl_update_data                  (io_vl_update_bits),
-    .frs_0                               (io_frs_0),
-    .frs_1                               (io_frs_1),
-    .frs_2                               (io_frs_2),
-    .frs_3                               (io_frs_3),
-    .rvv_idle                            (io_rvv_idle),
-    .queue_capacity                      (io_queue_capacity),
+    .clk_i                                 (clock_i),
+    .rstn_i                                (!reset_i),
+    .vstart_i                              (current_start),
+    .vstart_valid_i                        (start_changed),
+    .vxrm_i                                (current_rm),
+    .vxsat_i                               (current_sat),
+    .frm_i                                 (io_csr_frm_i),
+    .flush_i                               (io_flush_i),
+    .lsu_vl_update_valid_i                 (io_vl_update_valid_i),
+    .lsu_vl_update_data_i                  (io_vl_update_bits_i),
+    .frs_0_i                               (io_frs_0_i),
+    .frs_1_i                               (io_frs_1_i),
+    .frs_2_i                               (io_frs_2_i),
+    .frs_3_i                               (io_frs_3_i),
+    .rvv_idle_o                            (io_rvv_idle_o),
+    .queue_capacity_o                      (io_queue_capacity_o),
 
     // 四路发射
-    .inst_0_valid                        (io_inst_0_valid),
-    .inst_0_bits_pc                      (io_inst_0_bits_pc),
-    .inst_0_bits_opcode                  (io_inst_0_bits_opcode),
-    .inst_0_bits_bits                    (io_inst_0_bits_bits),
-    .inst_0_bits_rob_tag                 (io_inst_0_bits_rob_tag),
-    .inst_1_valid                        (io_inst_1_valid),
-    .inst_1_bits_pc                      (io_inst_1_bits_pc),
-    .inst_1_bits_opcode                  (io_inst_1_bits_opcode),
-    .inst_1_bits_bits                    (io_inst_1_bits_bits),
-    .inst_1_bits_rob_tag                 (io_inst_1_bits_rob_tag),
-    .inst_2_valid                        (io_inst_2_valid),
-    .inst_2_bits_pc                      (io_inst_2_bits_pc),
-    .inst_2_bits_opcode                  (io_inst_2_bits_opcode),
-    .inst_2_bits_bits                    (io_inst_2_bits_bits),
-    .inst_2_bits_rob_tag                 (io_inst_2_bits_rob_tag),
-    .inst_3_valid                        (io_inst_3_valid),
-    .inst_3_bits_pc                      (io_inst_3_bits_pc),
-    .inst_3_bits_opcode                  (io_inst_3_bits_opcode),
-    .inst_3_bits_bits                    (io_inst_3_bits_bits),
-    .inst_3_bits_rob_tag                 (io_inst_3_bits_rob_tag),
-    .inst_0_ready                        (io_inst_0_ready),
-    .inst_1_ready                        (io_inst_1_ready),
-    .inst_2_ready                        (io_inst_2_ready),
-    .inst_3_ready                        (io_inst_3_ready),
+    .inst_0_valid_i                        (io_inst_0_valid_i),
+    .inst_0_bits_pc_i                      (io_inst_0_bits_pc_i),
+    .inst_0_bits_opcode_i                  (io_inst_0_bits_opcode_i),
+    .inst_0_bits_bits_i                    (io_inst_0_bits_bits_i),
+    .inst_0_bits_rob_tag_i                 (io_inst_0_bits_rob_tag_i),
+    .inst_1_valid_i                        (io_inst_1_valid_i),
+    .inst_1_bits_pc_i                      (io_inst_1_bits_pc_i),
+    .inst_1_bits_opcode_i                  (io_inst_1_bits_opcode_i),
+    .inst_1_bits_bits_i                    (io_inst_1_bits_bits_i),
+    .inst_1_bits_rob_tag_i                 (io_inst_1_bits_rob_tag_i),
+    .inst_2_valid_i                        (io_inst_2_valid_i),
+    .inst_2_bits_pc_i                      (io_inst_2_bits_pc_i),
+    .inst_2_bits_opcode_i                  (io_inst_2_bits_opcode_i),
+    .inst_2_bits_bits_i                    (io_inst_2_bits_bits_i),
+    .inst_2_bits_rob_tag_i                 (io_inst_2_bits_rob_tag_i),
+    .inst_3_valid_i                        (io_inst_3_valid_i),
+    .inst_3_bits_pc_i                      (io_inst_3_bits_pc_i),
+    .inst_3_bits_opcode_i                  (io_inst_3_bits_opcode_i),
+    .inst_3_bits_bits_i                    (io_inst_3_bits_bits_i),
+    .inst_3_bits_rob_tag_i                 (io_inst_3_bits_rob_tag_i),
+    .inst_0_ready_o                        (io_inst_0_ready_o),
+    .inst_1_ready_o                        (io_inst_1_ready_o),
+    .inst_2_ready_o                        (io_inst_2_ready_o),
+    .inst_3_ready_o                        (io_inst_3_ready_o),
 
     // 标量源操作数
-    .rs_0_valid                          (io_rs_0_valid),
-    .rs_0_data                           (io_rs_0_data),
-    .rs_1_valid                          (io_rs_1_valid),
-    .rs_1_data                           (io_rs_1_data),
-    .rs_2_valid                          (io_rs_2_valid),
-    .rs_2_data                           (io_rs_2_data),
-    .rs_3_valid                          (io_rs_3_valid),
-    .rs_3_data                           (io_rs_3_data),
-    .rs_4_valid                          (io_rs_4_valid),
-    .rs_4_data                           (io_rs_4_data),
-    .rs_5_valid                          (io_rs_5_valid),
-    .rs_5_data                           (io_rs_5_data),
-    .rs_6_valid                          (io_rs_6_valid),
-    .rs_6_data                           (io_rs_6_data),
-    .rs_7_valid                          (io_rs_7_valid),
-    .rs_7_data                           (io_rs_7_data),
+    .rs_0_valid_i                          (io_rs_0_valid_i),
+    .rs_0_data_i                           (io_rs_0_data_i),
+    .rs_1_valid_i                          (io_rs_1_valid_i),
+    .rs_1_data_i                           (io_rs_1_data_i),
+    .rs_2_valid_i                          (io_rs_2_valid_i),
+    .rs_2_data_i                           (io_rs_2_data_i),
+    .rs_3_valid_i                          (io_rs_3_valid_i),
+    .rs_3_data_i                           (io_rs_3_data_i),
+    .rs_4_valid_i                          (io_rs_4_valid_i),
+    .rs_4_data_i                           (io_rs_4_data_i),
+    .rs_5_valid_i                          (io_rs_5_valid_i),
+    .rs_5_data_i                           (io_rs_5_data_i),
+    .rs_6_valid_i                          (io_rs_6_valid_i),
+    .rs_6_data_i                           (io_rs_6_data_i),
+    .rs_7_valid_i                          (io_rs_7_valid_i),
+    .rs_7_data_i                           (io_rs_7_data_i),
 
     // 标量写回
-    .rd_0_valid                          (io_rd_0_valid),
-    .rd_0_bits_addr                      (io_rd_0_bits_addr),
-    .rd_0_bits_data                      (io_rd_0_bits_data),
-    .rd_1_valid                          (io_rd_1_valid),
-    .rd_1_bits_addr                      (io_rd_1_bits_addr),
-    .rd_1_bits_data                      (io_rd_1_bits_data),
-    .rd_2_valid                          (io_rd_2_valid),
-    .rd_2_bits_addr                      (io_rd_2_bits_addr),
-    .rd_2_bits_data                      (io_rd_2_bits_data),
-    .rd_3_valid                          (io_rd_3_valid),
-    .rd_3_bits_addr                      (io_rd_3_bits_addr),
-    .rd_3_bits_data                      (io_rd_3_bits_data),
+    .rd_0_valid_o                          (io_rd_0_valid_o),
+    .rd_0_bits_addr_o                      (io_rd_0_bits_addr_o),
+    .rd_0_bits_data_o                      (io_rd_0_bits_data_o),
+    .rd_1_valid_o                          (io_rd_1_valid_o),
+    .rd_1_bits_addr_o                      (io_rd_1_bits_addr_o),
+    .rd_1_bits_data_o                      (io_rd_1_bits_data_o),
+    .rd_2_valid_o                          (io_rd_2_valid_o),
+    .rd_2_bits_addr_o                      (io_rd_2_bits_addr_o),
+    .rd_2_bits_data_o                      (io_rd_2_bits_data_o),
+    .rd_3_valid_o                          (io_rd_3_valid_o),
+    .rd_3_bits_addr_o                      (io_rd_3_bits_addr_o),
+    .rd_3_bits_data_o                      (io_rd_3_bits_data_o),
 
     // 异步完成
-    .async_rd_valid                      (io_async_rd_valid),
-    .async_rd_bits_addr                  (io_async_rd_bits_addr),
-    .async_rd_bits_data                  (io_async_rd_bits_data),
-    .async_rd_ready                      (io_async_rd_ready),
-    .async_frd_valid                     (io_async_frd_valid),
-    .async_frd_bits_addr                 (io_async_frd_bits_addr),
-    .async_frd_bits_data                 (io_async_frd_bits_data),
-    .async_frd_ready                     (io_async_frd_ready),
+    .async_rd_valid_o                      (io_async_rd_valid_o),
+    .async_rd_bits_addr_o                  (io_async_rd_bits_addr_o),
+    .async_rd_bits_data_o                  (io_async_rd_bits_data_o),
+    .async_rd_ready_i                      (io_async_rd_ready_i),
+    .async_frd_valid_o                     (io_async_frd_valid_o),
+    .async_frd_bits_addr_o                 (io_async_frd_bits_addr_o),
+    .async_frd_bits_data_o                 (io_async_frd_bits_data_o),
+    .async_frd_ready_i                     (io_async_frd_ready_i),
 
     // 送往访存，第二路停用
-    .rvv2lsu_0_valid                     (io_rvv2lsu_0_valid),
-    .rvv2lsu_0_bits_idx_valid            (io_rvv2lsu_0_bits_idx_valid),
-    .rvv2lsu_0_bits_idx_bits_data        (io_rvv2lsu_0_bits_idx_bits_data),
-    .rvv2lsu_0_bits_vregfile_valid       (io_rvv2lsu_0_bits_vregfile_valid),
-    .rvv2lsu_0_bits_vregfile_bits_data   (io_rvv2lsu_0_bits_vregfile_bits_data),
-    .rvv2lsu_0_bits_mask_valid           (io_rvv2lsu_0_bits_mask_valid),
-    .rvv2lsu_0_bits_mask_bits            (io_rvv2lsu_0_bits_mask_bits),
-    .rvv2lsu_0_ready                     (io_rvv2lsu_0_ready),
-    .rvv2lsu_1_ready                     (1'b0),
+    .rvv2lsu_0_valid_o                     (io_rvv2lsu_0_valid_o),
+    .rvv2lsu_0_bits_idx_valid_o            (io_rvv2lsu_0_bits_idx_valid_o),
+    .rvv2lsu_0_bits_idx_bits_data_o        (io_rvv2lsu_0_bits_idx_bits_data_o),
+    .rvv2lsu_0_bits_vregfile_valid_o       (io_rvv2lsu_0_bits_vregfile_valid_o),
+    .rvv2lsu_0_bits_vregfile_bits_data_o   (io_rvv2lsu_0_bits_vregfile_bits_data_o),
+    .rvv2lsu_0_bits_mask_valid_o           (io_rvv2lsu_0_bits_mask_valid_o),
+    .rvv2lsu_0_bits_mask_bits_o            (io_rvv2lsu_0_bits_mask_bits_o),
+    .rvv2lsu_0_ready_i                     (io_rvv2lsu_0_ready_i),
+    .rvv2lsu_1_ready_i                     (1'b0),
 
     // 访存返回，第二路停用
-    .lsu2rvv_0_valid                     (io_lsu2rvv_0_valid),
-    .lsu2rvv_0_bits_addr                 (io_lsu2rvv_0_bits_addr),
-    .lsu2rvv_0_bits_data                 (io_lsu2rvv_0_bits_data),
-    .lsu2rvv_0_bits_last                 (io_lsu2rvv_0_bits_last),
-    .lsu2rvv_0_bits_ff_tail_index        (io_lsu2rvv_0_bits_ff_tail_index),
-    .lsu2rvv_0_ready                     (io_lsu2rvv_0_ready),
-    .lsu2rvv_1_valid                     (1'b0),
-    .lsu2rvv_1_bits_addr                 (5'b0),
-    .lsu2rvv_1_bits_data                 (128'b0),
-    .lsu2rvv_1_bits_last                 (1'b0),
-    .lsu2rvv_1_bits_ff_tail_index        (5'b0),
-    .lsu2vme_valid                       (io_lsu2vme_valid),
-    .lsu2vme_bits_data                   (io_lsu2vme_bits_data),
-    .lsu2vme_ready                       (io_lsu2vme_ready),
+    .lsu2rvv_0_valid_i                     (io_lsu2rvv_0_valid_i),
+    .lsu2rvv_0_bits_addr_i                 (io_lsu2rvv_0_bits_addr_i),
+    .lsu2rvv_0_bits_data_i                 (io_lsu2rvv_0_bits_data_i),
+    .lsu2rvv_0_bits_last_i                 (io_lsu2rvv_0_bits_last_i),
+    .lsu2rvv_0_bits_ff_tail_index_i        (io_lsu2rvv_0_bits_ff_tail_index_i),
+    .lsu2rvv_0_ready_o                     (io_lsu2rvv_0_ready_o),
+    .lsu2rvv_1_valid_i                     (1'b0),
+    .lsu2rvv_1_bits_addr_i                 (5'b0),
+    .lsu2rvv_1_bits_data_i                 (128'b0),
+    .lsu2rvv_1_bits_last_i                 (1'b0),
+    .lsu2rvv_1_bits_ff_tail_index_i        (5'b0),
+    .lsu2vme_valid_i                       (io_lsu2vme_valid_i),
+    .lsu2vme_bits_data_i                   (io_lsu2vme_bits_data_i),
+    .lsu2vme_ready_o                       (io_lsu2vme_ready_o),
 
     // 矩阵结果
-    .vme2lsu_valid                       (io_vme2lsu_valid),
-    .vme2lsu_bits_data                   (io_vme2lsu_bits_data),
-    .vme2lsu_ready                       (io_vme2lsu_ready),
-    .vmeMtypeWb_0_valid                  (io_vmeMtypeWb_0_valid),
-    .vmeMtypeWb_0_bits_data              (io_vmeMtypeWb_0_bits_data),
-    .vmeMtypeWb_0_bits_rob_tag           (io_vmeMtypeWb_0_bits_rob_tag),
-    .vmeMtypeWb_1_valid                  (io_vmeMtypeWb_1_valid),
-    .vmeMtypeWb_1_bits_data              (io_vmeMtypeWb_1_bits_data),
-    .vmeMtypeWb_1_bits_rob_tag           (io_vmeMtypeWb_1_bits_rob_tag),
-    .vmeMtypeWb_2_valid                  (io_vmeMtypeWb_2_valid),
-    .vmeMtypeWb_2_bits_data              (io_vmeMtypeWb_2_bits_data),
-    .vmeMtypeWb_2_bits_rob_tag           (io_vmeMtypeWb_2_bits_rob_tag),
-    .vmeMtypeWb_3_valid                  (io_vmeMtypeWb_3_valid),
-    .vmeMtypeWb_3_bits_data              (io_vmeMtypeWb_3_bits_data),
-    .vmeMtypeWb_3_bits_rob_tag           (io_vmeMtypeWb_3_bits_rob_tag),
-    .vmeRt_valid                         (io_vmeRt_valid),
-    .vmeRt_rob_tag                       (io_vmeRt_bits_rob_tag),
-    .vmeRt_is_store                      (io_vmeRt_bits_is_store),
-    .vmeRt_mask                          (io_vmeRt_bits_mask),
-    .vmeRt_idx                           (io_vmeRt_bits_idx),
-    .vmeRt_data_0                        (tile[0]),
-    .vmeRt_data_1                        (tile[1]),
-    .vmeRt_data_2                        (tile[2]),
-    .vmeRt_data_3                        (tile[3]),
+    .vme2lsu_valid_o                       (io_vme2lsu_valid_o),
+    .vme2lsu_bits_data_o                   (io_vme2lsu_bits_data_o),
+    .vme2lsu_ready_i                       (io_vme2lsu_ready_i),
+    .vmeMtypeWb_0_valid_o                  (io_vmeMtypeWb_0_valid_o),
+    .vmeMtypeWb_0_bits_data_o              (io_vmeMtypeWb_0_bits_data_o),
+    .vmeMtypeWb_0_bits_rob_tag_o           (io_vmeMtypeWb_0_bits_rob_tag_o),
+    .vmeMtypeWb_1_valid_o                  (io_vmeMtypeWb_1_valid_o),
+    .vmeMtypeWb_1_bits_data_o              (io_vmeMtypeWb_1_bits_data_o),
+    .vmeMtypeWb_1_bits_rob_tag_o           (io_vmeMtypeWb_1_bits_rob_tag_o),
+    .vmeMtypeWb_2_valid_o                  (io_vmeMtypeWb_2_valid_o),
+    .vmeMtypeWb_2_bits_data_o              (io_vmeMtypeWb_2_bits_data_o),
+    .vmeMtypeWb_2_bits_rob_tag_o           (io_vmeMtypeWb_2_bits_rob_tag_o),
+    .vmeMtypeWb_3_valid_o                  (io_vmeMtypeWb_3_valid_o),
+    .vmeMtypeWb_3_bits_data_o              (io_vmeMtypeWb_3_bits_data_o),
+    .vmeMtypeWb_3_bits_rob_tag_o           (io_vmeMtypeWb_3_bits_rob_tag_o),
+    .vmeRt_valid_o                         (io_vmeRt_valid_o),
+    .vmeRt_rob_tag_o                       (io_vmeRt_bits_rob_tag_o),
+    .vmeRt_is_store_o                      (io_vmeRt_bits_is_store_o),
+    .vmeRt_mask_o                          (io_vmeRt_bits_mask_o),
+    .vmeRt_idx_o                           (io_vmeRt_bits_idx_o),
+    .vmeRt_data_0_o                        (tile[0]),
+    .vmeRt_data_1_o                        (tile[1]),
+    .vmeRt_data_2_o                        (tile[2]),
+    .vmeRt_data_3_o                        (tile[3]),
 
     // 向量状态回写
-    .vcsr_valid                          (vector_update),
-    .vcsr_vstart                         (vector_start),
-    .vcsr_xrm                            (vector_rm),
-    .vcsr_vxsat                          (vector_sat),
-    .vcsr_ready                          (1'b1),
+    .vcsr_valid_o                          (vector_update),
+    .vcsr_vstart_o                         (vector_start),
+    .vcsr_xrm_o                            (vector_rm),
+    .vcsr_vxsat_o                          (vector_sat),
+    .vcsr_ready_i                          (1'b1),
 
     // 配置快照
-    .configStateValid                    (config_valid),
-    .configVl                            (io_configState_bits_vl),
-    .configVstart                        (io_configState_bits_vstart),
-    .configMa                            (io_configState_bits_ma),
-    .configTa                            (io_configState_bits_ta),
-    .configSew                           (io_configState_bits_sew),
-    .configLmul                          (io_configState_bits_lmul),
-    .configLmulOrig                      (io_configState_bits_lmul_orig),
-    .configVill                          (io_configState_bits_vill),
-    .configAltfmt                        (io_configState_bits_altfmt),
-    .configMtype                         (matrix_type),
+    .configStateValid_o                    (config_valid),
+    .configVl_o                            (io_configState_bits_vl_o),
+    .configVstart_o                        (io_configState_bits_vstart_o),
+    .configMa_o                            (io_configState_bits_ma_o),
+    .configTa_o                            (io_configState_bits_ta_o),
+    .configSew_o                           (io_configState_bits_sew_o),
+    .configLmul_o                          (io_configState_bits_lmul_o),
+    .configLmulOrig_o                      (io_configState_bits_lmul_orig_o),
+    .configVill_o                          (io_configState_bits_vill_o),
+    .configAltfmt_o                        (io_configState_bits_altfmt_o),
+    .configMtype_o                         (matrix_type),
 
     // 退休信息，未消费的输出省略
-    .rd_rob2rt_o_0_valid                 (io_rd_rob2rt_o_0_valid),
-    .rd_rob2rt_o_0_w_valid               (io_rd_rob2rt_o_0_w_valid),
-    .rd_rob2rt_o_0_w_index               (io_rd_rob2rt_o_0_w_index),
-    .rd_rob2rt_o_0_w_data                (io_rd_rob2rt_o_0_w_data),
-    .rd_rob2rt_o_0_last_uop_valid        (io_rd_rob2rt_o_0_last_uop_valid),
-    .rd_rob2rt_o_0_rob_tag               (io_rd_rob2rt_o_0_rob_tag),
-    .rd_rob2rt_o_1_valid                 (io_rd_rob2rt_o_1_valid),
-    .rd_rob2rt_o_1_w_valid               (io_rd_rob2rt_o_1_w_valid),
-    .rd_rob2rt_o_1_w_index               (io_rd_rob2rt_o_1_w_index),
-    .rd_rob2rt_o_1_w_data                (io_rd_rob2rt_o_1_w_data),
-    .rd_rob2rt_o_1_last_uop_valid        (io_rd_rob2rt_o_1_last_uop_valid),
-    .rd_rob2rt_o_1_rob_tag               (io_rd_rob2rt_o_1_rob_tag),
-    .rd_rob2rt_o_2_valid                 (io_rd_rob2rt_o_2_valid),
-    .rd_rob2rt_o_2_w_valid               (io_rd_rob2rt_o_2_w_valid),
-    .rd_rob2rt_o_2_w_index               (io_rd_rob2rt_o_2_w_index),
-    .rd_rob2rt_o_2_w_data                (io_rd_rob2rt_o_2_w_data),
-    .rd_rob2rt_o_2_last_uop_valid        (io_rd_rob2rt_o_2_last_uop_valid),
-    .rd_rob2rt_o_2_rob_tag               (io_rd_rob2rt_o_2_rob_tag),
-    .rd_rob2rt_o_3_valid                 (io_rd_rob2rt_o_3_valid),
-    .rd_rob2rt_o_3_w_valid               (io_rd_rob2rt_o_3_w_valid),
-    .rd_rob2rt_o_3_w_index               (io_rd_rob2rt_o_3_w_index),
-    .rd_rob2rt_o_3_w_data                (io_rd_rob2rt_o_3_w_data),
-    .rd_rob2rt_o_3_last_uop_valid        (io_rd_rob2rt_o_3_last_uop_valid),
-    .rd_rob2rt_o_3_rob_tag               (io_rd_rob2rt_o_3_rob_tag),
-    .rd_rob2rt_o_4_valid                 (io_rd_rob2rt_o_4_valid),
-    .rd_rob2rt_o_4_w_valid               (io_rd_rob2rt_o_4_w_valid),
-    .rd_rob2rt_o_4_w_index               (io_rd_rob2rt_o_4_w_index),
-    .rd_rob2rt_o_4_w_data                (io_rd_rob2rt_o_4_w_data),
-    .rd_rob2rt_o_4_last_uop_valid        (io_rd_rob2rt_o_4_last_uop_valid),
-    .rd_rob2rt_o_4_rob_tag               (io_rd_rob2rt_o_4_rob_tag),
-    .rd_rob2rt_o_5_valid                 (io_rd_rob2rt_o_5_valid),
-    .rd_rob2rt_o_5_w_valid               (io_rd_rob2rt_o_5_w_valid),
-    .rd_rob2rt_o_5_w_index               (io_rd_rob2rt_o_5_w_index),
-    .rd_rob2rt_o_5_w_data                (io_rd_rob2rt_o_5_w_data),
-    .rd_rob2rt_o_5_last_uop_valid        (io_rd_rob2rt_o_5_last_uop_valid),
-    .rd_rob2rt_o_5_rob_tag               (io_rd_rob2rt_o_5_rob_tag),
+    .rd_rob2rt_o_0_valid_o                 (io_rd_rob2rt_o_0_valid_o),
+    .rd_rob2rt_o_0_w_valid_o               (io_rd_rob2rt_o_0_w_valid_o),
+    .rd_rob2rt_o_0_w_index_o               (io_rd_rob2rt_o_0_w_index_o),
+    .rd_rob2rt_o_0_w_data_o                (io_rd_rob2rt_o_0_w_data_o),
+    .rd_rob2rt_o_0_last_uop_valid_o        (io_rd_rob2rt_o_0_last_uop_valid_o),
+    .rd_rob2rt_o_0_rob_tag_o               (io_rd_rob2rt_o_0_rob_tag_o),
+    .rd_rob2rt_o_1_valid_o                 (io_rd_rob2rt_o_1_valid_o),
+    .rd_rob2rt_o_1_w_valid_o               (io_rd_rob2rt_o_1_w_valid_o),
+    .rd_rob2rt_o_1_w_index_o               (io_rd_rob2rt_o_1_w_index_o),
+    .rd_rob2rt_o_1_w_data_o                (io_rd_rob2rt_o_1_w_data_o),
+    .rd_rob2rt_o_1_last_uop_valid_o        (io_rd_rob2rt_o_1_last_uop_valid_o),
+    .rd_rob2rt_o_1_rob_tag_o               (io_rd_rob2rt_o_1_rob_tag_o),
+    .rd_rob2rt_o_2_valid_o                 (io_rd_rob2rt_o_2_valid_o),
+    .rd_rob2rt_o_2_w_valid_o               (io_rd_rob2rt_o_2_w_valid_o),
+    .rd_rob2rt_o_2_w_index_o               (io_rd_rob2rt_o_2_w_index_o),
+    .rd_rob2rt_o_2_w_data_o                (io_rd_rob2rt_o_2_w_data_o),
+    .rd_rob2rt_o_2_last_uop_valid_o        (io_rd_rob2rt_o_2_last_uop_valid_o),
+    .rd_rob2rt_o_2_rob_tag_o               (io_rd_rob2rt_o_2_rob_tag_o),
+    .rd_rob2rt_o_3_valid_o                 (io_rd_rob2rt_o_3_valid_o),
+    .rd_rob2rt_o_3_w_valid_o               (io_rd_rob2rt_o_3_w_valid_o),
+    .rd_rob2rt_o_3_w_index_o               (io_rd_rob2rt_o_3_w_index_o),
+    .rd_rob2rt_o_3_w_data_o                (io_rd_rob2rt_o_3_w_data_o),
+    .rd_rob2rt_o_3_last_uop_valid_o        (io_rd_rob2rt_o_3_last_uop_valid_o),
+    .rd_rob2rt_o_3_rob_tag_o               (io_rd_rob2rt_o_3_rob_tag_o),
+    .rd_rob2rt_o_4_valid_o                 (io_rd_rob2rt_o_4_valid_o),
+    .rd_rob2rt_o_4_w_valid_o               (io_rd_rob2rt_o_4_w_valid_o),
+    .rd_rob2rt_o_4_w_index_o               (io_rd_rob2rt_o_4_w_index_o),
+    .rd_rob2rt_o_4_w_data_o                (io_rd_rob2rt_o_4_w_data_o),
+    .rd_rob2rt_o_4_last_uop_valid_o        (io_rd_rob2rt_o_4_last_uop_valid_o),
+    .rd_rob2rt_o_4_rob_tag_o               (io_rd_rob2rt_o_4_rob_tag_o),
+    .rd_rob2rt_o_5_valid_o                 (io_rd_rob2rt_o_5_valid_o),
+    .rd_rob2rt_o_5_w_valid_o               (io_rd_rob2rt_o_5_w_valid_o),
+    .rd_rob2rt_o_5_w_index_o               (io_rd_rob2rt_o_5_w_index_o),
+    .rd_rob2rt_o_5_w_data_o                (io_rd_rob2rt_o_5_w_data_o),
+    .rd_rob2rt_o_5_last_uop_valid_o        (io_rd_rob2rt_o_5_last_uop_valid_o),
+    .rd_rob2rt_o_5_rob_tag_o               (io_rd_rob2rt_o_5_rob_tag_o),
 
     // 陷阱
-    .trap_valid                          (io_trap_valid),
-    .trap_bits_pc                        (io_trap_bits_pc),
-    .trap_bits_opcode                    (io_trap_bits_opcode),
-    .trap_bits_bits                      (io_trap_bits_bits),
-    .trap_bits_rob_tag                   (io_trap_bits_rob_tag),
+    .trap_valid_o                          (io_trap_valid_o),
+    .trap_bits_pc_o                        (io_trap_bits_pc_o),
+    .trap_bits_opcode_o                    (io_trap_bits_opcode_o),
+    .trap_bits_bits_o                      (io_trap_bits_bits_o),
+    .trap_bits_rob_tag_o                   (io_trap_bits_rob_tag_o),
 
     // 饱和与浮点标志
     .wr_vxsat_valid_o                    (sat_valid),
     .wr_vxsat_o                          (sat_event),
-    .wr_fflags_valid_o                   (io_csr_fflags_valid),
-    .wr_fflags_o                         (io_csr_fflags_bits)
+    .wr_fflags_valid_o                   (io_csr_fflags_valid_o),
+    .wr_fflags_o                         (io_csr_fflags_bits_o)
   );
 endmodule

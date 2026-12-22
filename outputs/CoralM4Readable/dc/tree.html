@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coral M4 · 逐层交互图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f9;color:#123449;font:16px/1.55 "Microsoft YaHei",sans-serif}header{background:#123449;color:white;padding:16px 3%;display:flex;align-items:center;gap:16px;flex-wrap:wrap}header strong{font-size:21px;margin-right:auto}a{color:#076a70;text-decoration:none}header a{color:#b1ebdf}button,select,input{border:1px solid #bfd3de;border-radius:7px;background:white;color:#173e58;font:inherit;padding:7px 12px;max-width:100%}button,summary,select{cursor:pointer}button:hover,button:focus-visible{background:#e4f5f1;border-color:#147b77}main{max-width:1740px;margin:auto;padding:18px 3%}nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{margin:0 0 16px}nav button{font:600 15px monospace}nav button:last-child{color:white;background:#1d6086}.tree{overflow:auto;padding:16px 0}.treeinner{margin:auto}.parent,.child{display:block;margin:auto;text-align:center;overflow-wrap:anywhere}.parent{width:max-content;max-width:95%;min-width:280px;color:white;background:#11364f;padding:13px 25px;border-radius:14px}.parent b{font:600 21px monospace}.parent a{color:#005e65}.child:hover,nav button:last-child{outline:2px solid #226594}.stem{height:28px;margin:auto;width:2px;background:#35729c}.branch{display:flex;justify-content:center}.arm{flex:1;position:relative;text-align:center}.arm:before{content:"";display:block;position:absolute;top:0;width:100%;height:2px;background:#35729c}.arm:first-child:before{left:50%;width:50%}.arm:last-child:before{width:50%}.arm:only-child:before{width:0}.bus{height:63px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent calc(50% - 1px),#35729c calc(50% - 1px),#35729c calc(50% + 1px),transparent calc(50% + 1px))}.bus b{background:#deecfa;color:#245f8b;border:1px solid #b4cde6;border-radius:100px;padding:2px 15px}.child{width:calc(100% - 12px);min-height:140px;padding:9px}.child b,.peer{font:600 16px/1.4 monospace}.child small,small{display:block;color:#42637b;overflow-wrap:anywhere}.child em{color:#11685f;font-style:normal;font-size:13px}.row{justify-content:space-between}h2{font-size:20px;color:#057269}p{color:#476479}.links{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,650px),1fr));align-items:start}details{background:white;border:1px solid #d5e4e9;border-radius:12px;padding:12px}summary{list-style:none}summary::-webkit-details-marker{display:none}.pair{display:grid;grid-template-columns:1fr minmax(190px,1.25fr) 1fr;align-items:center;text-align:center;gap:9px}.peer{overflow-wrap:anywhere}.edge{color:#006f68;font-weight:bold;display:flex;align-items:center;text-align:center;width:100%;position:relative;justify-content:center}.edge b{background:#daf4ee;padding:3px 9px;border-radius:24px;z-index:1}.edge:before{content:"";position:absolute;left:5px;right:5px;height:2px;background:#007469}.tip{position:absolute;font-size:15px;top:50%;transform:translateY(-50%)}.left{left:0}.right{right:0}.flow{color:#08756e;font-size:14px}.note{text-align:center;color:#476479;font-size:14px;margin-bottom:5px;overflow-wrap:anywhere}details:hover{border-color:#47968e}details[open]{grid-column:1/-1}table{border-collapse:collapse;width:100%;font:14px/1.6 monospace}td{overflow-wrap:anywhere;padding:4px;border-bottom:1px solid #e4eef0}td:last-child{text-align:right;white-space:nowrap}h3{font:600 16px/1.5 monospace;overflow-wrap:anywhere}#crumb{overflow-wrap:anywhere}#jump{max-width:330px}#caption{margin-top:4px}footer{padding:20px 0;color:#456377;font-size:14px}
+@media(max-width:620px){.pair{grid-template-columns:1fr}.peer small{display:inline;padding-left:6px}.treeinner{margin:0}.child b{font-size:14px}.peer{font-size:14px}h2{margin-bottom:8px}}
+.edge{margin:8px 0}.edge.leftward{color:#52499c}.leftward:before{background:#52499c}.leftward b{background:#efedff}.edge b{max-width:calc(100% - 36px);font-size:14px}h3.chosen{background:#fff0c8;padding:8px}
+@media(max-width:620px){.pair{grid-template-columns:1fr 1.5fr 1fr}.peer{font-size:12px}.peer small{display:block}.edge b{font-size:12px;padding:2px;max-width:calc(100% - 24px)}}
+</style>
+<header><strong>Coral M4 · 逐层交互图</strong><select id="jump" aria-label="选择已展开的模块"></select><a href="hierarchy.html">文件树</a><a href="connections.csv">连接表</a><a href="frame.html">嵌套框图</a></header>
+<main><nav id="crumb"></nav><div class="row"><small id="caption"></small><div id="paging"></div></div>
+<div class="tree" id="tree"></div>
+<div class="row"><h2 id="title"></h2><input id="filter" type="search" placeholder="筛选实例、信号或端口"></div>
+<div class="links" id="links"></div>
+<footer>蓝线为子模块端口总宽，包含未用端口和常量输入。同级箭头按方向分别标注，只统计同一父模块下的直接连线，包含时钟、复位与握手，按实例对和方向去重。经过父模块运算、选择或寄存的信号不归入直连。同一位扇出到不同实例时分对计数。端口明细只列每一位的首个接收端口。位数不等于吞吐量。<br>面积含下级单元，违例按建立 / 保持排列，横线代表没有 DC 实测值。本页采用 SYNTHESIS 配置下的 Yosys 层次展开结果。没有参与展开的源文件仍可在文件树中查看。点击模块名进入下一级，点击单向连线核对各端口。</footer></main>
+<script>
+const [design,rules,measurements]=/*DATA*/;
+const keys=Object.keys(design), el=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US');
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const order=['host','memory','fabric','core','debug','control','external'];
+let trail=[],page=0,shown=[];
+const routes={};
+function indexTree(k,chain){
+ if(routes[k])return;
+ routes[k]=chain;
+ for(const [i,t] of Object.entries(design[k].inst))indexTree(t,chain.concat([[i,t]]))
+}
+indexTree('CoralM4',[['CoralM4','CoralM4']]);
+const variants={};
+for(const t of keys) (variants[design[t].name]??=[]).push(t);
+for(const name of Object.keys(variants).sort()){
+ const all=variants[name];
+ all.forEach((t,i)=>el('jump').add(new Option(name+(all.length>1?' · 配置 '+(i+1):''),t)))
+}
+function go(path){
+ trail=path;page=0;el('filter').value='';render();scrollTo(0,0);
+}
+function metrics(i){
+ const path=trail.map(e=>e[0]).concat(i?[i]:[]).join('/');
+ const [a,s,h]=measurements[path]||['—','—','—'];
+ return '面积 '+a+'　违例 '+s+' / '+h
+}
+function peer(i,m){return '<div class="peer">'+safe(m.name)+'<small>'+safe(i)+'</small></div>'}
+const levels=/*LEVELS*/;
+function tint(node,depth){
+ node.style.backgroundColor=levels[depth % levels.length];
+ node.style.color='#112e49';
+}
+function render(){
+ const key=trail.at(-1)[1],m=design[key],entries=Object.keys(m.inst);
+ if(key==='CoralM4')entries.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+ if(key==='M4Core')entries.reverse();
+ el('jump').value=key;
+ el('crumb').replaceChildren();
+ trail.forEach(([i,t],j)=>{
+  let b=document.createElement('button'); b.textContent=design[t].name;b.title=i;tint(b,j);
+  b.onclick=()=>go(trail.slice(0,j+1));el('crumb').append(b)
+ });
+ const total=entries.length, inst=entries.slice(7*page,7*page+7);
+ el('caption').textContent='第 '+trail.length+' 层 · '+num(total)+' 个子实例 · '+new Set(Object.values(m.inst)).size+' 种配置 · 点击子模块继续展开';
+ el('paging').replaceChildren();
+ if(total>7){
+  const sel=document.createElement('select');sel.setAttribute('aria-label','选择实例页');
+  for(let j=0;j<total;j+=7)sel.add(new Option((j+1)+'–'+Math.min(total,j+7)+' / '+total+'　'+entries[j],j/7));
+  sel.value=page;sel.onchange=()=>{page=Number(sel.value);render()};el('paging').append(sel)
+ }
+ let cards=inst.map((i,j)=>{
+   const t=m.inst[i],d=design[t];
+   return '<div class="arm"><div class="bus"><b>'+num(d.input+d.output)+' bit</b></div><button class="child" data-n="'+j+'"><b>'+safe(d.name)+'</b><small>'+safe(i)+'</small>'+num(d.lines)+' 行 · '+d.count+' 端口<small>入 '+num(d.input)+' / 出 '+num(d.output)+'</small><small>'+metrics(i)+'</small><em>'+(Object.keys(d.inst).length?'展开 '+num(Object.keys(d.inst).length)+' 个子实例':'叶模块 · 查看源码')+'</em></button></div>'
+ }).join('');
+ el('tree').innerHTML='<div class="treeinner" style="min-width:'+Math.max(280,inst.length*168)+'px"><div class="parent"><b>'+safe(m.name)+'</b><br>'+num(m.lines)+' 行 · '+m.count+' 端口 · '+num(m.input+m.output)+' bit<br>'+metrics()+'<br><a href="../index.html#'+m.name+'">源码导航</a>　<a href="../'+safe(m.file)+'">打开 .v 文件</a></div>'+(inst.length?'<div class="stem"></div><div class="branch">'+cards+'</div>':'')+'</div>';
+ tint(document.querySelector('.parent'),trail.length-1);
+ document.querySelectorAll('.child').forEach(b=>tint(b,trail.length));
+ el('tree').scrollLeft=0;
+ document.querySelectorAll('.child').forEach(b=>b.onclick=()=>{const i=inst[b.dataset.n];go(trail.concat([[i,m.inst[i]]]))});
+ let pairs=new Map();
+ for(const [a,b,w,pins] of m.links){
+   let [l,r]=entries.indexOf(a)<entries.indexOf(b)?[a,b]:[b,a], id=JSON.stringify([l,r]);
+   if(!pairs.has(id))pairs.set(id,{l,r,fw:0,bw:0,paths:[]});
+   const x=pairs.get(id);x[a===l?'fw':'bw']=w;x.paths.push([a,b,w,pins])
+ }
+ shown=[...pairs.values()].sort((a,b)=>b.fw+b.bw-a.fw-a.bw);
+ const box=el('links');box.replaceChildren();
+ if(!shown.length)box.textContent=total?'本层没有检测到子实例之间的直接连线。':'该实例没有下级模块。';
+ for(const x of shown){
+   const {l,r,fw,bw,paths}=x;
+   const title=rules.find(([t,a,b])=>t===key&&[l,r].includes(a)&&[l,r].includes(b))?.[3]||Object.keys(paths[0][3])[0]+(paths.some(p=>Object.keys(p[3]).length>1)||paths.length>1?' 等':'');
+   const pc=m.port_counts.filter(([a,b])=>a===l&&b===r||a===r&&b===l);
+   const item=document.createElement('details');
+   const tracks=paths.slice().sort((p,q)=>Number(q[0]===l)-Number(p[0]===l)).map(([a,b,w])=>{
+     const [, ,n,m]=pc.find(p=>p[0]===a);
+     const label=n===m?n+' 口':n+' 源口 / '+m+' 收口';
+     const side=a===l?'right':'left';
+     return '<div class="edge '+side+'ward"><span class="tip '+side+'">'+(a===l?'▶':'◀')+'</span><b>'+label+' · '+num(w)+' bit</b></div>';
+   }).join('');
+   item.innerHTML='<summary><div class="note">'+safe(title)+'</div><div class="pair">'+peer(l,design[m.inst[l]])+'<div>'+tracks+'</div>'+peer(r,design[m.inst[r]])+'</div></summary>';
+   for(const [a,b,w,pins] of paths){
+     const h=document.createElement('h3');const c=pc.find(p=>p[0]===a);h.dataset.src=a;h.textContent=a+' → '+b+' · '+c[2]+' 个源端口 / '+c[3]+' 个接收端口 · '+num(w)+' bit';item.append(h);
+     const table=document.createElement('table');
+     for(const [signal,n] of Object.entries(pins)){let row=table.insertRow();row.insertCell().textContent=signal;row.insertCell().textContent=n+' bit'}
+     item.append(table)
+   }
+   box.append(item)
+ }
+ filterPairs()
+}
+function filterPairs(){
+ const q=el('filter').value.trim().toLowerCase();let visible=0;
+ document.querySelectorAll('#links details').forEach(x=>{x.hidden=!x.textContent.toLowerCase().includes(q);if(!x.hidden)visible++});
+ el('title').textContent='同级直连 · '+visible+' / '+shown.length+' 对'+(Object.keys(design[trail.at(-1)[1]].inst).length>7?'（覆盖全部实例页）':'')
+}
+el('filter').oninput=filterPairs;
+el('jump').onchange=e=>go(routes[e.target.value]);
+function jumpToLink(){
+ const [k,a,b]=location.hash.slice(1).split('|').map(decodeURIComponent);
+ go(routes[k]||routes.CoralM4);
+ if(a&&b){
+  const j=shown.findIndex(t=>t.l===a&&t.r===b||t.l===b&&t.r===a);
+  if(j>=0){const item=el('links').children[j];item.open=true;const heading=[...item.querySelectorAll('h3')].find(t=>t.dataset.src===a);if(heading){heading.classList.add('chosen');heading.scrollIntoView({block:'center'})}}
+ }
+}
+window.addEventListener('hashchange',jumpToLink);
+jumpToLink();
+</script></html>

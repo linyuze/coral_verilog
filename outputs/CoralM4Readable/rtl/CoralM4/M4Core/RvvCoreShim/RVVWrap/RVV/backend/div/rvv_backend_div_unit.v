@@ -2,26 +2,26 @@
 // 直接子实例  cdffr ×1   edff_CABA5 ×1   intdivider ×3
 // CoralNPU M4 | rvv_backend_div_unit | SV → Verilog
 module rvv_backend_div_unit (
-	clk,
-	rst_n,
-	div_uop_valid,
-	div_uop,
-	div_uop_ready,
-	result_valid,
-	result,
-	result_ready,
-	trap_flush_rvv
+	clk_i,
+	rst_n_i,
+	div_uop_valid_i,
+	div_uop_i,
+	div_uop_ready_o,
+	result_valid_o,
+	result_o,
+	result_ready_i,
+	trap_flush_rvv_i
 );
 	reg _sv2v_0;
-	input wire clk;
-	input wire rst_n;
-	input wire div_uop_valid;
-	input wire [315:0] div_uop;
-	output reg div_uop_ready;
-	output wire result_valid;
-	output wire [260:0] result;
-	input wire result_ready;
-	input wire trap_flush_rvv;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire div_uop_valid_i;  // 输入 除法 uop 有效
+	input wire [315:0] div_uop_i;  // 输入 除法 uop
+	output reg div_uop_ready_o;  // 输出 除法 uop 就绪
+	output wire result_valid_o;  // 输出 有效
+	output wire [260:0] result_o;  // 输出 result
+	input wire result_ready_i;  // 输入 就绪
+	input wire trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
 	wire [3:0] rob_entry;
 	wire [5:0] uop_funct6;
 	wire [2:0] uop_funct3;
@@ -58,14 +58,14 @@ module rvv_backend_div_unit (
 	localparam DIV_SIGN = 0;
 	localparam DIV_ZERO = 1;
 	genvar _gv_j_21;
-	assign rob_entry = div_uop[283-:4];
-	assign uop_funct6 = div_uop[279-:6];
-	assign uop_funct3 = div_uop[273-:3];
-	assign vs1_data = div_uop[269-:128];
-	assign rs1_data = div_uop[173:142];
-	assign vs2_data = div_uop[139-:128];
-	assign vs2_eew = div_uop[10-:3];
-	assign uop_valid = div_uop_valid & div_uop_ready;
+	assign rob_entry = div_uop_i[283-:4];
+	assign uop_funct6 = div_uop_i[279-:6];
+	assign uop_funct3 = div_uop_i[273-:3];
+	assign vs1_data = div_uop_i[269-:128];
+	assign rs1_data = div_uop_i[173:142];
+	assign vs2_data = div_uop_i[139-:128];
+	assign vs2_eew = div_uop_i[10-:3];
+	assign uop_valid = div_uop_valid_i & div_uop_ready_o;
 	localparam OPMVV = 3'b010;
 	localparam OPMVX = 3'b110;
 	localparam VDIV = 6'b100001;
@@ -322,81 +322,81 @@ module rvv_backend_div_unit (
 				endcase
 		endcase
 	end
-	assign uop_valid_e = uop_valid || (result_valid & result_ready);
+	assign uop_valid_e = uop_valid || (result_valid_o & result_ready_i);
 	cdffr div_vld(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(uop_valid_e),
-		.c(trap_flush_rvv),
-		.d(uop_valid),
-		.q(uop_valid_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(uop_valid_e),
+		.c_i(trap_flush_rvv_i),
+		.d_i(uop_valid),
+		.q_o(uop_valid_d1)
 	);
-	assign res_info[47-:32] = div_uop[315-:32];
+	assign res_info[47-:32] = div_uop_i[315-:32];
 	assign res_info[15-:6] = uop_funct6;
 	assign res_info[9-:3] = uop_funct3;
 	assign res_info[6-:4] = rob_entry;
 	assign res_info[2-:3] = vs2_eew;
 	function automatic [47:0] sv2v_cast_9E9F0;
-		input reg [47:0] inp;
+		input reg [47:0] inp;  // 输入 inp
 		sv2v_cast_9E9F0 = inp;
 	endfunction
 	edff_CABA5 #(.INIT(sv2v_cast_9E9F0(4'h0))) res_information(
-		.clk(clk),
-		.rst_n(rst_n),
-		.e(uop_valid),
-		.d(res_info),
-		.q(res_info_d1)
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.e_i(uop_valid),
+		.d_i(res_info),
+		.q_o(res_info_d1)
 	);
 	generate
 		for (_gv_j_21 = 0; _gv_j_21 < 8; _gv_j_21 = _gv_j_21 + 1) begin : DIVIDER8
 			localparam j = _gv_j_21;
 			intdivider #(.DIV_WIDTH(8'd8)) divider_8bit(
-				.clk(clk),
-				.rst_n(rst_n),
-				.div_valid((uop_valid & (vs2_eew == 3'd2)) || (uop_valid_d1 & (res_info_d1[2-:3] == 3'd2))),
-				.div_ready(div_ready8[j]),
-				.opcode(opcode),
-				.src2_dividend(src2_data8[j * 8+:8]),
-				.src1_divisor(src1_data8[j * 8+:8]),
-				.result_quotient(quotient8[j * 8+:8]),
-				.result_remainder(remainder8[j * 8+:8]),
-				.result_valid(result_valid8[j]),
-				.result_ready(result_ready & result_valid),
-				.trap_flush_rvv(trap_flush_rvv)
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.div_valid_i((uop_valid & (vs2_eew == 3'd2)) || (uop_valid_d1 & (res_info_d1[2-:3] == 3'd2))),
+				.div_ready_o(div_ready8[j]),
+				.opcode_i(opcode),
+				.src2_dividend_i(src2_data8[j * 8+:8]),
+				.src1_divisor_i(src1_data8[j * 8+:8]),
+				.result_quotient_o(quotient8[j * 8+:8]),
+				.result_remainder_o(remainder8[j * 8+:8]),
+				.result_valid_o(result_valid8[j]),
+				.result_ready_i(result_ready_i & result_valid_o),
+				.trap_flush_rvv_i(trap_flush_rvv_i)
 			);
 		end
 		for (_gv_j_21 = 0; _gv_j_21 < 4; _gv_j_21 = _gv_j_21 + 1) begin : DIVIDER16
 			localparam j = _gv_j_21;
 			intdivider #(.DIV_WIDTH(8'd16)) divider_16bit(
-				.clk(clk),
-				.rst_n(rst_n),
-				.div_valid((uop_valid & (vs2_eew != 3'd4)) || (uop_valid_d1 & (res_info_d1[2-:3] != 3'd4))),
-				.div_ready(div_ready16[j]),
-				.opcode(opcode),
-				.src2_dividend(src2_data16[j * 16+:16]),
-				.src1_divisor(src1_data16[j * 16+:16]),
-				.result_quotient(quotient16[j * 16+:16]),
-				.result_remainder(remainder16[j * 16+:16]),
-				.result_valid(result_valid16[j]),
-				.result_ready(result_ready & result_valid),
-				.trap_flush_rvv(trap_flush_rvv)
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.div_valid_i((uop_valid & (vs2_eew != 3'd4)) || (uop_valid_d1 & (res_info_d1[2-:3] != 3'd4))),
+				.div_ready_o(div_ready16[j]),
+				.opcode_i(opcode),
+				.src2_dividend_i(src2_data16[j * 16+:16]),
+				.src1_divisor_i(src1_data16[j * 16+:16]),
+				.result_quotient_o(quotient16[j * 16+:16]),
+				.result_remainder_o(remainder16[j * 16+:16]),
+				.result_valid_o(result_valid16[j]),
+				.result_ready_i(result_ready_i & result_valid_o),
+				.trap_flush_rvv_i(trap_flush_rvv_i)
 			);
 		end
 		for (_gv_j_21 = 0; _gv_j_21 < 4; _gv_j_21 = _gv_j_21 + 1) begin : DIVIDER32
 			localparam j = _gv_j_21;
 			intdivider #(.DIV_WIDTH(8'd32)) divider_32bit(
-				.clk(clk),
-				.rst_n(rst_n),
-				.div_valid(uop_valid || uop_valid_d1),
-				.div_ready(div_ready32[j]),
-				.opcode(opcode),
-				.src2_dividend(src2_data32[j * 32+:32]),
-				.src1_divisor(src1_data32[j * 32+:32]),
-				.result_quotient(quotient32[j * 32+:32]),
-				.result_remainder(remainder32[j * 32+:32]),
-				.result_valid(result_valid32[j]),
-				.result_ready(result_ready & result_valid),
-				.trap_flush_rvv(trap_flush_rvv)
+				.clk_i(clk_i),
+				.rst_n_i(rst_n_i),
+				.div_valid_i(uop_valid || uop_valid_d1),
+				.div_ready_o(div_ready32[j]),
+				.opcode_i(opcode),
+				.src2_dividend_i(src2_data32[j * 32+:32]),
+				.src1_divisor_i(src1_data32[j * 32+:32]),
+				.result_quotient_o(quotient32[j * 32+:32]),
+				.result_remainder_o(remainder32[j * 32+:32]),
+				.result_valid_o(result_valid32[j]),
+				.result_ready_i(result_ready_i & result_valid_o),
+				.trap_flush_rvv_i(trap_flush_rvv_i)
 			);
 		end
 	endgenerate
@@ -404,10 +404,10 @@ module rvv_backend_div_unit (
 		if (_sv2v_0)
 			;
 		case (vs2_eew)
-			3'd2: div_uop_ready = &{div_ready32, div_ready16, div_ready8};
-			3'd3: div_uop_ready = &{div_ready32, div_ready16};
-			3'd4: div_uop_ready = &{div_ready32};
-			default: div_uop_ready = 'b0;
+			3'd2: div_uop_ready_o = &{div_ready32, div_ready16, div_ready8};
+			3'd3: div_uop_ready_o = &{div_ready32, div_ready16};
+			3'd4: div_uop_ready_o = &{div_ready32};
+			default: div_uop_ready_o = 'b0;
 		endcase
 	end
 	always @(*) begin
@@ -504,12 +504,12 @@ module rvv_backend_div_unit (
 				endcase
 		endcase
 	end
-	assign result[260-:32] = res_info_d1[47-:32];
-	assign result_valid = result_all_valid;
-	assign result[228-:4] = res_info_d1[6-:4];
-	assign result[224-:128] = result_data;
-	assign result[96] = result_all_valid;
-	assign result[95-:16] = 'b0;
-	assign result[79-:80] = 'b0;
+	assign result_o[260-:32] = res_info_d1[47-:32];
+	assign result_valid_o = result_all_valid;
+	assign result_o[228-:4] = res_info_d1[6-:4];
+	assign result_o[224-:128] = result_data;
+	assign result_o[96] = result_all_valid;
+	assign result_o[95-:16] = 'b0;
+	assign result_o[79-:80] = 'b0;
 	initial _sv2v_0 = 0;
 endmodule

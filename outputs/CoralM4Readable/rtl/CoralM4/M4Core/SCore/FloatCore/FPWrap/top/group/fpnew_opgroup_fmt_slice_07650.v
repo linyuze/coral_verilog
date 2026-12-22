@@ -2,7 +2,7 @@
 // CoralNPU M4 | fpnew_opgroup_fmt_slice_07650 | SV → Verilog
 module fpnew_opgroup_fmt_slice_07650 (
 	clk_i,
-	rst_ni,
+	rst_ni_i,
 	operands_i,
 	is_boxed_i,
 	rnd_mode_i,
@@ -29,7 +29,7 @@ module fpnew_opgroup_fmt_slice_07650 (
 	localparam [31:0] fpnew_pkg_NUM_FP_FORMATS = 5;
 	localparam [31:0] fpnew_pkg_FP_FORMAT_BITS = 3;
 	function automatic [2:0] sv2v_cast_5D882;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_5D882 = inp;
 	endfunction
 	parameter [2:0] FpFormat = sv2v_cast_5D882(0);
@@ -40,7 +40,7 @@ module fpnew_opgroup_fmt_slice_07650 (
 	parameter [0:0] ExtRegEna = 1'b0;
 	parameter [31:0] TrueSIMDClass = 0;
 	function automatic [31:0] fpnew_pkg_num_operands;
-		input reg [1:0] grp;
+		input reg [1:0] grp;  // 输入 grp
 		(* full_case, parallel_case *)
 		case (grp)
 			2'd0: fpnew_pkg_num_operands = 3;
@@ -53,40 +53,40 @@ module fpnew_opgroup_fmt_slice_07650 (
 	parameter [31:0] NUM_OPERANDS = fpnew_pkg_num_operands(OpGroup);
 	localparam [319:0] fpnew_pkg_FP_ENCODINGS = 320'h8000000170000000b00000034000000050000000a00000005000000020000000800000007;
 	function automatic [31:0] fpnew_pkg_fp_width;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_fp_width = (fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32] + fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 31-:32]) + 1;
 	endfunction
 	function automatic [31:0] fpnew_pkg_num_lanes;
-		input reg [31:0] width;
-		input reg [2:0] fmt;
-		input reg vec;
+		input reg [31:0] width;  // 输入 width
+		input reg [2:0] fmt;  // 输入 fmt
+		input reg vec;  // 输入 vec
 		fpnew_pkg_num_lanes = (vec ? width / fpnew_pkg_fp_width(fmt) : 1);
 	endfunction
 	parameter [31:0] NUM_LANES = fpnew_pkg_num_lanes(Width, FpFormat, EnableVectors);
 	parameter [31:0] ExtRegEnaWidth = (NumPipeRegs == 0 ? 1 : NumPipeRegs);
-	input wire clk_i;
-	input wire rst_ni;
-	input wire [(NUM_OPERANDS * Width) - 1:0] operands_i;
-	input wire [NUM_OPERANDS - 1:0] is_boxed_i;
-	input wire [2:0] rnd_mode_i;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_ni_i;  // 输入 复位 ni
+	input wire [(NUM_OPERANDS * Width) - 1:0] operands_i;  // 输入 operands
+	input wire [NUM_OPERANDS - 1:0] is_boxed_i;  // 输入 is boxed
+	input wire [2:0] rnd_mode_i;  // 输入 rnd 模式
 	localparam [31:0] fpnew_pkg_OP_BITS = 4;
-	input wire [3:0] op_i;
-	input wire op_mod_i;
-	input wire vectorial_op_i;
-	input wire tag_i;
-	input wire [NUM_LANES - 1:0] simd_mask_i;
-	input wire in_valid_i;
-	output wire in_ready_o;
-	input wire flush_i;
-	output wire [Width - 1:0] result_o;
-	output reg [4:0] status_o;
-	output wire extension_bit_o;
-	output wire tag_o;
-	output wire out_valid_o;
-	input wire out_ready_i;
-	output wire busy_o;
-	input wire [ExtRegEnaWidth - 1:0] reg_ena_i;
-	output wire early_out_valid_o;
+	input wire [3:0] op_i;  // 输入 操作码
+	input wire op_mod_i;  // 输入 操作码 mod
+	input wire vectorial_op_i;  // 输入 操作码
+	input wire tag_i;  // 输入 标签
+	input wire [NUM_LANES - 1:0] simd_mask_i;  // 输入 simd 掩码
+	input wire in_valid_i;  // 输入 in 有效
+	output wire in_ready_o;  // 输出 in 就绪
+	input wire flush_i;  // 输入 冲刷
+	output wire [Width - 1:0] result_o;  // 输出 result
+	output reg [4:0] status_o;  // 输出 状态
+	output wire extension_bit_o;  // 输出 位
+	output wire tag_o;  // 输出 标签
+	output wire out_valid_o;  // 输出 out 有效
+	input wire out_ready_i;  // 输入 out 就绪
+	output wire busy_o;  // 输出 忙
+	input wire [ExtRegEnaWidth - 1:0] reg_ena_i;  // 输入 reg ena
+	output wire early_out_valid_o;  // 输出 early out 有效
 	localparam [31:0] FP_WIDTH = fpnew_pkg_fp_width(FpFormat);
 	localparam [31:0] SIMD_WIDTH = $unsigned(Width / NUM_LANES);
 	wire [NUM_LANES - 1:0] lane_in_ready;
@@ -111,7 +111,7 @@ module fpnew_opgroup_fmt_slice_07650 (
 	assign vectorial_op = vectorial_op_i & EnableVectors;
 	genvar _gv_lane_1;
 	function automatic signed [31:0] sv2v_cast_32_signed;
-		input reg signed [31:0] inp;
+		input reg signed [31:0] inp;  // 输入 inp
 		sv2v_cast_32_signed = inp;
 	endfunction
 	generate
@@ -143,7 +143,7 @@ module fpnew_opgroup_fmt_slice_07650 (
 						.PipeConfig(PipeConfig)
 					) i_fma(
 						.clk_i(clk_i),
-						.rst_ni(rst_ni),
+						.rst_ni_i(rst_ni_i),
 						.operands_i(local_operands),
 						.is_boxed_i(is_boxed_i[NUM_OPERANDS - 1:0]),
 						.rnd_mode_i(rnd_mode_i),
@@ -179,7 +179,7 @@ module fpnew_opgroup_fmt_slice_07650 (
 						.PipeConfig(PipeConfig)
 					) i_noncomp(
 						.clk_i(clk_i),
-						.rst_ni(rst_ni),
+						.rst_ni_i(rst_ni_i),
 						.operands_i(local_operands),
 						.is_boxed_i(is_boxed_i[NUM_OPERANDS - 1:0]),
 						.rnd_mode_i(rnd_mode_i),

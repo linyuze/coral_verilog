@@ -2,7 +2,7 @@
 // CoralNPU M4 | fpnew_cast_multi_EAE5A | SV → Verilog
 module fpnew_cast_multi_EAE5A (
 	clk_i,
-	rst_ni,
+	rst_ni_i,
 	operands_i,
 	is_boxed_i,
 	rnd_mode_i,
@@ -39,20 +39,20 @@ module fpnew_cast_multi_EAE5A (
 	localparam [31:0] fpnew_pkg_FP_FORMAT_BITS = 3;
 	localparam [319:0] fpnew_pkg_FP_ENCODINGS = 320'h8000000170000000b00000034000000050000000a00000005000000020000000800000007;
 	function automatic [31:0] fpnew_pkg_fp_width;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_fp_width = (fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32] + fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 31-:32]) + 1;
 	endfunction
 	function automatic signed [31:0] fpnew_pkg_maximum;
-		input reg signed [31:0] a;
-		input reg signed [31:0] b;
+		input reg signed [31:0] a;  // 输入 a
+		input reg signed [31:0] b;  // 输入 b
 		fpnew_pkg_maximum = (a > b ? a : b);
 	endfunction
 	function automatic [2:0] sv2v_cast_5D882;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_5D882 = inp;
 	endfunction
 	function automatic [31:0] fpnew_pkg_max_fp_width;
-		input reg [0:4] cfg;
+		input reg [0:4] cfg;  // 输入 cfg
 				reg [31:0] i;
 
 		reg [31:0] res;
@@ -67,11 +67,11 @@ module fpnew_cast_multi_EAE5A (
 	endfunction
 	localparam [31:0] fpnew_pkg_INT_FORMAT_BITS = 2;
 	function automatic [1:0] sv2v_cast_CDB06;
-		input reg [1:0] inp;
+		input reg [1:0] inp;  // 输入 inp
 		sv2v_cast_CDB06 = inp;
 	endfunction
 	function automatic [31:0] fpnew_pkg_int_width;
-		input reg [1:0] ifmt;
+		input reg [1:0] ifmt;  // 输入 ifmt
 		(* full_case, parallel_case *)
 		case (ifmt)
 			sv2v_cast_CDB06(0): fpnew_pkg_int_width = 8;
@@ -88,7 +88,7 @@ module fpnew_cast_multi_EAE5A (
 		endcase
 	endfunction
 	function automatic [31:0] fpnew_pkg_max_int_width;
-		input reg [0:3] cfg;
+		input reg [0:3] cfg;  // 输入 cfg
 				reg signed [31:0] ifmt;
 
 		reg [31:0] res;
@@ -104,46 +104,46 @@ module fpnew_cast_multi_EAE5A (
 	parameter [31:0] WIDTH = fpnew_pkg_maximum(fpnew_pkg_max_fp_width(FpFmtConfig), fpnew_pkg_max_int_width(IntFmtConfig));
 	parameter [31:0] NUM_FORMATS = fpnew_pkg_NUM_FP_FORMATS;
 	parameter [31:0] ExtRegEnaWidth = (NumPipeRegs == 0 ? 1 : NumPipeRegs);
-	input wire clk_i;
-	input wire rst_ni;
-	input wire [WIDTH - 1:0] operands_i;
-	input wire [NUM_FORMATS - 1:0] is_boxed_i;
-	input wire [2:0] rnd_mode_i;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_ni_i;  // 输入 复位 ni
+	input wire [WIDTH - 1:0] operands_i;  // 输入 operands
+	input wire [NUM_FORMATS - 1:0] is_boxed_i;  // 输入 is boxed
+	input wire [2:0] rnd_mode_i;  // 输入 rnd 模式
 	localparam [31:0] fpnew_pkg_OP_BITS = 4;
-	input wire [3:0] op_i;
-	input wire op_mod_i;
-	input wire [2:0] src_fmt_i;
-	input wire [2:0] dst_fmt_i;
-	input wire [1:0] int_fmt_i;
-	input wire [39:0] tag_i;
-	input wire mask_i;
-	input wire aux_i;
-	input wire in_valid_i;
-	output wire in_ready_o;
-	input wire flush_i;
-	output wire [WIDTH - 1:0] result_o;
-	output wire [4:0] status_o;
-	output wire extension_bit_o;
-	output wire [39:0] tag_o;
-	output wire mask_o;
-	output wire aux_o;
-	output wire out_valid_o;
-	input wire out_ready_i;
-	output wire busy_o;
-	input wire [ExtRegEnaWidth - 1:0] reg_ena_i;
-	output wire early_out_valid_o;
+	input wire [3:0] op_i;  // 输入 操作码
+	input wire op_mod_i;  // 输入 操作码 mod
+	input wire [2:0] src_fmt_i;  // 输入 源 fmt
+	input wire [2:0] dst_fmt_i;  // 输入 目的 fmt
+	input wire [1:0] int_fmt_i;  // 输入 整数 fmt
+	input wire [39:0] tag_i;  // 输入 标签
+	input wire mask_i;  // 输入 掩码
+	input wire aux_i;  // 输入 aux
+	input wire in_valid_i;  // 输入 in 有效
+	output wire in_ready_o;  // 输出 in 就绪
+	input wire flush_i;  // 输入 冲刷
+	output wire [WIDTH - 1:0] result_o;  // 输出 result
+	output wire [4:0] status_o;  // 输出 状态
+	output wire extension_bit_o;  // 输出 位
+	output wire [39:0] tag_o;  // 输出 标签
+	output wire mask_o;  // 输出 掩码
+	output wire aux_o;  // 输出 aux
+	output wire out_valid_o;  // 输出 out 有效
+	input wire out_ready_i;  // 输入 out 就绪
+	output wire busy_o;  // 输出 忙
+	input wire [ExtRegEnaWidth - 1:0] reg_ena_i;  // 输入 reg ena
+	output wire early_out_valid_o;  // 输出 early out 有效
 	localparam [31:0] NUM_INT_FORMATS = fpnew_pkg_NUM_INT_FORMATS;
 	localparam [31:0] MAX_INT_WIDTH = fpnew_pkg_max_int_width(IntFmtConfig);
 	function automatic [31:0] fpnew_pkg_exp_bits;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_exp_bits = fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32];
 	endfunction
 	function automatic [31:0] fpnew_pkg_man_bits;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_man_bits = fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 31-:32];
 	endfunction
 	function automatic [63:0] fpnew_pkg_super_format;
-		input reg [0:4] cfg;
+		input reg [0:4] cfg;  // 输入 cfg
 				reg [31:0] fmt;
 
 		reg [63:0] res;
@@ -226,7 +226,7 @@ module fpnew_cast_multi_EAE5A (
 	assign in_ready_o = inp_pipe_ready[0];
 	genvar _gv_i_2;
 	function automatic [3:0] sv2v_cast_4CD2E;
-		input reg [3:0] inp;
+		input reg [3:0] inp;  // 输入 inp
 		sv2v_cast_4CD2E = inp;
 	endfunction
 	generate
@@ -234,64 +234,64 @@ module fpnew_cast_multi_EAE5A (
 			localparam i = _gv_i_2;
 			wire reg_ena;
 			assign inp_pipe_ready[i] = inp_pipe_ready[i + 1] | ~inp_pipe_valid_q[i + 1];
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_valid_q[i + 1] <= 1'b0;
 				else
 					inp_pipe_valid_q[i + 1] <= (flush_i ? 1'b0 : (inp_pipe_ready[i] ? inp_pipe_valid_q[i] : inp_pipe_valid_q[i + 1]));
 			assign reg_ena = (inp_pipe_ready[i] & inp_pipe_valid_q[i]) | reg_ena_i[i];
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_operands_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * WIDTH+:WIDTH] <= 1'sb0;
 				else
 					inp_pipe_operands_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * WIDTH+:WIDTH] <= (reg_ena ? inp_pipe_operands_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * WIDTH+:WIDTH] : inp_pipe_operands_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * WIDTH+:WIDTH]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_is_boxed_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * NUM_FORMATS+:NUM_FORMATS] <= 1'sb0;
 				else
 					inp_pipe_is_boxed_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * NUM_FORMATS+:NUM_FORMATS] <= (reg_ena ? inp_pipe_is_boxed_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * NUM_FORMATS+:NUM_FORMATS] : inp_pipe_is_boxed_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * NUM_FORMATS+:NUM_FORMATS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_rnd_mode_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * 3+:3] <= 3'b000;
 				else
 					inp_pipe_rnd_mode_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * 3+:3] <= (reg_ena ? inp_pipe_rnd_mode_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * 3+:3] : inp_pipe_rnd_mode_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * 3+:3]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_op_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_OP_BITS+:fpnew_pkg_OP_BITS] <= sv2v_cast_4CD2E(0);
 				else
 					inp_pipe_op_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_OP_BITS+:fpnew_pkg_OP_BITS] <= (reg_ena ? inp_pipe_op_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * fpnew_pkg_OP_BITS+:fpnew_pkg_OP_BITS] : inp_pipe_op_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_OP_BITS+:fpnew_pkg_OP_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_op_mod_q[i + 1] <= 1'sb0;
 				else
 					inp_pipe_op_mod_q[i + 1] <= (reg_ena ? inp_pipe_op_mod_q[i] : inp_pipe_op_mod_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_src_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= sv2v_cast_5D882(0);
 				else
 					inp_pipe_src_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= (reg_ena ? inp_pipe_src_fmt_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] : inp_pipe_src_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_dst_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= sv2v_cast_5D882(0);
 				else
 					inp_pipe_dst_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= (reg_ena ? inp_pipe_dst_fmt_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] : inp_pipe_dst_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_int_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS] <= sv2v_cast_CDB06(0);
 				else
 					inp_pipe_int_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS] <= (reg_ena ? inp_pipe_int_fmt_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS] : inp_pipe_int_fmt_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_tag_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * 40+:40] <= 40'b0000000000000000000000000000000000000000;
 				else
 					inp_pipe_tag_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * 40+:40] <= (reg_ena ? inp_pipe_tag_q[(0 >= NUM_INP_REGS ? i : NUM_INP_REGS - i) * 40+:40] : inp_pipe_tag_q[(0 >= NUM_INP_REGS ? i + 1 : NUM_INP_REGS - (i + 1)) * 40+:40]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_mask_q[i + 1] <= 1'sb0;
 				else
 					inp_pipe_mask_q[i + 1] <= (reg_ena ? inp_pipe_mask_q[i] : inp_pipe_mask_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					inp_pipe_aux_q[i + 1] <= 1'b0;
 				else
 					inp_pipe_aux_q[i + 1] <= (reg_ena ? inp_pipe_aux_q[i] : inp_pipe_aux_q[i + 1]);
@@ -320,11 +320,11 @@ module fpnew_cast_multi_EAE5A (
 	genvar _gv_fmt_1;
 	localparam [0:0] fpnew_pkg_DONT_CARE = 1'b1;
 	function automatic signed [0:0] sv2v_cast_1_signed;
-		input reg signed [0:0] inp;
+		input reg signed [0:0] inp;  // 输入 inp
 		sv2v_cast_1_signed = inp;
 	endfunction
 	function automatic signed [31:0] sv2v_cast_32_signed;
-		input reg signed [31:0] inp;
+		input reg signed [31:0] inp;  // 输入 inp
 		sv2v_cast_32_signed = inp;
 	endfunction
 	generate
@@ -359,7 +359,7 @@ module fpnew_cast_multi_EAE5A (
 	endgenerate
 	genvar _gv_ifmt_1;
 	function automatic [0:0] sv2v_cast_1;
-		input reg [0:0] inp;
+		input reg [0:0] inp;  // 输入 inp
 		sv2v_cast_1 = inp;
 	endfunction
 	generate
@@ -390,7 +390,7 @@ module fpnew_cast_multi_EAE5A (
 	wire signed [INT_EXP_WIDTH - 1:0] src_subnormal;
 	wire signed [INT_EXP_WIDTH - 1:0] src_offset;
 	function automatic [31:0] fpnew_pkg_bias;
-		input reg [2:0] fmt;
+		input reg [2:0] fmt;  // 输入 fmt
 		fpnew_pkg_bias = $unsigned((2 ** (fpnew_pkg_FP_ENCODINGS[((4 - fmt) * 64) + 63-:32] - 1)) - 1);
 	endfunction
 	assign src_bias = $signed(fpnew_pkg_bias(src_fmt_q));
@@ -510,89 +510,89 @@ module fpnew_cast_multi_EAE5A (
 			localparam i = _gv_i_3;
 			wire reg_ena;
 			assign mid_pipe_ready[i] = mid_pipe_ready[i + 1] | ~mid_pipe_valid_q[i + 1];
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_valid_q[i + 1] <= 1'b0;
 				else
 					mid_pipe_valid_q[i + 1] <= (flush_i ? 1'b0 : (mid_pipe_ready[i] ? mid_pipe_valid_q[i] : mid_pipe_valid_q[i + 1]));
 			assign reg_ena = (mid_pipe_ready[i] & mid_pipe_valid_q[i]) | reg_ena_i[NUM_INP_REGS + i];
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_input_sign_q[i + 1] <= 1'sb0;
 				else
 					mid_pipe_input_sign_q[i + 1] <= (reg_ena ? mid_pipe_input_sign_q[i] : mid_pipe_input_sign_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_input_exp_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_EXP_WIDTH+:INT_EXP_WIDTH] <= 1'sb0;
 				else
 					mid_pipe_input_exp_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_EXP_WIDTH+:INT_EXP_WIDTH] <= (reg_ena ? mid_pipe_input_exp_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * INT_EXP_WIDTH+:INT_EXP_WIDTH] : mid_pipe_input_exp_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_EXP_WIDTH+:INT_EXP_WIDTH]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_input_mant_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_MAN_WIDTH+:INT_MAN_WIDTH] <= 1'sb0;
 				else
 					mid_pipe_input_mant_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_MAN_WIDTH+:INT_MAN_WIDTH] <= (reg_ena ? mid_pipe_input_mant_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * INT_MAN_WIDTH+:INT_MAN_WIDTH] : mid_pipe_input_mant_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_MAN_WIDTH+:INT_MAN_WIDTH]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_dest_exp_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_EXP_WIDTH+:INT_EXP_WIDTH] <= 1'sb0;
 				else
 					mid_pipe_dest_exp_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_EXP_WIDTH+:INT_EXP_WIDTH] <= (reg_ena ? mid_pipe_dest_exp_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * INT_EXP_WIDTH+:INT_EXP_WIDTH] : mid_pipe_dest_exp_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * INT_EXP_WIDTH+:INT_EXP_WIDTH]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_src_is_int_q[i + 1] <= 1'sb0;
 				else
 					mid_pipe_src_is_int_q[i + 1] <= (reg_ena ? mid_pipe_src_is_int_q[i] : mid_pipe_src_is_int_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_dst_is_int_q[i + 1] <= 1'sb0;
 				else
 					mid_pipe_dst_is_int_q[i + 1] <= (reg_ena ? mid_pipe_dst_is_int_q[i] : mid_pipe_dst_is_int_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_info_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 8+:8] <= 1'sb0;
 				else
 					mid_pipe_info_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 8+:8] <= (reg_ena ? mid_pipe_info_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 8+:8] : mid_pipe_info_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 8+:8]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_mant_zero_q[i + 1] <= 1'sb0;
 				else
 					mid_pipe_mant_zero_q[i + 1] <= (reg_ena ? mid_pipe_mant_zero_q[i] : mid_pipe_mant_zero_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_op_mod_q[i + 1] <= 1'sb0;
 				else
 					mid_pipe_op_mod_q[i + 1] <= (reg_ena ? mid_pipe_op_mod_q[i] : mid_pipe_op_mod_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_rnd_mode_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 3+:3] <= 3'b000;
 				else
 					mid_pipe_rnd_mode_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 3+:3] <= (reg_ena ? mid_pipe_rnd_mode_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 3+:3] : mid_pipe_rnd_mode_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 3+:3]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_src_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= sv2v_cast_5D882(0);
 				else
 					mid_pipe_src_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= (reg_ena ? mid_pipe_src_fmt_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] : mid_pipe_src_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_dst_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= sv2v_cast_5D882(0);
 				else
 					mid_pipe_dst_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] <= (reg_ena ? mid_pipe_dst_fmt_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS] : mid_pipe_dst_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_FP_FORMAT_BITS+:fpnew_pkg_FP_FORMAT_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_int_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS] <= sv2v_cast_CDB06(0);
 				else
 					mid_pipe_int_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS] <= (reg_ena ? mid_pipe_int_fmt_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS] : mid_pipe_int_fmt_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * fpnew_pkg_INT_FORMAT_BITS+:fpnew_pkg_INT_FORMAT_BITS]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_tag_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 40+:40] <= 40'b0000000000000000000000000000000000000000;
 				else
 					mid_pipe_tag_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 40+:40] <= (reg_ena ? mid_pipe_tag_q[(0 >= NUM_MID_REGS ? i : NUM_MID_REGS - i) * 40+:40] : mid_pipe_tag_q[(0 >= NUM_MID_REGS ? i + 1 : NUM_MID_REGS - (i + 1)) * 40+:40]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_mask_q[i + 1] <= 1'sb0;
 				else
 					mid_pipe_mask_q[i + 1] <= (reg_ena ? mid_pipe_mask_q[i] : mid_pipe_mask_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					mid_pipe_aux_q[i + 1] <= 1'b0;
 				else
 					mid_pipe_aux_q[i + 1] <= (reg_ena ? mid_pipe_aux_q[i] : mid_pipe_aux_q[i + 1]);
@@ -938,39 +938,39 @@ module fpnew_cast_multi_EAE5A (
 			localparam i = _gv_i_4;
 			wire reg_ena;
 			assign out_pipe_ready[i] = out_pipe_ready[i + 1] | ~out_pipe_valid_q[i + 1];
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_valid_q[i + 1] <= 1'b0;
 				else
 					out_pipe_valid_q[i + 1] <= (flush_i ? 1'b0 : (out_pipe_ready[i] ? out_pipe_valid_q[i] : out_pipe_valid_q[i + 1]));
 			assign reg_ena = (out_pipe_ready[i] & out_pipe_valid_q[i]) | reg_ena_i[(NUM_INP_REGS + NUM_MID_REGS) + i];
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_result_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * WIDTH+:WIDTH] <= 1'sb0;
 				else
 					out_pipe_result_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * WIDTH+:WIDTH] <= (reg_ena ? out_pipe_result_q[(0 >= NUM_OUT_REGS ? i : NUM_OUT_REGS - i) * WIDTH+:WIDTH] : out_pipe_result_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * WIDTH+:WIDTH]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_status_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * 5+:5] <= 1'sb0;
 				else
 					out_pipe_status_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * 5+:5] <= (reg_ena ? out_pipe_status_q[(0 >= NUM_OUT_REGS ? i : NUM_OUT_REGS - i) * 5+:5] : out_pipe_status_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * 5+:5]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_ext_bit_q[i + 1] <= 1'sb0;
 				else
 					out_pipe_ext_bit_q[i + 1] <= (reg_ena ? out_pipe_ext_bit_q[i] : out_pipe_ext_bit_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_tag_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * 40+:40] <= 40'b0000000000000000000000000000000000000000;
 				else
 					out_pipe_tag_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * 40+:40] <= (reg_ena ? out_pipe_tag_q[(0 >= NUM_OUT_REGS ? i : NUM_OUT_REGS - i) * 40+:40] : out_pipe_tag_q[(0 >= NUM_OUT_REGS ? i + 1 : NUM_OUT_REGS - (i + 1)) * 40+:40]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_mask_q[i + 1] <= 1'sb0;
 				else
 					out_pipe_mask_q[i + 1] <= (reg_ena ? out_pipe_mask_q[i] : out_pipe_mask_q[i + 1]);
-			always @(posedge clk_i or negedge rst_ni)
-				if (!rst_ni)
+			always @(posedge clk_i or negedge rst_ni_i)
+				if (!rst_ni_i)
 					out_pipe_aux_q[i + 1] <= 1'b0;
 				else
 					out_pipe_aux_q[i + 1] <= (reg_ena ? out_pipe_aux_q[i] : out_pipe_aux_q[i + 1]);

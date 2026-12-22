@@ -2,90 +2,90 @@
 // 直接子实例  rvv_backend_arb_slice ×2
 // CoralNPU M4 | rvv_backend_arb | SV → Verilog
 module rvv_backend_arb (
-	clk,
-	rst_n,
-	req,
-	item,
-	ff_tail_index,
-	grant,
-	result_valid,
-	result,
-	res_ff_tail_index
+	clk_i,
+	rst_n_i,
+	req_i,
+	item_i,
+	ff_tail_index_i,
+	grant_o,
+	result_valid_o,
+	result_o,
+	res_ff_tail_index_o
 );
-	input wire clk;
-	input wire rst_n;
-	input wire [10:0] req;
-	input wire [2870:0] item;
-	input wire [9:0] ff_tail_index;
-	output wire [10:0] grant;
-	output wire [3:0] result_valid;
-	output wire [1043:0] result;
-	output wire [19:0] res_ff_tail_index;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire [10:0] req_i;  // 输入 请求
+	input wire [2870:0] item_i;  // 输入 item
+	input wire [9:0] ff_tail_index_i;  // 输入 ff tail 索引
+	output wire [10:0] grant_o;  // 输出 授权
+	output wire [3:0] result_valid_o;  // 输出 有效
+	output wire [1043:0] result_o;  // 输出 result
+	output wire [19:0] res_ff_tail_index_o;  // 输出 res ff tail 索引
 	localparam EVEN_NP_NUM = 4;
 	localparam ODD_NP_NUM = 3;
 	wire [3:0] req_even_np;
 	wire [1043:0] item_even_np;
-	assign req_even_np[0] = req[2];
-	assign item_even_np[0+:261] = item[522+:261];
-	assign req_even_np[1] = req[4];
-	assign item_even_np[261+:261] = item[1044+:261];
-	assign req_even_np[2] = req[8];
-	assign item_even_np[522+:261] = item[2088+:261];
-	assign req_even_np[3] = req[10];
-	assign item_even_np[783+:261] = item[2610+:261];
+	assign req_even_np[0] = req_i[2];
+	assign item_even_np[0+:261] = item_i[522+:261];
+	assign req_even_np[1] = req_i[4];
+	assign item_even_np[261+:261] = item_i[1044+:261];
+	assign req_even_np[2] = req_i[8];
+	assign item_even_np[522+:261] = item_i[2088+:261];
+	assign req_even_np[3] = req_i[10];
+	assign item_even_np[783+:261] = item_i[2610+:261];
 	wire [2:0] req_odd_np;
 	wire [782:0] item_odd_np;
-	assign req_odd_np[0] = req[3];
-	assign item_odd_np[0+:261] = item[783+:261];
-	assign req_odd_np[1] = req[5];
-	assign item_odd_np[261+:261] = item[1305+:261];
-	assign req_odd_np[2] = req[9];
-	assign item_odd_np[522+:261] = item[2349+:261];
+	assign req_odd_np[0] = req_i[3];
+	assign item_odd_np[0+:261] = item_i[783+:261];
+	assign req_odd_np[1] = req_i[5];
+	assign item_odd_np[261+:261] = item_i[1305+:261];
+	assign req_odd_np[2] = req_i[9];
+	assign item_odd_np[522+:261] = item_i[2349+:261];
 	wire [3:0] even_np_total_grant;
 	rvv_backend_arb_slice #(.NP_NUM(EVEN_NP_NUM)) u_even_slice(
-		.clk(clk),
-		.rst_n(rst_n),
-		.req_hp0(req[0]),
-		.item_hp0(item[0+:261]),
-		.req_hp1(req[6]),
-		.item_hp1(item[1566+:261]),
-		.req_np(req_even_np),
-		.item_np(item_even_np),
-		.grant_hp0(grant[0]),
-		.grant_hp1(grant[6]),
-		.grant_np(even_np_total_grant),
-		.result_valid0(result_valid[0]),
-		.result0(result[0+:261]),
-		.result_valid1(result_valid[2]),
-		.result1(result[522+:261])
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.req_hp0_i(req_i[0]),
+		.item_hp0_i(item_i[0+:261]),
+		.req_hp1_i(req_i[6]),
+		.item_hp1_i(item_i[1566+:261]),
+		.req_np_i(req_even_np),
+		.item_np_i(item_even_np),
+		.grant_hp0_o(grant_o[0]),
+		.grant_hp1_o(grant_o[6]),
+		.grant_np_o(even_np_total_grant),
+		.result_valid0_o(result_valid_o[0]),
+		.result0_o(result_o[0+:261]),
+		.result_valid1_o(result_valid_o[2]),
+		.result1_o(result_o[522+:261])
 	);
 	wire [2:0] odd_np_total_grant;
 	rvv_backend_arb_slice #(.NP_NUM(ODD_NP_NUM)) u_odd_slice(
-		.clk(clk),
-		.rst_n(rst_n),
-		.req_hp0(req[1]),
-		.item_hp0(item[261+:261]),
-		.req_hp1(req[7]),
-		.item_hp1(item[1827+:261]),
-		.req_np(req_odd_np),
-		.item_np(item_odd_np),
-		.grant_hp0(grant[1]),
-		.grant_hp1(grant[7]),
-		.grant_np(odd_np_total_grant),
-		.result_valid0(result_valid[1]),
-		.result0(result[261+:261]),
-		.result_valid1(result_valid[3]),
-		.result1(result[783+:261])
+		.clk_i(clk_i),
+		.rst_n_i(rst_n_i),
+		.req_hp0_i(req_i[1]),
+		.item_hp0_i(item_i[261+:261]),
+		.req_hp1_i(req_i[7]),
+		.item_hp1_i(item_i[1827+:261]),
+		.req_np_i(req_odd_np),
+		.item_np_i(item_odd_np),
+		.grant_hp0_o(grant_o[1]),
+		.grant_hp1_o(grant_o[7]),
+		.grant_np_o(odd_np_total_grant),
+		.result_valid0_o(result_valid_o[1]),
+		.result0_o(result_o[261+:261]),
+		.result_valid1_o(result_valid_o[3]),
+		.result1_o(result_o[783+:261])
 	);
-	assign grant[2] = even_np_total_grant[0];
-	assign grant[4] = even_np_total_grant[1];
-	assign grant[8] = even_np_total_grant[2];
-	assign grant[10] = even_np_total_grant[3];
-	assign grant[3] = odd_np_total_grant[0];
-	assign grant[5] = odd_np_total_grant[1];
-	assign grant[9] = odd_np_total_grant[2];
-	assign res_ff_tail_index[0+:5] = ff_tail_index[0+:5];
-	assign res_ff_tail_index[5+:5] = ff_tail_index[5+:5];
-	assign res_ff_tail_index[10+:5] = 'b0;
-	assign res_ff_tail_index[15+:5] = 'b0;
+	assign grant_o[2] = even_np_total_grant[0];
+	assign grant_o[4] = even_np_total_grant[1];
+	assign grant_o[8] = even_np_total_grant[2];
+	assign grant_o[10] = even_np_total_grant[3];
+	assign grant_o[3] = odd_np_total_grant[0];
+	assign grant_o[5] = odd_np_total_grant[1];
+	assign grant_o[9] = odd_np_total_grant[2];
+	assign res_ff_tail_index_o[0+:5] = ff_tail_index_i[0+:5];
+	assign res_ff_tail_index_o[5+:5] = ff_tail_index_i[5+:5];
+	assign res_ff_tail_index_o[10+:5] = 'b0;
+	assign res_ff_tail_index_o[15+:5] = 'b0;
 endmodule

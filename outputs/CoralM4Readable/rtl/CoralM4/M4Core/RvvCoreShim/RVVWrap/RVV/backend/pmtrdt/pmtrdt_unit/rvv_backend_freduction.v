@@ -2,30 +2,30 @@
 // 直接子实例  fpnew_fma_multi_463D9 ×1   fpnew_noncomp_7A6DD ×1
 // CoralNPU M4 | rvv_backend_freduction | SV → Verilog
 module rvv_backend_freduction (
-	clk,
-	rst_n,
-	uop_valid,
-	uop_ready,
-	uop,
-	result_valid,
-	result,
-	result_ready,
-	trap_flush_rvv
+	clk_i,
+	rst_n_i,
+	uop_valid_i,
+	uop_ready_o,
+	uop_i,
+	result_valid_o,
+	result_o,
+	result_ready_i,
+	trap_flush_rvv_i
 );
 	reg _sv2v_0;
 	localparam IDLE = 1'b0;
 	localparam MATH = 1'b1;
 	localparam PipeLine = 3;
 	localparam CTRW = 2;
-	input wire clk;
-	input wire rst_n;
-	input wire uop_valid;
-	output wire uop_ready;
-	input wire [542:0] uop;
-	output reg result_valid;
-	output reg [260:0] result;
-	input wire result_ready;
-	input wire trap_flush_rvv;
+	input wire clk_i;  // 输入 时钟
+	input wire rst_n_i;  // 输入 复位 n
+	input wire uop_valid_i;  // 输入 uop 有效
+	output wire uop_ready_o;  // 输出 uop 就绪
+	input wire [542:0] uop_i;  // 输入 uop
+	output reg result_valid_o;  // 输出 有效
+	output reg [260:0] result_o;  // 输出 result
+	input wire result_ready_i;  // 输入 就绪
+	input wire trap_flush_rvv_i;  // 输入 陷阱 冲刷 rvv
 	reg set_busy;
 	reg clear_busy;
 	reg next_state;
@@ -73,42 +73,42 @@ module rvv_backend_freduction (
 	reg mask_cur_reg;
 	reg [36:0] mask_tag_reg;
 	reg [31:0] vs1_in_reg;
-	assign uop_ready = (!busy || ((busy && !sub_busy) && (vld_ctr == {2 {1'sb0}}))) || ((((busy && sub_busy) && sub_result_vld) && sub_result_rdy) && (vld_ctr == {2 {1'sb0}}));
-	assign sub_result_rdy = ((vld_ctr == {2 {1'sb0}}) && result_last_uop ? result_ready : 1'b1);
-	assign sub_cmp_rnd = (uop[497] ? 3'b001 : 3'b000);
-	assign sub_rdtadd_in_vld = ((((uop_valid && !uop[498]) && (uop[53+:2] == 2'b11)) && !(add_in_vld_reg | cmp_in_vld_reg)) && sub_rdtadd_in_rdy) || ((add_in_vld_reg && (vs2_type_reg[vld_ctr * 2+:2] == 2'b11)) && sub_rdtadd_in_rdy);
-	assign sub_rdtcmp_in_vld = ((((uop_valid && uop[498]) && (uop[53+:2] == 2'b11)) && !(add_in_vld_reg | cmp_in_vld_reg)) && sub_rdtcmp_in_rdy) || ((cmp_in_vld_reg && (vs2_type_reg[vld_ctr * 2+:2] == 2'b11)) && sub_rdtcmp_in_rdy);
-	assign sub_rnd = (uop[498] ? sub_cmp_rnd : sub_add_rnd);
-	assign sub_rnd_in = (uop_valid && uop_ready ? sub_rnd : sub_rnd_reg);
-	assign mask_cur = ((uop_valid && (uop[53+:2] != 2'b11)) && !(add_in_vld_reg | cmp_in_vld_reg)) || ((add_in_vld_reg | cmp_in_vld_reg) && (vs2_type_reg[vld_ctr * 2+:2] != 2'b11));
+	assign uop_ready_o = (!busy || ((busy && !sub_busy) && (vld_ctr == {2 {1'sb0}}))) || ((((busy && sub_busy) && sub_result_vld) && sub_result_rdy) && (vld_ctr == {2 {1'sb0}}));
+	assign sub_result_rdy = ((vld_ctr == {2 {1'sb0}}) && result_last_uop ? result_ready_i : 1'b1);
+	assign sub_cmp_rnd = (uop_i[497] ? 3'b001 : 3'b000);
+	assign sub_rdtadd_in_vld = ((((uop_valid_i && !uop_i[498]) && (uop_i[53+:2] == 2'b11)) && !(add_in_vld_reg | cmp_in_vld_reg)) && sub_rdtadd_in_rdy) || ((add_in_vld_reg && (vs2_type_reg[vld_ctr * 2+:2] == 2'b11)) && sub_rdtadd_in_rdy);
+	assign sub_rdtcmp_in_vld = ((((uop_valid_i && uop_i[498]) && (uop_i[53+:2] == 2'b11)) && !(add_in_vld_reg | cmp_in_vld_reg)) && sub_rdtcmp_in_rdy) || ((cmp_in_vld_reg && (vs2_type_reg[vld_ctr * 2+:2] == 2'b11)) && sub_rdtcmp_in_rdy);
+	assign sub_rnd = (uop_i[498] ? sub_cmp_rnd : sub_add_rnd);
+	assign sub_rnd_in = (uop_valid_i && uop_ready_o ? sub_rnd : sub_rnd_reg);
+	assign mask_cur = ((uop_valid_i && (uop_i[53+:2] != 2'b11)) && !(add_in_vld_reg | cmp_in_vld_reg)) || ((add_in_vld_reg | cmp_in_vld_reg) && (vs2_type_reg[vld_ctr * 2+:2] != 2'b11));
 	assign sub_rdtadd_in_rdy = (sub_busy ? sub_result_vld && sub_result_rdy : 1'b1);
 	assign sub_rdtcmp_in_rdy = (sub_busy ? sub_result_vld && sub_result_rdy : 1'b1);
-	assign sub_in_accept = (((sub_rdtadd_in_vld && sub_rdtadd_in_rdy) && !trap_flush_rvv) || ((sub_rdtcmp_in_vld && sub_rdtcmp_in_rdy) && !trap_flush_rvv)) || ((mask_cur && (!sub_busy || ((sub_busy && sub_result_vld) && sub_result_rdy))) && !trap_flush_rvv);
-	assign tag_i = (uop_valid && uop_ready ? {uop[6], uop[542-:32], uop[510-:4]} : tag_reg);
+	assign sub_in_accept = (((sub_rdtadd_in_vld && sub_rdtadd_in_rdy) && !trap_flush_rvv_i) || ((sub_rdtcmp_in_vld && sub_rdtcmp_in_rdy) && !trap_flush_rvv_i)) || ((mask_cur && (!sub_busy || ((sub_busy && sub_result_vld) && sub_result_rdy))) && !trap_flush_rvv_i);
+	assign tag_i = (uop_valid_i && uop_ready_o ? {uop_i[6], uop_i[542-:32], uop_i[510-:4]} : tag_reg);
 	always @(*) begin
 		if (_sv2v_0)
 			;
 		sub_result_vld = (sub_rdtcmp_result_vld || sub_rdtadd_result_vld) || mask_cur_reg;
-		result[95-:16] = 1'sb0;
-		result[79-:80] = {{15 {unused_fexcp}}, sub_fexcp};
+		result_o[95-:16] = 1'sb0;
+		result_o[79-:80] = {{15 {unused_fexcp}}, sub_fexcp};
 		if (mask_cur_reg) begin
 			sub_result = vs1_in_reg;
 			sub_status = 1'sb0;
-			result[260-:32] = mask_tag_reg[4+:32];
+			result_o[260-:32] = mask_tag_reg[4+:32];
 			result_last_uop = mask_tag_reg[36];
-			result[228-:4] = mask_tag_reg[0+:4];
-			result[224-:128] = {96'b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, vs1_in_reg};
+			result_o[228-:4] = mask_tag_reg[0+:4];
+			result_o[224-:128] = {96'b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, vs1_in_reg};
 		end
 		else begin
 			sub_result = (sub_rdtcmp_result_vld ? sub_rdtcmp_result : sub_rdtadd_result);
 			sub_status = (sub_rdtcmp_result_vld ? sub_rdtcmp_status : sub_rdtadd_status);
-			result[260-:32] = (sub_rdtcmp_result_vld ? rdtcmp_tag_o[4+:32] : rdtadd_tag_o[4+:32]);
+			result_o[260-:32] = (sub_rdtcmp_result_vld ? rdtcmp_tag_o[4+:32] : rdtadd_tag_o[4+:32]);
 			result_last_uop = (sub_rdtcmp_result_vld ? rdtcmp_tag_o[36] : rdtadd_tag_o[36]);
-			result[228-:4] = (sub_rdtcmp_result_vld ? rdtcmp_tag_o[0+:4] : rdtadd_tag_o[0+:4]);
-			result[224-:128] = {96'b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, sub_result};
+			result_o[228-:4] = (sub_rdtcmp_result_vld ? rdtcmp_tag_o[0+:4] : rdtadd_tag_o[0+:4]);
+			result_o[224-:128] = {96'b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000, sub_result};
 		end
-		result_valid = (result_last_uop && sub_result_vld) && (vld_ctr == {2 {1'sb0}});
-		result[96] = result_valid;
+		result_valid_o = (result_last_uop && sub_result_vld) && (vld_ctr == {2 {1'sb0}});
+		result_o[96] = result_valid_o;
 	end
 	assign unused_fexcp = 1'sb0;
 	assign sub_fexcp[4] = sub_status[4] | fpexp_reg[4];
@@ -120,7 +120,7 @@ module rvv_backend_freduction (
 	always @(*) begin
 		if (_sv2v_0)
 			;
-		case (uop[2-:3])
+		case (uop_i[2-:3])
 			3'd0: sub_add_rnd = 3'b000;
 			3'd1: sub_add_rnd = 3'b001;
 			3'd2: sub_add_rnd = 3'b010;
@@ -139,16 +139,16 @@ module rvv_backend_freduction (
 		sub_vs2 = vs2_data_sel;
 		case (state)
 			MATH:
-				if (trap_flush_rvv) begin
+				if (trap_flush_rvv_i) begin
 					clear_busy = 1'b1;
 					next_state = IDLE;
 				end
 				else if (sub_result_vld && sub_result_rdy) begin
 					if (vld_ctr == {2 {1'sb0}}) begin
-						if (uop_valid && !trap_flush_rvv) begin
-							sub_vs2 = uop[116:85];
+						if (uop_valid_i && !trap_flush_rvv_i) begin
+							sub_vs2 = uop_i[116:85];
 							if (result_last_uop)
-								sub_vs1 = uop[248:217];
+								sub_vs1 = uop_i[248:217];
 						end
 						else if (result_last_uop) begin
 							clear_busy = 1'b1;
@@ -158,20 +158,20 @@ module rvv_backend_freduction (
 				end
 				else begin
 					sub_vs1 = vs1_reg;
-					if (uop_valid && (vld_ctr == {2 {1'sb0}}))
-						sub_vs2 = uop[116:85];
+					if (uop_valid_i && (vld_ctr == {2 {1'sb0}}))
+						sub_vs2 = uop_i[116:85];
 				end
 			default:
-				if ((uop_valid && uop_ready) && !trap_flush_rvv) begin
+				if ((uop_valid_i && uop_ready_o) && !trap_flush_rvv_i) begin
 					set_busy = 1'b1;
 					next_state = MATH;
-					sub_vs1 = uop[248:217];
-					sub_vs2 = uop[116:85];
+					sub_vs1 = uop_i[248:217];
+					sub_vs2 = uop_i[116:85];
 				end
 		endcase
 	end
-	always @(posedge clk or negedge rst_n)
-		if (!rst_n) begin
+	always @(posedge clk_i or negedge rst_n_i)
+		if (!rst_n_i) begin
 			vld_ctr <= 1'sb0;
 			busy <= 1'sb0;
 			state <= IDLE;
@@ -194,20 +194,20 @@ module rvv_backend_freduction (
 				busy <= 1'b1;
 			else if (clear_busy)
 				busy <= 1'b0;
-			if (trap_flush_rvv) begin
+			if (trap_flush_rvv_i) begin
 				add_in_vld_reg <= 1'b0;
 				cmp_in_vld_reg <= 1'b0;
 			end
-			else if (uop_valid && uop_ready) begin
-				add_in_vld_reg <= !uop[498];
-				cmp_in_vld_reg <= uop[498];
+			else if (uop_valid_i && uop_ready_o) begin
+				add_in_vld_reg <= !uop_i[498];
+				cmp_in_vld_reg <= uop_i[498];
 				sub_rnd_reg <= sub_rnd;
 			end
 			else if (sub_in_accept && (vld_ctr == {2 {1'sb1}})) begin
 				add_in_vld_reg <= 1'b0;
 				cmp_in_vld_reg <= 1'b0;
 			end
-			if (trap_flush_rvv) begin
+			if (trap_flush_rvv_i) begin
 				vs1_reg <= 1'sb0;
 				fpexp_reg <= 1'sb0;
 			end
@@ -218,16 +218,16 @@ module rvv_backend_freduction (
 				else
 					fpexp_reg <= sub_status | fpexp_reg;
 			end
-			if ((uop_valid && uop_ready) && !trap_flush_rvv) begin
-				vs2_reg <= uop[212-:128];
+			if ((uop_valid_i && uop_ready_o) && !trap_flush_rvv_i) begin
+				vs2_reg <= uop_i[212-:128];
 				begin : sv2v_autoblock_1
 					reg signed [31:0] i;
 					for (i = 0; i < 4; i = i + 1)
-						vs2_type_reg[i * 2+:2] <= uop[53 + ((i * 4) * 2)+:2];
+						vs2_type_reg[i * 2+:2] <= uop_i[53 + ((i * 4) * 2)+:2];
 				end
-				tag_reg <= {uop[6], uop[542-:32], uop[510-:4]};
+				tag_reg <= {uop_i[6], uop_i[542-:32], uop_i[510-:4]};
 			end
-			if (trap_flush_rvv) begin
+			if (trap_flush_rvv_i) begin
 				vld_ctr <= 1'sb0;
 				mask_cur_reg <= 1'b0;
 				sub_busy <= 1'b0;
@@ -241,7 +241,7 @@ module rvv_backend_freduction (
 				mask_cur_reg <= 1'b0;
 				sub_busy <= 1'b0;
 			end
-			if (mask_cur && !trap_flush_rvv) begin
+			if (mask_cur && !trap_flush_rvv_i) begin
 				mask_tag_reg <= tag_i;
 				vs1_in_reg <= sub_vs1;
 			end
@@ -250,11 +250,11 @@ module rvv_backend_freduction (
 	localparam [31:0] fpnew_pkg_NUM_FP_FORMATS = 5;
 	localparam [31:0] fpnew_pkg_FP_FORMAT_BITS = 3;
 	function automatic [3:0] sv2v_cast_4CD2E;
-		input reg [3:0] inp;
+		input reg [3:0] inp;  // 输入 inp
 		sv2v_cast_4CD2E = inp;
 	endfunction
 	function automatic [2:0] sv2v_cast_5D882;
-		input reg [2:0] inp;
+		input reg [2:0] inp;  // 输入 inp
 		sv2v_cast_5D882 = inp;
 	endfunction
 	localparam [31:0] sv2v_uu_rdtadd_fpnew_pkg_NUM_FP_FORMATS = 5;
@@ -270,8 +270,8 @@ module rvv_backend_freduction (
 		.NumPipeRegs(PipeLine),
 		.PipeConfig(2'd3)
 	) rdtadd(
-		.clk_i(clk),
-		.rst_ni(rst_n),
+		.clk_i(clk_i),
+		.rst_ni_i(rst_n_i),
 		.operands_i({sub_vs1, sub_vs2, 32'b00000000000000000000000000000000}),
 		.is_boxed_i(sv2v_uu_rdtadd_ext_is_boxed_i_1),
 		.rnd_mode_i(sub_rnd_in),
@@ -285,7 +285,7 @@ module rvv_backend_freduction (
 		.aux_i(sv2v_uu_rdtadd_ext_aux_i_0),
 		.in_valid_i(sub_rdtadd_in_vld),
 		.in_ready_o(),
-		.flush_i(trap_flush_rvv),
+		.flush_i(trap_flush_rvv_i),
 		.result_o(sub_rdtadd_result),
 		.status_o(sub_rdtadd_status),
 		.extension_bit_o(),
@@ -309,8 +309,8 @@ module rvv_backend_freduction (
 		.NumPipeRegs(PipeLine),
 		.PipeConfig(2'd3)
 	) rdtcmp(
-		.clk_i(clk),
-		.rst_ni(rst_n),
+		.clk_i(clk_i),
+		.rst_ni_i(rst_n_i),
 		.operands_i({sub_vs2, sub_vs1}),
 		.is_boxed_i(sv2v_uu_rdtcmp_ext_is_boxed_i_1),
 		.rnd_mode_i(sub_rnd_in),
@@ -321,7 +321,7 @@ module rvv_backend_freduction (
 		.aux_i(sv2v_uu_rdtcmp_ext_aux_i_0),
 		.in_valid_i(sub_rdtcmp_in_vld),
 		.in_ready_o(),
-		.flush_i(trap_flush_rvv),
+		.flush_i(trap_flush_rvv_i),
 		.result_o(sub_rdtcmp_result),
 		.status_o(sub_rdtcmp_status),
 		.extension_bit_o(),
